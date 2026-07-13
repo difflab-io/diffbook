@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "references": [
+    { "path": "libs/core" },
+    { "path": "libs/themes" },
+    { "path": "apps/diffbook" }
+  ]
+}

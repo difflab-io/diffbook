@@ -1,0 +1,76 @@
+{
+  "name": "diffbook-core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "diffbook core — contracts, Effect config/frontmatter schemas, Astro integration & driver",
+  "exports": {
+    "./contracts": {
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "import": "./dist/errors.js"
+    },
+    "./config": {
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./frontmatter": {
+      "types": "./dist/frontmatter/index.d.ts",
+      "import": "./dist/frontmatter/index.js"
+    },
+    "./integration": {
+      "types": "./dist/integration/index.d.ts",
+      "import": "./dist/integration/index.js"
+    },
+    "./content": {
+      "types": "./dist/content/index.d.ts",
+      "import": "./dist/content/index.js"
+    },
+    "./astro": {
+      "types": "./dist/astro/driver.d.ts",
+      "import": "./dist/astro/driver.js"
+    },
+    "./app/*": "./app/*"
+  },
+  "files": [
+    "dist",
+    "app"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "lint": "eslint \"src/**/*.ts\" && tsc --noEmit",
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
+    "format": "prettier --write \"src/**/*.{ts,astro}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,astro}\""
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "@astrojs/svelte": "^7.0.0",
+    "@tailwindcss/typography": "^0.5.15",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^5.0.0",
+    "effect": "3.21.4",
+    "mdast-util-to-string": "^4.0.0",
+    "svelte": "^5.0.0",
+    "tailwindcss": "^4.0.0",
+    "unist-util-visit": "^5.0.0",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@effect/platform": "0.96.2",
+    "@effect/platform-node": "0.107.0",
+    "@effect/vitest": "0.29.0",
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.2.0"
+  }
+}

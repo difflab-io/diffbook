@@ -1,0 +1,58 @@
+/* claude — tweakcn "claude" preset: Anthropic-inspired warm off-white / terracotta.
+   A ready-made alternative to the hand-built `anthropic` theme. Tokens converted
+   from the preset's source hex to OKLCH. */
+.theme-claude {
+  --background: oklch(0.982 0.005 95.1);
+  --foreground: oklch(0.344 0.027 95.72);
+  --card: oklch(0.982 0.005 95.1);
+  --card-foreground: oklch(0.191 0.002 106.59);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.267 0.02 98.94);
+  --primary: oklch(0.617 0.138 39.04);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.014 92.99);
+  --secondary-foreground: oklch(0.433 0.018 98.6);
+  --muted: oklch(0.934 0.015 90.24);
+  --muted-foreground: oklch(0.606 0.008 97.42);
+  --accent: oklch(0.925 0.014 92.99);
+  --accent-foreground: oklch(0.267 0.02 98.94);
+  --destructive: oklch(0.191 0.002 106.59);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.885 0.007 97.36);
+  --input: oklch(0.762 0.016 98.35);
+  --ring: oklch(0.617 0.138 39.04);
+  --sidebar: oklch(0.966 0.008 98.88);
+  --sidebar-foreground: oklch(0.359 0.005 106.65);
+  --sidebar-accent: oklch(0.925 0.014 92.99);
+  --sidebar-accent-foreground: oklch(0.325 0 0);
+  --radius: 0.5rem;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.theme-claude.dark {
+  --background: oklch(0.268 0.004 106.64);
+  --foreground: oklch(0.807 0.014 93.01);
+  --card: oklch(0.268 0.004 106.64);
+  --card-foreground: oklch(0.982 0.005 95.1);
+  --popover: oklch(0.308 0.004 106.6);
+  --popover-foreground: oklch(0.921 0.004 106.48);
+  --primary: oklch(0.672 0.131 38.76);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.982 0.005 95.1);
+  --secondary-foreground: oklch(0.308 0.004 106.6);
+  --muted: oklch(0.221 0.004 106.71);
+  --muted-foreground: oklch(0.771 0.017 99.07);
+  --accent: oklch(0.213 0.008 95.42);
+  --accent-foreground: oklch(0.966 0.008 98.88);
+  --destructive: oklch(0.637 0.208 25.33);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.362 0.01 106.89);
+  --input: oklch(0.434 0.011 100.22);
+  --ring: oklch(0.672 0.131 38.76);
+  --sidebar: oklch(0.236 0.002 67.71);
+  --sidebar-foreground: oklch(0.807 0.014 93.01);
+  --sidebar-accent: oklch(0.168 0.002 106.62);
+  --sidebar-accent-foreground: oklch(0.921 0.004 106.48);
+}

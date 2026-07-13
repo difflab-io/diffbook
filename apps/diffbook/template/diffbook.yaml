@@ -1,0 +1,53 @@
+# diffbook configuration — https://github.com/diffbook/diffbook
+# Every key is validated by diffbook-core's DiffbookConfig schema.
+
+# Site title — shown in the Navbar and <title>. (required)
+title: __TITLE__
+
+# Short description — used for the <meta name="description">. (optional)
+description: Documentation for __TITLE__
+
+# Favicon — a URL (https://… or /abs) or a path resolved against .diffbook/
+# (e.g. "public/favicon.svg" → .diffbook/public/favicon.svg). (optional)
+favicon: public/favicon.svg
+
+# Logo shown next to the title in the Navbar — URL or .diffbook/-relative path.
+# Remove this key to show the text title only. (optional)
+logo: public/logo.svg
+
+# Content root, relative to this file. "." = repo root. (default: docs)
+docs: docs
+
+# Base path for deployment under a sub-path (e.g. GitHub Project Pages:
+# "/my-project/"). Leave unset for root-domain hosting. (optional)
+# base: /my-project/
+
+# Landing / home page. (optional; defaults shown)
+home:
+  title: __TITLE__
+  tagline: Fast, versioned documentation
+  # cover: public/cover.png   # hero image (URL or .diffbook/-relative path)
+  toc: true                   # show the on-page table of contents on home
+  actions:
+    - text: Get started
+      link: /getting-started
+
+# Theme name from the diffbook-themes registry:
+# default | slate | rose | green | anthropic | openai | lambda | anycloud
+theme: __THEME__
+
+# Token overrides layered over the selected theme (css var name -> value).
+# Keys may omit the leading "--". (optional)
+# styles:
+#   primary: oklch(0.6 0.2 250)
+#   radius: 0.5rem
+
+# Top navigation (Navbar). (optional)
+nav:
+  - text: Guide
+    link: /getting-started
+
+# Sidebar: "auto" derives the tree from docs/ + frontmatter order (and
+# docs/SUMMARY.md when present), or provide an explicit NavNode[] here.
+# (default: auto)
+sidebar: auto

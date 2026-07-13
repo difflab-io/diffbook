@@ -1,0 +1,12 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+
+export const prerender = true;
+
+const title = Astro.props?.title ?? "";
+const currentPath = Astro.url.pathname;
+---
+
+<DocsLayout title={title} showToc={false} currentPath={currentPath}>
+  <slot />
+</DocsLayout>

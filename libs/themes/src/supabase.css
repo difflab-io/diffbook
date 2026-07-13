@@ -1,0 +1,59 @@
+/* supabase — tweakcn "supabase" preset: polished green/emerald developer aesthetic
+   (dark-first). A more branded green than the plain shadcn `green`. Tokens converted
+   from source hex to OKLCH; `Outfit` sans falls back to the loaded Inter when not
+   installed. */
+.theme-supabase {
+  --background: oklch(0.991 0 0);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(0.991 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(0.991 0 0);
+  --popover-foreground: oklch(0.439 0 0);
+  --primary: oklch(0.835 0.13 160.91);
+  --primary-foreground: oklch(0.263 0.015 166.46);
+  --secondary: oklch(0.994 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.946 0 0);
+  --muted-foreground: oklch(0.244 0 0);
+  --accent: oklch(0.946 0 0);
+  --accent-foreground: oklch(0.244 0 0);
+  --destructive: oklch(0.552 0.193 32.73);
+  --destructive-foreground: oklch(0.993 0.003 17.21);
+  --border: oklch(0.904 0 0);
+  --input: oklch(0.973 0 0);
+  --ring: oklch(0.835 0.13 160.91);
+  --sidebar: oklch(0.991 0 0);
+  --sidebar-foreground: oklch(0.545 0 0);
+  --sidebar-accent: oklch(0.946 0 0);
+  --sidebar-accent-foreground: oklch(0.244 0 0);
+  --radius: 0.5rem;
+  --font-sans: 'Outfit', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.theme-supabase.dark {
+  --background: oklch(0.182 0 0);
+  --foreground: oklch(0.929 0.013 255.51);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.929 0.013 255.51);
+  --popover: oklch(0.26 0 0);
+  --popover-foreground: oklch(0.735 0 0);
+  --primary: oklch(0.437 0.104 156.76);
+  --primary-foreground: oklch(0.921 0.014 167.16);
+  --secondary: oklch(0.26 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.239 0 0);
+  --muted-foreground: oklch(0.712 0 0);
+  --accent: oklch(0.313 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.312 0.085 29.79);
+  --destructive-foreground: oklch(0.937 0.005 34.31);
+  --border: oklch(0.281 0 0);
+  --input: oklch(0.26 0 0);
+  --ring: oklch(0.8 0.182 151.71);
+  --sidebar: oklch(0.182 0 0);
+  --sidebar-foreground: oklch(0.63 0 0);
+  --sidebar-accent: oklch(0.313 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+}

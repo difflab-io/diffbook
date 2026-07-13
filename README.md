@@ -1,106 +1,118 @@
-# mise-lib-template
+# diffbook
 
-![Version](https://img.shields.io/github/v/release/cloudvoyant/mise-lib-template?label=version)
-![Release](https://github.com/cloudvoyant/mise-lib-template/workflows/Release/badge.svg)
+A documentation static-site generator delivered as a **pnpm workspace**: a
+publishable CLI (`diffbook`) driving an opaque **Astro engine**
+(`diffbook-core`), rendered with **Svelte 5 components** (`diffbook-svelte`)
+that honor core-defined contracts, and styled by **single-file themes**
+(`diffbook-themes`). Your repository stays content-only.
 
-`mise-lib-template` is a template for building projects with automated versioning, testing, and GitHub Action powered CI/CD workflows. It is equipped with powerfulw scaffolding capabilities that support the following use cases:
-
-1. language agnostic libs built around mise -> adapt these as you need
-2. uv based python packages
-3. zig libraries and executables
-
-## Features
-
-Here's what this template gives you off the bat:
-
-- A language-agnostic self-documenting task runner via `mise`. Keep all your project commands organized in `mise.toml` and `mise-tasks/`.
-- Environment variables and tool versions managed in `mise.toml` — no separate `direnv` or `.envrc` needed.
-- CI/CD with GitHub Actions - run test on MR commits, tag and release on merges to main.
-- Easy CI/CD customization with language-agnostic bash scripting - No need to get too deep into GitHub Actions for customization. Modify the publish recipe, set GitHub Secrets and you're good to go.
-- Trunk based development and automated versioning with conventional commits - semantic-release will handle version bumping for you! Work on feature branches and merge to main for bumps.
-- GCP Artifact Registry publishing (easily modified for other registries)
-- Cross-platform (macOS, Linux, Windows via WSL) - run `mise install` to install dependencies, or alternately develop with Dev Containers or run tasks via Docker
-
-## Requirements
-
-- bash 3.2+
-- [mise](https://mise.jdx.dev/getting-started.html)
-
-Run `mise install` to install all tools, then `mise run install` for npm dependencies.
-
-## Quick Start
-
-Scaffold a new project:
+## Quick start
 
 ```bash
-# Click "Use this template" on GitHub, then:
-git clone <your-new-repo>
-cd <your-new-repo>
-bash mise-tasks/scaffold --project your-project-name [--template uv|zig]
+npx diffbook init     # scaffold diffbook.yaml + docs/ + .diffbook/public/
+npx diffbook dev      # live preview
+npx diffbook build    # static output -> dist/ (+ Pagefind search index)
 ```
 
-Or just run the scaffold script without flags for an interactive setup!
-
-Install dependencies and adapt the template for your needs:
+Or pin diffbook per project:
 
 ```bash
-mise install            # Install all tools (node, shellcheck, shfmt, gcloud, claude, etc.)
-mise run install        # Install npm dependencies (semantic-release and plugins)
-claude /adapt           # Guided customization for your language / package manager
+npm install -D diffbook
 ```
 
-Type `mise tasks` to see all available tasks:
+## CLI
+
+| Command | Description |
+| --- | --- |
+| `diffbook init` | Scaffold `diffbook.yaml`, sample `docs/`, `.diffbook/public/`; append `.gitignore`. Does **not** create `.diffbook/components/` or `.diffbook/themes/`. |
+| `diffbook dev [--port]` | Live-reload preview (programmatic Astro dev server). |
+| `diffbook build` | Render static site to `dist/` and index it with Pagefind. |
+| `diffbook export component <Name>` | Copy a component source into `.diffbook/components/` for editing. |
+| `diffbook export theme <name>` | Copy a theme CSS into `.diffbook/themes/` for editing. |
+
+## Branding (favicon & logo)
+
+Set branding in `diffbook.yaml`. Each value is a URL (used verbatim) or a
+path resolved against `.diffbook/` and copied into the output:
+
+```yaml
+title: My Project
+logo: public/logo.svg        # -> .diffbook/public/logo.svg
+favicon: public/favicon.svg  # -> .diffbook/public/favicon.svg
+home:
+  cover: public/cover.png
+```
+
+`.diffbook/public/` holds **assets** (committed). Component/theme **exports**
+(`.diffbook/components/`, `.diffbook/themes/`) are created only by
+`diffbook export`.
+
+## Theming
+
+Pick a theme by name (primary customization):
+
+```yaml
+theme: anthropic   # default | slate | rose | green | anthropic | openai | lambda | anycloud
+```
+
+Override individual tokens with `styles`:
+
+```yaml
+theme: default
+styles:
+  primary: oklch(0.6 0.2 250)
+  radius: 0.5rem
+```
+
+To edit a theme's full CSS, export it -- the build resolves your copy first:
 
 ```bash
-❯ mise tasks
-build        Build the project
-clean        Clean build artifacts
-install      Install dependencies
-publish      Publish package to registry
-run          Run project locally
-test         Run tests
-...
+diffbook export theme anthropic   # -> .diffbook/themes/anthropic.css
 ```
 
-Build, run, and test with `mise run`. The template will show TODO messages in console prior to adapting:
+## Overriding components
+
+Export a component and edit it; the build prefers your `.diffbook/` copy.
+Keep the contract by typing `$props()` with the core interface:
 
 ```bash
-❯ mise run run
-TODO: Implement build for mise-lib-template@2.0.0
-TODO: Implement run
-
-❯ mise run test
-TODO: Implement build for mise-lib-template@2.0.0
-TODO: Implement test
+diffbook export component Sidebar   # -> .diffbook/components/Sidebar.svelte
 ```
 
-Task dependencies run automatically — `mise run test` runs `build` first!
+```svelte
+<script lang="ts">
+  import type { SidebarProps } from "diffbook-core";
+  let { nav, currentPath }: SidebarProps = $props();
+</script>
+```
 
-Commit using conventional commits (`feat:`, `fix:`, `docs:`). Merge/push to main and CI/CD will run automatically bumping your project version and publishing a package.
+## Repository layout (monorepo)
 
-## Templates
+```
+apps/diffbook      # the published CLI ("diffbook")
+libs/core          # "diffbook-core" -- Astro engine, contracts, config, layout
+libs/svelte        # "diffbook-svelte" -- components honoring core contracts
+libs/themes        # "diffbook-themes" -- single-file CSS themes
+docs/              # this repo's own docs (built by `mise run build-docs`)
+examples/basic/    # minimal example consumer (smoke target)
+```
 
-This template supports three modes:
+## Development
 
-| Template | Language | Package Manager | Test Framework | Publish Target        |
-| -------- | -------- | --------------- | -------------- | --------------------- |
-| agnostic | (any)    | —               | —              | GCP Artifact Registry |
-| uv       | Python   | uv              | pytest         | PyPI                  |
-| zig      | Zig      | zig build       | zig test       | GitHub Releases       |
+This repo uses **mise** for all tasks:
 
-## Documentation
+```bash
+mise run build         # pnpm -r build (all packages)
+mise run test          # pnpm -r test
+mise run lint
+mise run format-check
+mise run build-docs     # build THIS repo's docs site -> dist/ (Pages-ready)
+```
 
-To learn more about using this template, read the docs:
+The repo dogfoods itself: `mise run build-docs` runs the built CLI against
+the root `diffbook.yaml` (`base: /diffbook/`) to produce a GitHub-Pages-ready
+`dist/`. (The Pages CI workflow is deferred; deploy `dist/` manually for now.)
 
-- [User Guide](docs/user-guide.md) - Complete setup and usage guide
-- [Architecture](docs/architecture.md) - Design and implementation details
+## License
 
-## References
-
-- [mise - dev tool manager](https://mise.jdx.dev/)
-- [semantic-release](https://semantic-release.gitbook.io/)
-- [bats-core bash testing](https://bats-core.readthedocs.io/)
-- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html)
-- [Conventional Commits](https://www.conventionalcommits.org/)
-- [GitHub Actions](https://docs.github.com/en/actions)
-- [GCP Artifact Registry](https://cloud.google.com/artifact-registry/docs)
+MIT

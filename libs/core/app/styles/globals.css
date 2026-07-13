@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+
+/* Typography for rendered markdown content (the `prose` classes on the doc article).
+   Tailwind Preflight resets heading/list/code styles, so without this the markdown body
+   renders unstyled. */
+@plugin '@tailwindcss/typography';
+
+/* NOTE: the base/default theme tokens and any selected theme are imported by the
+   `virtual:diffbook/styles.css` module (integration/theme.ts buildThemeStylesCss),
+   which resolves diffbook-themes/<name>.css to an absolute path so it works under
+   pnpm strict isolation. The Tailwind content @source globs are injected there too. */
+
+/* Class/attribute-driven dark mode (not prefers-color-scheme) so ThemeManager
+   can toggle .dark + .theme-* on <html>. (Tailwind v4 dark variant.) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Bind swappable OKLCH tokens to utilities. `inline` inlines var(--token) so
+   redefining a token under .theme-* or .dark cascades with zero rebuild. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  }
+}
+
+/* --- Prose follows the ACTIVE THEME's tokens ---------------------------------
+   The @tailwindcss/typography plugin colors content via `--tw-prose-*` vars that
+   default to a fixed gray palette. Remap them to the theme tokens so the doc body
+   re-colors with the selected theme (and dark mode, since the tokens flip under
+   `.dark`). Also apply the theme fonts. The article uses just `prose` (no
+   `prose-neutral`/`dark:prose-invert`) so these overrides take effect. */
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--border);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-kbd: var(--foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+}
+/* Headings use the theme's heading font (defaults to the sans stack; a theme like
+   `anthropic` can point `--font-heading` at a serif). */
+.prose :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-heading, var(--font-sans, inherit));
+}
+
+/* --- Prose code styling ------------------------------------------------- */
+/* Inline <code> (not inside a fenced block): themed pill with subtle bg. */
+.prose :where(code):not(pre code) {
+  background-color: var(--muted);
+  color: var(--foreground);
+  padding: 0.15em 0.4em;
+  border-radius: 0.3rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  border: 1px solid var(--border);
+}
+/* Remove the typography plugin's default backtick pseudo-content. */
+.prose :where(code):not(pre code)::before,
+.prose :where(code):not(pre code)::after {
+  content: none;
+}
+/* Fenced code blocks (Shiki dual github-light/github-dark): padding, rounding,
+   horizontal scroll. The background + token colors come from Shiki's inline CSS
+   variables — light by default; the `.dark` rule below swaps to the dark palette. */
+.prose :where(pre) {
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+.prose :where(pre) code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-weight: inherit;
+  color: inherit;
+  font-size: inherit;
+}
+/* Activate Shiki's dark theme variables when the site is in dark mode (the pre/span
+   inline styles default to the light theme). !important is required to beat inline. */
+:root.dark .astro-code,
+:root.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* --- Theme swatch gallery (docs/theming.md) ----------------------------- */
+/* Each card is wrapped in a `.theme-<name>` class, so its `var(--token)`
+   swatches render THAT theme's palette regardless of the active site theme.
+   Uses `.not-prose` on the grid so the typography plugin doesn't restyle it. */
+.db-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+.db-theme-card {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  overflow: hidden;
+}
+.db-theme-preview {
+  display: flex;
+  gap: 0.375rem;
+  margin-bottom: 0.625rem;
+}
+.db-sw {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+}
+.db-theme-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
