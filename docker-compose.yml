@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: mise-lib-template-runner
+    container_name: diffbook-runner
     volumes:
       - .:/workspace
     working_dir: /workspace
@@ -19,7 +19,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: mise-lib-template-tester
+    container_name: diffbook-tester
     volumes:
       - .:/workspace
     working_dir: /workspace

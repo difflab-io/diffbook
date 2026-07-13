@@ -1,0 +1,39 @@
+{
+  "name": "diffbook-themes",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "diffbook single-file CSS themes + registry",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./default.css": "./src/default.css",
+    "./slate.css": "./src/slate.css",
+    "./rose.css": "./src/rose.css",
+    "./green.css": "./src/green.css",
+    "./anthropic.css": "./src/anthropic.css",
+    "./openai.css": "./src/openai.css",
+    "./lambda.css": "./src/lambda.css",
+    "./anycloud.css": "./src/anycloud.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "lint": "tsc --noEmit",
+    "lint:fix": "echo 'no eslint config yet'",
+    "format": "prettier --write \"src/**/*.{ts,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,css}\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0"
+  }
+}

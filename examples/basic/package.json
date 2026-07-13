@@ -1,0 +1,13 @@
+{
+  "name": "diffbook-example-basic",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "diffbook dev",
+    "build": "diffbook build"
+  },
+  "dependencies": {
+    "diffbook": "workspace:*"
+  }
+}

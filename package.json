@@ -1,0 +1,39 @@
+{
+  "name": "diffbook-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "diffbook — monorepo docs SSG (Astro core + Svelte components + themes + CLI)",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
+    "format": "prettier --write \"{apps,libs}/**/*.{ts,tsx,svelte,astro,css,json,md}\"",
+    "format:check": "prettier --check \"{apps,libs}/**/*.{ts,tsx,svelte,astro,css,json,md}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^10.0.0",
+    "@semantic-release/npm": "^12.0.0",
+    "@types/node": "^22.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "conventional-changelog-conventionalcommits": "^8.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.3.0",
+    "prettier-plugin-svelte": "^4.0.0",
+    "semantic-release": "^24.0.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "packageManager": "pnpm@10.0.0"
+}

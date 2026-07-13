@@ -1,5 +1,5 @@
 {
-  "name": "mise-lib-template",
+  "name": "diffbook",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
     "ghcr.io/devcontainers/features/git:1": {},

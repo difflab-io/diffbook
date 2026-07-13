@@ -1,0 +1,17 @@
+title: Basic Example
+description: A minimal diffbook site used as a smoke target.
+favicon: public/favicon.svg
+logo: public/logo.svg
+docs: docs
+home:
+  title: Basic Example
+  tagline: The smallest possible diffbook site.
+  toc: true
+  actions:
+    - text: Read the page
+      link: /page
+theme: default
+nav:
+  - text: Page
+    link: /page
+sidebar: auto

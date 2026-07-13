@@ -1,0 +1,4 @@
+# Place static assets here (logo, favicon, cover images, etc.).
+# Reference them from diffbook.yaml as public/<file> (resolved against .diffbook/).
+# This directory holds ASSETS only — component/theme *exports* are created on
+# demand by `diffbook export` and never scaffolded here.
