@@ -1,6 +1,4 @@
 import { FileSystem } from '@effect/platform';
-import { glob } from 'astro/loaders';
-import type { Loader } from 'astro/loaders';
 import { Effect } from 'effect';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
@@ -10,20 +8,44 @@ import { ContentError } from '../errors.js';
 import { mergeFrontmatter, parseFrontmatter } from '../frontmatter/merge.js';
 import { buildNav, parseSummary } from './nav.js';
 
-/** Astro content-collection loader over the user's cwd docs dir. */
-export function docsLoader(docsDir: string): Loader {
-  return glob({
-    base: docsDir,
-    pattern: '**/[^_]*.{md,mdx}',
-  });
-}
-
 export interface LoadSiteDataOptions {
   readonly config: DiffbookConfig;
   readonly cwd: string;
 }
 
 const MD_RE = /\.(md|mdx)$/;
+
+/**
+ * Compile a simple glob into an anchored RegExp for matching docs-relative paths.
+ * Supports `**` (any path segments, incl. `/`), `*` (any run within a segment),
+ * and `?` (single non-`/` char). Anchored at both ends so patterns don't over-match
+ * as substrings. Paths are normalized to forward slashes before matching.
+ */
+function globToRegExp(glob: string): RegExp {
+  let re = '';
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i]!;
+    if (c === '*') {
+      if (glob[i + 1] === '*') {
+        re += '.*';
+        i++;
+      } else {
+        re += '[^/]*';
+      }
+    } else if (c === '?') {
+      re += '[^/]';
+    } else {
+      re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    }
+  }
+  return new RegExp(`^${re}$`);
+}
+
+/** True if `relPath` matches any of the given globs (paths normalized to `/`). */
+function matchesAny(relPath: string, globs: readonly string[]): boolean {
+  const normalized = relPath.split(sep).join('/');
+  return globs.some((g) => globToRegExp(g).test(normalized));
+}
 
 /** Derive a URL slug from a docs-relative file path (index/README → parent). */
 export function slugFromPath(relPath: string): string {
@@ -110,7 +132,7 @@ export function loadSiteData({
     const routes: Route[] = [];
     for (const abs of files) {
       const rel = relative(docsDir, abs);
-      if (excluded.some((g) => rel.includes(g.replace(/\*/g, '')))) continue;
+      if (matchesAny(rel, excluded)) continue;
 
       const source = yield* fs.readFileString(abs, 'utf8').pipe(
         Effect.mapError(

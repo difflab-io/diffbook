@@ -89,7 +89,7 @@ export const build = Command.make('build', { drafts, dir }, ({ drafts, dir }) =>
 
     const outDir = resolve(cwd, 'dist');
     yield* Console.log('diffbook: indexing search (pagefind)...');
-    yield* runPagefind(outDir, config.base);
+    yield* runPagefind(outDir, cfg.base);
 
     yield* Console.log(`diffbook: build complete -> ${outDir}`);
   }),

@@ -35,6 +35,9 @@ vendor/
 zig-out/
 .zig-cache/
 
+# Astro generated cache/types (build artifacts, regenerated on every run)
+.astro/
+
 # Package manager files
 *.lock
 package-lock.json

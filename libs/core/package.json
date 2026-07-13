@@ -28,6 +28,10 @@
       "types": "./dist/content/index.d.ts",
       "import": "./dist/content/index.js"
     },
+    "./content/toc": {
+      "types": "./dist/content/toc.d.ts",
+      "import": "./dist/content/toc.js"
+    },
     "./astro": {
       "types": "./dist/astro/driver.d.ts",
       "import": "./dist/astro/driver.js"

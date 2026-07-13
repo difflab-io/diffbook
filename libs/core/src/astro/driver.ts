@@ -57,11 +57,6 @@ export function buildInlineConfig({
   fsAllow = [],
   themesRoot,
 }: BuildInlineConfigOptions): AstroInlineConfig {
-  // Pass the docs directory to the content config via env var (the content config
-  // runs before virtual modules are available, so we can't use a virtual import).
-  const docsDir = resolve(cwd, config.docs);
-  process.env.DIFFBOOK_DOCS_DIR = docsDir;
-
   // Ensure SSR chunks generated in the output dir can still resolve all packages.
   // Under pnpm, modules are only available from package-specific node_modules dirs.
   // Setting NODE_PATH lets the ESM loader find them from any cwd (e.g. the output dir).

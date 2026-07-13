@@ -7,6 +7,11 @@
 
   const current = $derived($activeHeading || activeSlug || '');
 
+  // NOTE: intentionally inlined (mirrors headingsToToc's 2–3 depth range). The
+  // headingsToToc helper lives behind diffbook-core/content, whose barrel also
+  // re-exports the Node-only content loader — importing it into this client
+  // island pulls node:url/@effect/platform into the browser bundle and breaks
+  // the client build. Server-side callers (e.g. [...slug].astro) use the helper.
   const visible = $derived(headings.filter((h) => h.depth >= 2 && h.depth <= 3));
 
   onMount(() => {

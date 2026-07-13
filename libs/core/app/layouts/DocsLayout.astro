@@ -39,7 +39,7 @@ function rebaseNav(nodes: typeof site.nav): typeof site.nav {
   return nodes.map((n) => ({
     ...n,
     link: n.link ? withBase(n.link) : n.link,
-    children: n.children ? rebaseNav(n.children) : n.children,
+    items: n.items ? rebaseNav(n.items) : n.items,
   }));
 }
 const rebasedNav = rebaseNav(site.nav);

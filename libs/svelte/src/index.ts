@@ -12,8 +12,6 @@ import Search from './Search.svelte';
 export { Sidebar, Navbar, Hero, Card, TableOfContent, CodeBlock, Search };
 
 export { activeHeading, mobileMenuOpen, searchOpen } from './stores.js';
-export { ThemeManager, themeManager } from './lib/theme-manager.js';
-export type { DiffbookSettings, ColorMode } from './lib/theme-manager.js';
 
 /**
  * The default component provider: a registry mapping every core `SlotName`

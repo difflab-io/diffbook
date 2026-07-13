@@ -2,6 +2,7 @@
 import DocsLayout from "../layouts/DocsLayout.astro";
 import site from "virtual:diffbook/content";
 import pages from "virtual:diffbook/pages";
+import { headingsToToc } from "diffbook-core/content/toc";
 
 export const prerender = true;
 
@@ -24,7 +25,7 @@ const headings = typeof page?.getHeadings === "function" ? page.getHeadings() : 
 const title = route.frontmatter.title ?? slug;
 const base = (config.base ?? "/").replace(/\/$/, "");
 const currentPath = `${base}/${slug}`;
-const toc = headings.filter((h: any) => h.depth >= 2 && h.depth <= 3);
+const toc = headingsToToc(headings);
 ---
 
 <DocsLayout title={title} headings={toc} currentPath={currentPath}>
