@@ -17,11 +17,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Setup python symlink for gcloud installer
-        run: sudo ln -sf /usr/bin/python3 /usr/local/bin/python
-
       - name: Setup mise
         uses: jdx/mise-action@v4
+
+      - name: Locate pnpm store
+        run: echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PNPM_STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
 
       - name: Install dependencies
         run: mise run install
@@ -29,21 +37,11 @@ jobs:
       - name: Run tests
         run: mise run test
 
-      - name: Run template tests
-        run: mise run test-template
-
       - name: Check formatting
         run: mise run format-check
 
       - name: Run linting
         run: mise run lint
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-artifacts
-          path: src/
-          retention-days: 7
 
   publish-rc:
     needs: build-and-test
@@ -56,11 +54,19 @@ jobs:
         with:
           fetch-depth: 0
       - uses: jdx/mise-action@v4
+      - name: Locate pnpm store
+        run: echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PNPM_STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
       - name: Install dependencies
         run: mise run install
-      - name: Publish RC template packages
-        run: mise run publish-templates-rc
+      - name: Publish RC package
+        run: mise run publish-rc
         env:
-          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
