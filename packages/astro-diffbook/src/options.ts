@@ -1,0 +1,106 @@
+import { FileSystem } from '@effect/platform';
+import { Effect, ParseResult, Schema } from 'effect';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parse as parseYaml } from 'yaml';
+import { ConfigError } from './errors.js';
+
+// Link entry shared by nav / home actions
+const LinkItem = Schema.Struct({
+  text: Schema.String,
+  link: Schema.String,
+});
+
+// Self-referential nav node (matches NavNode)
+interface NavNodeEncoded {
+  readonly label: string;
+  readonly link?: string;
+  readonly order?: number;
+  readonly items?: ReadonlyArray<NavNodeEncoded>;
+}
+const NavNodeSchema: Schema.Schema<NavNodeEncoded> = Schema.suspend(() =>
+  Schema.Struct({
+    label: Schema.String,
+    link: Schema.optional(Schema.String),
+    order: Schema.optional(Schema.Number),
+    items: Schema.optional(Schema.Array(NavNodeSchema)),
+  }),
+);
+
+const HomeSchema = Schema.Struct({
+  title: Schema.optional(Schema.String),
+  tagline: Schema.optional(Schema.String),
+  cover: Schema.optional(Schema.String),
+  toc: Schema.optionalWith(Schema.Boolean, { default: () => true }),
+  actions: Schema.optional(Schema.Array(LinkItem)),
+});
+
+/** The canonical typed diffbook options schema (also validates diffbook.yaml). */
+export const DiffbookConfigSchema = Schema.Struct({
+  title: Schema.String,
+  description: Schema.optional(Schema.String),
+  favicon: Schema.optional(Schema.String),
+  logo: Schema.optional(Schema.String),
+  docs: Schema.optionalWith(Schema.String, { default: () => 'docs' }),
+  base: Schema.optional(Schema.String),
+  srcExclude: Schema.optional(Schema.Array(Schema.String)),
+  home: Schema.optionalWith(HomeSchema, { default: () => ({ toc: true }) }),
+  theme: Schema.optionalWith(Schema.String, { default: () => 'default' }),
+  themePicker: Schema.optionalWith(Schema.Boolean, { default: () => false }),
+  styles: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.String })),
+  github: Schema.optional(Schema.String),
+  nav: Schema.optional(Schema.Array(LinkItem)),
+  sidebar: Schema.optionalWith(Schema.Union(Schema.Literal('auto'), Schema.Array(NavNodeSchema)), {
+    default: () => 'auto' as const,
+  }),
+});
+
+/** The typed, declarative options object passed to `diffbook({...})`. */
+export type DiffbookOptions = Schema.Schema.Type<typeof DiffbookConfigSchema>;
+/** The un-decoded (encoded) shape a user writes in astro.config — all defaults optional. */
+export type DiffbookUserOptions = Schema.Schema.Encoded<typeof DiffbookConfigSchema>;
+
+/** Decode an already-parsed object (inline options or parsed YAML) into DiffbookOptions. */
+export const parseOptions = (raw: unknown): Effect.Effect<DiffbookOptions, ConfigError> =>
+  Schema.decodeUnknown(DiffbookConfigSchema)(raw).pipe(
+    Effect.mapError(
+      (parseError) =>
+        new ConfigError({
+          message: ParseResult.TreeFormatter.formatErrorSync(parseError),
+          cause: parseError,
+        }),
+    ),
+  );
+
+/** Read cwd/diffbook.yaml, parse YAML, and decode. Effect-based (needs FileSystem). */
+export const loadOptionsYaml = (cwd: string): Effect.Effect<DiffbookOptions, ConfigError, FileSystem.FileSystem> =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = resolve(cwd, 'diffbook.yaml');
+    const text = yield* fs
+      .readFileString(path, 'utf8')
+      .pipe(Effect.mapError((cause) => new ConfigError({ message: `Failed to read ${path}`, cause })));
+    const raw = yield* Effect.try({
+      try: () => parseYaml(text) as unknown,
+      catch: (cause) => new ConfigError({ message: `Invalid YAML in ${path}`, cause }),
+    });
+    return yield* parseOptions(raw);
+  });
+
+/**
+ * Resolve the canonical options. Typed-first: when `inline` options are provided (from
+ * astro.config `diffbook({...})`), decode and use them. Otherwise fall back to
+ * `diffbook.yaml`. Synchronous — safe to call inside the integration hook.
+ * Throws ConfigError-derived Error on validation failure.
+ */
+export function resolveOptionsSync(inline: DiffbookUserOptions | undefined, cwd: string): DiffbookOptions {
+  if (inline !== undefined) {
+    return Effect.runSync(parseOptions(inline));
+  }
+  const path = resolve(cwd, 'diffbook.yaml');
+  if (!existsSync(path)) {
+    throw new Error(`diffbook: no options passed to diffbook({...}) and no diffbook.yaml found at ${path}`);
+  }
+  const raw = parseYaml(readFileSync(path, 'utf8')) as unknown;
+  return Effect.runSync(parseOptions(raw));
+}

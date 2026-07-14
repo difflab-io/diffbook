@@ -1,0 +1,42 @@
+# EXAMPLE ONLY — diffbook.yaml fallback config. This repo uses inline typed options in
+# astro.config.mjs; the integration reads diffbook.yaml only when NO inline options are
+# passed. Kept here to document the YAML surface. Not loaded by this repo's build.
+# diffbook's own documentation site — built by `mise run build-docs`.
+title: diffbook
+description: A monorepo documentation static-site generator (Astro core + Svelte components).
+
+# Branding assets live under .diffbook/public/ (committed ASSETS, not exports).
+favicon: public/favicon.svg
+# logo omitted → navbar shows the built-in diffbook mark (DiffbookMark, currentColor,
+# so it follows the active theme). Set `logo:` to override with a custom image.
+
+# Content root.
+docs: docs
+
+# GitHub Project Pages base path (repo served at /<repo>/). Omitted → served at root
+# ("/" landing, "/:slug" pages). Set e.g. `base: /diffbook/` only for a Project Page deploy.
+# base: /diffbook/
+
+# Repository URL — renders a GitHub icon link in the navbar.
+github: https://github.com/cloudvoyant/diffbook
+
+home:
+  title: diffbook
+  tagline: Docs that ship — Astro engine, Svelte components, single-file themes.
+  toc: true
+  actions:
+    - text: Get Started
+      link: /getting-started
+    - text: User Guide
+      link: /user-guide
+
+theme: anthropic
+themePicker: true
+
+nav:
+  - text: Guide
+    link: /getting-started
+  - text: Changelog
+    link: /changelog
+
+sidebar: auto

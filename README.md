@@ -1,106 +1,129 @@
-# mise-lib-template
+# diffbook
 
-![Version](https://img.shields.io/github/v/release/cloudvoyant/mise-lib-template?label=version)
-![Release](https://github.com/cloudvoyant/mise-lib-template/workflows/Release/badge.svg)
+> **⚠️ Experimental — work in progress.** diffbook is pre-1.0 and under active development. The API, themes, and package layout may change without notice, and it isn't recommended for production yet.
 
-`mise-lib-template` is a template for building projects with automated versioning, testing, and GitHub Action powered CI/CD workflows. It is equipped with powerfulw scaffolding capabilities that support the following use cases:
+Themable documentation sites for Astro. diffbook ships as two npm packages:
 
-1. language agnostic libs built around mise -> adapt these as you need
-2. uv based python packages
-3. zig libraries and executables
+- **`astro-diffbook`** — an Astro integration you add to `astro.config`. It injects the routes, the Svelte-island theme (navbar, sidebar, search, TOC), single-file OKLCH themes, and the markdown/Shiki pipeline. `astro` is a peer dependency.
+- **`diffbook`** — a small CLI that scaffolds a pre-wired Astro project and proxies `astro dev` / `astro build`.
 
-## Features
+Your repository stays content-only: write markdown in `docs/`, pick a theme, ship.
 
-Here's what this template gives you off the bat:
+## Quick start
 
-- A language-agnostic self-documenting task runner via `mise`. Keep all your project commands organized in `mise.toml` and `mise-tasks/`.
-- Environment variables and tool versions managed in `mise.toml` — no separate `direnv` or `.envrc` needed.
-- CI/CD with GitHub Actions - run test on MR commits, tag and release on merges to main.
-- Easy CI/CD customization with language-agnostic bash scripting - No need to get too deep into GitHub Actions for customization. Modify the publish recipe, set GitHub Secrets and you're good to go.
-- Trunk based development and automated versioning with conventional commits - semantic-release will handle version bumping for you! Work on feature branches and merge to main for bumps.
-- GCP Artifact Registry publishing (easily modified for other registries)
-- Cross-platform (macOS, Linux, Windows via WSL) - run `mise install` to install dependencies, or alternately develop with Dev Containers or run tasks via Docker
-
-## Requirements
-
-- bash 3.2+
-- [mise](https://mise.jdx.dev/getting-started.html)
-
-Run `mise install` to install all tools, then `mise run install` for npm dependencies.
-
-## Quick Start
-
-Scaffold a new project:
+Scaffold a ready-to-run Astro project:
 
 ```bash
-# Click "Use this template" on GitHub, then:
-git clone <your-new-repo>
-cd <your-new-repo>
-bash mise-tasks/scaffold --project your-project-name [--template uv|zig]
+npx diffbook init     # astro.config.mjs + docs/ + .diffbook/public/ + .gitignore
+npx diffbook dev      # astro dev (live preview)
+npx diffbook build    # astro build -> dist/ (+ Pagefind search index)
 ```
 
-Or just run the scaffold script without flags for an interactive setup!
-
-Install dependencies and adapt the template for your needs:
+Already have an Astro project? Add the integration directly:
 
 ```bash
-mise install            # Install all tools (node, shellcheck, shfmt, gcloud, claude, etc.)
-mise run install        # Install npm dependencies (semantic-release and plugins)
-claude /adapt           # Guided customization for your language / package manager
+npm install astro-diffbook astro
 ```
 
-Type `mise tasks` to see all available tasks:
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import diffbook from 'astro-diffbook';
+
+export default defineConfig({
+  integrations: [diffbook({ title: 'My Docs', docs: 'docs', theme: 'anthropic' })],
+});
+```
+
+`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/svelte`, so you don't install those separately.
+
+## CLI
+
+| Command                 | Description                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `diffbook init`         | Scaffold a pre-wired Astro project: `astro.config.mjs`, `docs/`, `.diffbook/public/`, `.gitignore`. |
+| `diffbook dev [args]`   | Proxy to the project's local `astro dev` (live-reload preview).                                     |
+| `diffbook build [args]` | Proxy to the project's local `astro build` + Pagefind indexing.                                     |
+
+## Configuration
+
+Typed options passed to `diffbook({...})` in `astro.config.mjs` are canonical (fully typed and IDE-completed):
+
+```js
+diffbook({
+  title: 'My Docs',
+  docs: 'docs', // content root
+  theme: 'anthropic', // see Theming
+  themePicker: true, // navbar theme switcher (off by default — opt in here)
+  github: 'https://github.com/me/my-docs',
+  nav: [{ text: 'Guide', link: '/getting-started' }],
+  home: { title: 'My Docs', tagline: 'Docs that ship', actions: [/* ... */] },
+});
+```
+
+A `diffbook.yaml` at the project root is read only as a **fallback** when `diffbook()` is called with no inline options. See `docs/examples/diffbook.yaml`.
+
+### Branding (favicon & logo)
+
+Set `favicon` / `logo` in the options (or `diffbook.yaml`). Each value is a URL (used verbatim) or a path resolved against `.diffbook/public/` and copied into the output. With no `logo`, the navbar shows the built-in diffbook mark. `.diffbook/public/` holds committed assets.
+
+## Theming
+
+Pick a theme by name — the primary customization:
+
+```js
+diffbook({ theme: 'anthropic' });
+// default | slate | rose | green | graphite | vitepress
+// anthropic | openai | lambda | anycloud | supabase
+```
+
+Themes use the canonical shadcn OKLCH token set, so they're easy to override. Override individual tokens with `styles`:
+
+```js
+diffbook({ theme: 'default', styles: { primary: 'oklch(0.6 0.2 250)', radius: '0.5rem' } });
+```
+
+To replace a theme's full CSS, drop a file at `.diffbook/themes/<name>.css` — the build resolves your copy first (no export step needed).
+
+## Overriding components
+
+Drop a `.diffbook/components/<Name>.svelte` file; the build prefers your copy over the packaged one. Keep the contract by typing `$props()` with the component's interface:
+
+```svelte
+<script lang="ts">
+  import type { SidebarProps } from 'astro-diffbook';
+  let { nav, currentPath }: SidebarProps = $props();
+</script>
+```
+
+## Repository layout (monorepo)
+
+```
+packages/astro-diffbook  # "astro-diffbook" -- the Astro integration (routes, Svelte
+                         #   components, single-file OKLCH themes, vite plugin)
+packages/diffbook        # "diffbook" -- the CLI (scaffold + astro dev/build proxy)
+docs/                    # this repo's own docs (built by `mise run build-docs`)
+docs/examples/           # example configs (e.g. the diffbook.yaml fallback surface)
+```
+
+## Development
+
+This repo uses **mise** for all tasks:
 
 ```bash
-❯ mise tasks
-build        Build the project
-clean        Clean build artifacts
-install      Install dependencies
-publish      Publish package to registry
-run          Run project locally
-test         Run tests
-...
+mise run build         # pnpm -r build (all packages)
+mise run test          # pnpm -r test
+mise run lint
+mise run format-check
+mise run build-docs    # build THIS repo's docs site -> dist/ (Pages-ready)
 ```
 
-Build, run, and test with `mise run`. The template will show TODO messages in console prior to adapting:
+The repo dogfoods itself: `mise run build-docs` builds this repo's docs through the `astro-diffbook` integration using the inline typed options in `astro.config.mjs`, producing a GitHub-Pages-ready `dist/`. The Pages deploy runs in CI (`.github/workflows/deploy-pages.yml`).
 
-```bash
-❯ mise run run
-TODO: Implement build for mise-lib-template@2.0.0
-TODO: Implement run
+## Publishing
 
-❯ mise run test
-TODO: Implement build for mise-lib-template@2.0.0
-TODO: Implement test
-```
+Both packages are versioned in lockstep (`version.txt` is the single source of truth, fanned into each `package.json` by `mise-tasks/set-version`). Stable releases publish on `main` via semantic-release; RC builds publish to the `next` dist-tag. diffbook stays on major version 0.
 
-Task dependencies run automatically — `mise run test` runs `build` first!
+## License
 
-Commit using conventional commits (`feat:`, `fix:`, `docs:`). Merge/push to main and CI/CD will run automatically bumping your project version and publishing a package.
-
-## Templates
-
-This template supports three modes:
-
-| Template | Language | Package Manager | Test Framework | Publish Target        |
-| -------- | -------- | --------------- | -------------- | --------------------- |
-| agnostic | (any)    | —               | —              | GCP Artifact Registry |
-| uv       | Python   | uv              | pytest         | PyPI                  |
-| zig      | Zig      | zig build       | zig test       | GitHub Releases       |
-
-## Documentation
-
-To learn more about using this template, read the docs:
-
-- [User Guide](docs/user-guide.md) - Complete setup and usage guide
-- [Architecture](docs/architecture.md) - Design and implementation details
-
-## References
-
-- [mise - dev tool manager](https://mise.jdx.dev/)
-- [semantic-release](https://semantic-release.gitbook.io/)
-- [bats-core bash testing](https://bats-core.readthedocs.io/)
-- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html)
-- [Conventional Commits](https://www.conventionalcommits.org/)
-- [GitHub Actions](https://docs.github.com/en/actions)
-- [GCP Artifact Registry](https://cloud.google.com/artifact-registry/docs)
+MIT

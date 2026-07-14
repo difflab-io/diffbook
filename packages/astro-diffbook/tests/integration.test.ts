@@ -1,0 +1,51 @@
+import { pathToFileURL } from 'node:url';
+import { describe, expect, it, vi } from 'vitest';
+import diffbook from '../src/index.js';
+
+function getCore() {
+  const integrations = diffbook({ title: 'Test', docs: 'docs', theme: 'anthropic' });
+  const core = integrations.find((i) => i.name === 'diffbook');
+  expect(core).toBeDefined();
+  return core!;
+}
+
+describe('diffbook integration', () => {
+  it('composes core + mdx + svelte', () => {
+    const integrations = diffbook({ title: 'Test' });
+    expect(integrations.map((i) => i.name)).toEqual(
+      expect.arrayContaining(['diffbook', '@astrojs/mdx', '@astrojs/svelte']),
+    );
+    expect(integrations).toHaveLength(3);
+  });
+
+  it('astro:config:setup injects routes, sets shiki, registers the vite plugin', () => {
+    const core = getCore();
+    const injectRoute = vi.fn();
+    const updateConfig = vi.fn();
+    const addWatchFile = vi.fn();
+    const setup = core.hooks['astro:config:setup']!;
+    setup({
+      injectRoute,
+      updateConfig,
+      addWatchFile,
+      config: { root: pathToFileURL(process.cwd() + '/') },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    const patterns = injectRoute.mock.calls.map((c) => c[0].pattern);
+    expect(patterns).toContain('/');
+    expect(patterns).toContain('/[...slug]');
+
+    const cfg = updateConfig.mock.calls[0]![0];
+    expect(cfg.markdown.shikiConfig.themes).toEqual({ light: 'github-light', dark: 'github-dark' });
+    // @tailwindcss/vite (compiles `@import 'tailwindcss'` → utilities) + the diffbook
+    // vite plugin + the pagefind dev-stub.
+    expect(cfg.vite.plugins).toHaveLength(3);
+    // pagefind stays external by suffix so the base-prefixed runtime path is covered too.
+    const isExternal = cfg.vite.build.rollupOptions.external;
+    expect(isExternal('/pagefind/pagefind.js')).toBe(true);
+    expect(isExternal('/diffbook/pagefind/pagefind.js')).toBe(true);
+    expect(isExternal('/some/other/module.js')).toBe(false);
+    expect(addWatchFile).toHaveBeenCalled();
+  });
+});

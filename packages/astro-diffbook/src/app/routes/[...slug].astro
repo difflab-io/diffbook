@@ -1,0 +1,45 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import site from "virtual:diffbook/content";
+import config from "virtual:diffbook/config";
+import collection, { docsDir } from "virtual:diffbook/collection";
+import { headingsToToc } from "../../content.js";
+
+export const prerender = true;
+
+// Map a route slug to its module key in the collection glob. `import.meta.glob`
+// keys may be absolute OR Vite-normalized root-relative, so match by the path tail
+// (the docs-relative candidate) rather than a fixed `${docsDir}/...` prefix — an
+// exact-prefix compare silently misses every page otherwise ("Content not found").
+function keyForSlug(slug: string): string | undefined {
+  const rels =
+    slug === ""
+      ? ["index.md", "index.mdx"]
+      : [`${slug}.md`, `${slug}.mdx`, `${slug}/index.md`, `${slug}/index.mdx`];
+  return Object.keys(collection).find((k) => rels.some((r) => k.endsWith("/" + r) || k === r));
+}
+
+export function getStaticPaths() {
+  return site.routes
+    .filter((r) => r.slug !== "")
+    .map((route) => ({
+      params: { slug: route.slug || undefined },
+      props: { route },
+    }));
+}
+
+const { route } = Astro.props;
+const slug = route.slug;
+const key = keyForSlug(slug);
+const mod: any = key ? await collection[key]() : undefined;
+const Content = mod?.Content;
+const headings = typeof mod?.getHeadings === "function" ? mod.getHeadings() : [];
+const title = route.frontmatter.title ?? slug;
+const base = (config.base ?? "/").replace(/\/$/, "");
+const currentPath = `${base}/${slug}`;
+const toc = headingsToToc(headings);
+---
+
+<DocsLayout title={title} headings={toc} currentPath={currentPath}>
+  {Content ? <Content /> : <p>Content not found for {slug}.</p>}
+</DocsLayout>
