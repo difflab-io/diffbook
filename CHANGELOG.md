@@ -1,3 +1,9 @@
+## [0.1.0](https://github.com/cloudvoyant/diffbook/compare/v0.0.0...v0.1.0) (2026-07-14)
+
+### Features
+
+* diffbook — an Astro integration for themable docs sites ([b78776e](https://github.com/cloudvoyant/diffbook/commit/b78776e445fe9fdad34546699b16cd94dc6de8ce))
+
 ## [2.11.0](https://github.com/cloudvoyant/diffbook/compare/v2.10.0...v2.11.0) (2026-07-09)
 * add semantic-release and CI workflow rules to CLAUDE.md
 
