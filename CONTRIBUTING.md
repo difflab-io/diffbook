@@ -142,3 +142,28 @@ Releases are automated:
 5. GitHub release created with notes
 
 Manual releases are not necessary.
+
+## Versioning & Releases
+
+diffbook publishes two npm packages — `astro-diffbook` and `diffbook` — that always
+share ONE version (lockstep). `version.txt` is the single source of truth;
+`mise-tasks/set-version` fans it into both `packages/*/package.json`.
+
+On push to `main`, `mise run upversion` (semantic-release) computes the next version
+from Conventional Commits, writes it into `version.txt` + both packages via the
+`@semantic-release/exec` `prepareCmd`, commits, tags, and then `mise run publish`
+publishes both packages to npm at that version. Prereleases publish via
+`mise run publish-rc` as `<version>-rc.<sha>` on the npm `next` tag.
+
+### Stay at 0.x forever (0ver)
+
+`.releaserc.json` `releaseRules` map BOTH `feat:` and breaking changes to a **minor**
+bump, so the version never leaves `0.x`:
+
+- `fix:` / `perf:` → `0.0.x`
+- `feat:` → `0.x.0`
+- `feat!:` / `BREAKING CHANGE:` → `0.x.0` (NOT 1.0.0)
+
+`mise-tasks/upversion` also seeds a `v0.0.0` baseline tag so the first release computes
+from 0.x. To ever release 1.0, intentionally remove the `{ "breaking": true, "release":
+"minor" }` rule from `.releaserc.json`.

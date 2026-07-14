@@ -1,0 +1,74 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import config from "virtual:diffbook/config";
+import site from "virtual:diffbook/content";
+import Hero from "virtual:diffbook/components/Hero";
+import Card from "virtual:diffbook/components/Card";
+import { resolveAsset } from "../../assets.js";
+
+export const prerender = true;
+
+const home = site.home;
+const cover = resolveAsset(home.cover, config.base);
+const base = (config.base ?? "/").replace(/\/$/, "");
+function withBase(link: string): string {
+  if (!link || link.startsWith("http") || link.startsWith("//")) return link;
+  return base + link;
+}
+const topRoutes = site.routes.filter((r) => r.slug !== "").slice(0, 6);
+// Map a route slug to a sensible lucide icon name (Card.svelte falls back to file-text).
+const iconForSlug = (slug: string): string => {
+  const map: Record<string, string> = {
+    "getting-started": "rocket",
+    configuration: "settings",
+    theming: "palette",
+    components: "puzzle",
+    cli: "terminal",
+    changelog: "history",
+  };
+  return map[slug] ?? "file-text";
+};
+const rebasedActions = (home.actions ?? []).map((a) => ({
+  ...a,
+  link: withBase(a.link),
+}));
+---
+
+<DocsLayout title={home.title ?? config.title} showToc={false} showSidebar={false} currentPath={withBase("/")}>
+  <Hero
+    client:visible
+    title={home.title ?? config.title}
+    tagline={home.tagline}
+    cover={cover}
+    actions={rebasedActions}
+  />
+  <section class="db-cards">
+    {topRoutes.map((r) => (
+      <Card
+        client:visible
+        title={r.frontmatter.title ?? r.slug}
+        href={withBase(r.url)}
+        description={r.frontmatter.description}
+        icon={iconForSlug(r.slug)}
+      />
+    ))}
+  </section>
+  <style>
+    .db-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    @media (min-width: 640px) {
+      .db-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      .db-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</DocsLayout>

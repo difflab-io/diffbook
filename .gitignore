@@ -26,6 +26,9 @@ build/
 out/
 target/
 bin/
+# The diffbook CLI launcher is source (shipped via package.json "files"), not a build artifact.
+!packages/diffbook/bin/
+!packages/diffbook/bin/diffbook.js
 obj/
 node_modules/
 bower_components/
@@ -34,6 +37,9 @@ vendor/
 # Zig build artifacts
 zig-out/
 .zig-cache/
+
+# Astro generated cache/types (build artifacts, regenerated on every run)
+.astro/
 
 # Package manager files
 *.lock

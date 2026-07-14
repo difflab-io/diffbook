@@ -1,170 +1,94 @@
 # =============================================================================
-# mise.toml - Project configuration
-# https://mise.jdx.dev/
+# mise.toml - diffbook pnpm workspace
+# Contract task NAMES are unchanged; internals delegate to `pnpm -r`.
 # =============================================================================
 
-# -----------------------------------------------------------------------------
-# Environment
-# -----------------------------------------------------------------------------
 [env]
-PROJECT                 = "mise-lib-template"
-GCP_REGISTRY_PROJECT_ID = "devops-466002"
-GCP_REGISTRY_REGION     = "us-east1"
-GCP_REGISTRY_NAME       = "cloudvoyant-generic-registry"
-VERSION                 = "{{exec(command='cat version.txt 2>/dev/null | tr -d [:space:] || echo 0.1.0')}}"
-_.path                  = ['{{config_root}}/node_modules/.bin']
-BIN_PATH                = "{{ config_root }}/node_modules/.bin"
+_.path   = ['{{config_root}}/node_modules/.bin']
+PROJECT  = "diffbook"
+TEMPLATE = "mise-pnpm-template"
+# NOTE: VERSION is intentionally NOT a global env. Computing it via {{exec}} here
+# runs on every mise activation (in any shell/cwd) and fails when the cwd has no
+# version.txt or was removed. Tasks that need it derive it via utils `get_version`.
 
-
-# -----------------------------------------------------------------------------
-# Tools
-# -----------------------------------------------------------------------------
 [tools]
-node        = "lts"
-shellcheck  = "latest"
-shfmt       = "latest"
-bats        = "latest"
-python      = "latest"
-gcloud      = "latest"
-starship    = "latest"
-claude      = "latest"
-docker-cli  = "latest"
-
-
-# =============================================================================
-# CORE DEVELOPMENT
-# =============================================================================
+node       = "lts"
+pnpm       = "10"
+bats       = "latest"
+shellcheck = "latest"
+shfmt      = "latest"
 
 [tasks.install]
-description = "Install dependencies"
-run         = """
-npm install --no-save --prefix "{{config_root}}" \
-  semantic-release \
-  @semantic-release/changelog \
-  @semantic-release/exec \
-  @semantic-release/git \
-  @semantic-release/github \
-  conventional-changelog-conventionalcommits \
-  prettier
-"""
+description = "Install workspace dependencies"
+run         = "pnpm install"
 
 [tasks.build]
-description = "Build the project"
-run         = 'echo "TODO: Implement build for $PROJECT@$VERSION"'
+description = "Build every workspace package (topological)"
+depends     = ["install"]
+run         = "pnpm -r build"
+
+[tasks.build-docs]
+description = "Build this repo's own docs site via the diffbook() Astro integration"
+depends     = ["build"]
+run         = "pnpm run docs:build"
+
+[tasks.dev]
+description = "Serve this repo's docs with live reload (astro dev + diffbook())"
+depends     = ["build"]
+run         = "pnpm run docs:dev"
 
 [tasks.run]
-description = "Run project locally"
+description = "Run the diffbook CLI"
 depends     = ["build"]
-run         = 'echo "TODO: Implement run"'
+run         = "node packages/diffbook/bin/diffbook.js"
 
 [tasks.test]
-description = "Run tests"
-depends     = ["build"]
-run         = 'echo "TODO: Implement test"'
+description = "Run every package's test suite"
+depends     = ["install"]
+run         = "pnpm -r test"
 
-[tasks."clean"]
-description = "Clean build artifacts"
-run         = """
-rm -rf .tmp
-echo "TODO: Implement clean"
-"""
-
-# =============================================================================
-# DOCKER
-# =============================================================================
-
-[tasks.docker-build]
-description = "Build Docker image"
-run         = "COMPOSE_BAKE=true docker compose build"
-
-[tasks.docker-run]
-description = "Run project in Docker"
-run         = "docker compose run --rm runner"
-
-[tasks.docker-test]
-description = "Run tests in Docker"
-run         = "docker compose run --rm tester"
-
-# =============================================================================
-# UTILITIES
-# =============================================================================
-
-[tasks.format]
-description = "Format code"
-run         = 'echo "TODO: Implement formatting"'
-
-[tasks.format-check]
-description = "Check code formatting (CI mode)"
-run         = 'echo "TODO: Implement format checking"'
-
-# Markdown linting lives under `lint` (not `format-check`) on purpose: `format-check`
-# is exercised by the scaffold contract test (test/helpers/contract.bash) on a
-# freshly-scaffolded project with no deps installed, so it must stay dependency-free,
-# whereas `lint` is not in that runnable set and can require prettier (via `install`).
 [tasks.lint]
-description = "Lint markdown with Prettier"
-run         = 'prettier --check "**/*.md"'
+description = "Lint + typecheck every package"
+depends     = ["install"]
+run         = "pnpm -r lint"
 
 [tasks.lint-fix]
-description = "Auto-fix markdown formatting with Prettier"
-run         = 'prettier --write "**/*.md"'
+description = "Auto-fix ESLint issues across the workspace"
+depends     = ["install"]
+run         = "pnpm -r lint:fix"
 
+[tasks.format]
+description = "Format the workspace with Prettier"
+depends     = ["install"]
+run         = "pnpm run format"
 
-# =============================================================================
-# CI/CD
-# =============================================================================
-
-[tasks.publish-rc]
-description = "Publish RC package for pre-release validation"
-run         = 'echo "TODO: Implement RC publishing for $PROJECT@$VERSION"'
+[tasks.format-check]
+description = "Check formatting across the workspace"
+depends     = ["install"]
+run         = "pnpm run format:check"
 
 [tasks.publish]
-description = "Publish package to registry"
-depends     = ["test", "build-prod"]
-run         = """
-#!/usr/bin/env bash
-gcloud artifacts generic upload \
-    --project=$GCP_REGISTRY_PROJECT_ID \
-    --location=$GCP_REGISTRY_REGION \
-    --repository=$GCP_REGISTRY_NAME \
-    --package=$PROJECT \
-    --version=$VERSION \
-    --source=dist/artifact.txt
-"""
+description = "Publish publishable packages to npm"
+depends     = ["build"]
+run         = "pnpm -r --filter './packages/*' publish --access public --no-git-checks"
 
-[tasks.build-prod]
-description = "Build for production"
-run         = """
-#!/usr/bin/env bash
-mkdir -p dist
-echo "$PROJECT $VERSION - Replace with your build artifact" > dist/artifact.txt
-echo "Production artifact created: dist/artifact.txt"
-"""
+[tasks.clean]
+description = "Remove build artifacts"
+run         = "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo dist .astro node_modules"
 
 [tasks.version]
-description = "Get current version"
-run         = "echo $VERSION"
+description = "Print current version"
+run         = "node -p \"require('./package.json').version\""
 
 [tasks.version-next]
-description = "Get next version (from semantic-release)"
-run         = "bash -c 'source mise-tasks/utils && get_next_version'"
+description = "Preview next semantic-release version"
+run         = "mise run upversion -- --dry-run"
 
-# =============================================================================
-# TEMPLATE
-# =============================================================================
+[tasks.upversion]
+description = "Run semantic-release to version and changelog"
+run         = "mise-tasks/upversion"
 
-[tasks.list-templates]
-description = "List available language templates"
-run         = "find templates/ -mindepth 1 -maxdepth 1 -type d -exec basename {} \\; | sort"
-
-[tasks.publish-templates]
-description = "Publish template packages to their respective registries"
-run         = "mise-tasks/publish-templates"
-
-[tasks.publish-templates-rc]
-description = "Publish RC versions of template packages (CI pre-release validation)"
-run         = "mise-tasks/publish-templates-rc"
-
-[tasks.test-template]
-description = "Run bats tests for scaffold, all templates, and docker contracts"
-run         = "bats --jobs 4 test/scaffold.bats test/scaffold-templates.bats test/docker.bats test/template-export.bats"
+[tasks.publish-rc]
+description = "Publish RC package to npm with 'next' tag"
+depends     = ["build"]
+run         = "mise-tasks/publish-rc"
