@@ -1,3 +1,9 @@
+## [0.1.2](https://github.com/cloudvoyant/diffbook/compare/v0.1.1...v0.1.2) (2026-07-15)
+
+### Bug Fixes
+
+* **ci:** retry npm publish on transient registry conflict ([d51574d](https://github.com/cloudvoyant/diffbook/commit/d51574db16ea014047075a05b0f210cf2ff8412d))
+
 ## [0.1.1](https://github.com/cloudvoyant/diffbook/compare/v0.1.0...v0.1.1) (2026-07-15)
 
 ### Bug Fixes
