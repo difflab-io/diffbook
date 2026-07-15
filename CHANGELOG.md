@@ -1,3 +1,9 @@
+## [0.1.1](https://github.com/cloudvoyant/diffbook/compare/v0.1.0...v0.1.1) (2026-07-15)
+
+### Bug Fixes
+
+* **release:** detect publishes by release tag, not version.txt diff ([e1d3202](https://github.com/cloudvoyant/diffbook/commit/e1d3202b2889d38bb75043c99c347fe7e02a4164))
+
 ## [0.1.0](https://github.com/cloudvoyant/diffbook/compare/v0.0.0...v0.1.0) (2026-07-14)
 
 ### Features
