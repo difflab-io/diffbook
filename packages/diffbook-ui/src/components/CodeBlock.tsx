@@ -11,9 +11,14 @@ export default function CodeBlock({ code, lang, filename }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard can reject in insecure contexts / without permission;
+      // swallow so we don't produce an unhandled rejection.
+    }
   }
 
   return (

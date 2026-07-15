@@ -38,10 +38,7 @@ function Notice({ variant = 'info', title, children }: NoticeProps) {
   const IconComp = noticeIcons[resolved];
 
   return (
-    <Alert
-      variant={resolved === 'error' ? 'destructive' : 'default'}
-      className={cn(noticeVariants({ variant: resolved }))}
-    >
+    <Alert variant="default" className={cn(noticeVariants({ variant: resolved }))}>
       {IconComp ? <IconComp className="h-4 w-4" aria-hidden="true" /> : null}
       {title ? <AlertTitle>{title}</AlertTitle> : null}
       {children ? <AlertDescription>{children}</AlertDescription> : null}

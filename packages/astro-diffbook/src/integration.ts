@@ -52,6 +52,14 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
             },
           },
           vite: {
+            // diffbook-ui is a plain ESM React lib whose transitive deps
+            // (@radix-ui/*, lucide-react, @nanostores/react, cva, …) aren't
+            // listed in astro-diffbook's own deps. For a published (non-workspace)
+            // consumer, externalizing it can leave those unresolved in the SSR
+            // context, so bundle diffbook-ui into the SSR build instead.
+            ssr: {
+              noExternal: ['diffbook-ui'],
+            },
             build: {
               rollupOptions: {
                 // pagefind/pagefind.js is injected by the Pagefind post-build step and
