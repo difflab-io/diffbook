@@ -44,12 +44,16 @@ run         = "node packages/diffbook/bin/diffbook.js"
 
 [tasks.test]
 description = "Run every package's test suite"
-depends     = ["install"]
+# Build first: astro-diffbook consumes the diffbook-ui workspace package, whose
+# emitted types/dist must exist before its tests and typecheck resolve them.
+depends     = ["build"]
 run         = "pnpm -r test"
 
 [tasks.lint]
 description = "Lint + typecheck every package"
-depends     = ["install"]
+# Build first: `tsc --noEmit` in astro-diffbook can't resolve the diffbook-ui
+# workspace dep's types until diffbook-ui is built (fresh CI checkout has no dist).
+depends     = ["build"]
 run         = "pnpm -r lint"
 
 [tasks.lint-fix]
