@@ -56,7 +56,20 @@ jobs:
         if: steps.upversion.outputs.new_release_published == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: mise run publish
+        # Retry transient registry conflicts. The first publish after a full
+        # unpublish can return `E409 Failed to save packument` while npm settles
+        # the unpublished record; a short retry clears it.
+        run: |
+          for attempt in 1 2 3; do
+            if mise run publish; then
+              echo "npm publish succeeded on attempt $attempt"
+              exit 0
+            fi
+            echo "::warning::npm publish attempt $attempt failed (transient conflict?); retrying in 30s"
+            sleep 30
+          done
+          echo "::error::npm publish failed after 3 attempts"
+          exit 1
 
       - name: Create GitHub Release
         if: steps.upversion.outputs.new_release_published == 'true'
