@@ -3,6 +3,7 @@ import DocsLayout from "../layouts/DocsLayout.astro";
 import site from "virtual:diffbook/content";
 import config from "virtual:diffbook/config";
 import collection, { docsDir } from "virtual:diffbook/collection";
+import { mdxComponents } from "virtual:diffbook/mdx-components";
 import { headingsToToc } from "../../content.js";
 
 export const prerender = true;
@@ -41,5 +42,5 @@ const toc = headingsToToc(headings);
 ---
 
 <DocsLayout title={title} headings={toc} currentPath={currentPath}>
-  {Content ? <Content /> : <p>Content not found for {slug}.</p>}
+  {Content ? <Content components={mdxComponents} /> : <p>Content not found for {slug}.</p>}
 </DocsLayout>

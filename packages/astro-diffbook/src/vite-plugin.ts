@@ -1,6 +1,7 @@
 import { NodeContext } from '@effect/platform-node';
 import { Effect } from 'effect';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
@@ -9,13 +10,17 @@ import type { DiffbookOptions } from './options.js';
 import { buildThemeStylesCss, resolveThemeNames } from './theme.js';
 import type { SlotName } from './types/index.js';
 
+// Resolve diffbook-ui's built component modules through the real dependency graph
+// (works under pnpm's symlinked node_modules). Each dist/components/<Name>.js
+// default-exports its React component — exactly what the virtual `import X` needs.
+const require = createRequire(import.meta.url);
+
 const PREFIX = 'virtual:diffbook/';
 const RESOLVED = '\0virtual:diffbook/';
 
 // This module builds to dist/vite-plugin.js; the shipped app dir is ../src/app.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = resolve(HERE, '..', 'src', 'app');
-const APP_COMPONENTS = resolve(APP_DIR, 'components');
 const GLOBALS_CSS = resolve(APP_DIR, 'styles', 'globals.css');
 
 export const SLOTS: SlotName[] = ['Sidebar', 'Navbar', 'Hero', 'Card', 'TableOfContent', 'CodeBlock', 'Search'];
@@ -23,11 +28,17 @@ export function isSlot(name: string): name is SlotName {
   return (SLOTS as string[]).includes(name);
 }
 
-/** Resolve a component slot to the user's override else the packaged default. Absolute path. */
+/**
+ * Resolve a component slot to the user's `.tsx` override else the packaged
+ * diffbook-ui React component. Absolute path. The packaged default is diffbook-ui's
+ * per-component built module (`dist/components/<Name>.js`), located via the real
+ * dependency graph so it works under pnpm strict isolation.
+ */
 export function resolveComponent(name: SlotName, cwd: string, existsFn: (p: string) => boolean = existsSync): string {
-  const userPath = resolve(cwd, '.diffbook', 'components', `${name}.svelte`);
+  const userPath = resolve(cwd, '.diffbook', 'components', `${name}.tsx`);
   if (existsFn(userPath)) return userPath;
-  return resolve(APP_COMPONENTS, `${name}.svelte`);
+  const uiRoot = dirname(require.resolve('diffbook-ui/package.json'));
+  return resolve(uiRoot, 'dist', 'components', `${name}.js`);
 }
 
 /**
@@ -114,6 +125,7 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
       if (id === `${PREFIX}content`) return `${RESOLVED}content`;
       if (id === `${PREFIX}themes`) return `${RESOLVED}themes`;
       if (id === `${PREFIX}collection`) return `${RESOLVED}collection`;
+      if (id === `${PREFIX}mdx-components`) return `${RESOLVED}mdx-components`;
       if (id === `${PREFIX}styles.css`) return cacheCssPath;
       if (id.startsWith(`${PREFIX}components/`)) {
         const name = id.slice(`${PREFIX}components/`.length);
@@ -153,6 +165,17 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
           `export const docsDir = ${JSON.stringify(docsDir)};`,
           `export default modules;`,
         ].join('\n');
+      }
+      if (id === `${RESOLVED}mdx-components`) {
+        // Re-export diffbook-ui's MDX component map (starts with { Notice }). We
+        // resolve the absolute path to diffbook-ui's built mdx-components module
+        // (via the same createRequire-based resolver used for components) so Vite
+        // can find it under pnpm strict isolation even when the root project does
+        // not list diffbook-ui directly. The React components are transformed and
+        // bundled by the @vitejs/plugin-react in the pipeline.
+        const uiRoot = dirname(require.resolve('diffbook-ui/package.json'));
+        const mdxModulePath = resolve(uiRoot, 'dist', 'mdx-components.js');
+        return `export { mdxComponents } from ${JSON.stringify(mdxModulePath)};`;
       }
       return null;
     },

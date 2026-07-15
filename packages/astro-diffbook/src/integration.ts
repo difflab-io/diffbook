@@ -1,5 +1,5 @@
 import mdx from '@astrojs/mdx';
-import svelte from '@astrojs/svelte';
+import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import type { AstroIntegration } from 'astro';
 import { dirname, resolve } from 'node:path';
@@ -52,10 +52,6 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
             },
           },
           vite: {
-            // @lucide/svelte ships raw `.svelte` icon files and bits-ui (shadcn-svelte
-            // ui) likewise need Vite transformation during SSR — Node's ESM loader
-            // can't handle the `.svelte` extension, so keep them bundled (noExternal).
-            ssr: { noExternal: ['@lucide/svelte', 'bits-ui'] },
             build: {
               rollupOptions: {
                 // pagefind/pagefind.js is injected by the Pagefind post-build step and
@@ -90,9 +86,9 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
 
 /**
  * The diffbook Astro integration. Add to `astro.config` as `diffbook({...})`.
- * Returns the core integration composed with @astrojs/mdx + @astrojs/svelte so
- * markdown/MDX + Svelte islands work without extra wiring (Starlight-style).
+ * Returns the core integration composed with @astrojs/mdx + @astrojs/react so
+ * markdown/MDX + React islands work without extra wiring (Starlight-style).
  */
 export default function diffbook(userOptions?: DiffbookUserOptions): AstroIntegration[] {
-  return [diffbookCore(userOptions), mdx(), svelte()];
+  return [diffbookCore(userOptions), mdx(), react()];
 }
