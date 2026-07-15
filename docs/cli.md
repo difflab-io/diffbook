@@ -42,7 +42,7 @@ npx diffbook build            # equivalent to: astro build
 
 ## Component & theme overrides
 
-diffbook resolves `.diffbook/components/<Name>.svelte` and
+diffbook resolves `.diffbook/components/<Name>.tsx` and
 `.diffbook/themes/<name>.css` before the packaged defaults. Create those files
 to override a component or add a custom theme; commit
 `.diffbook/components/**` and `.diffbook/themes/**`, and ignore

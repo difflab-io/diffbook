@@ -3,7 +3,7 @@
 # passed. Kept here to document the YAML surface. Not loaded by this repo's build.
 # diffbook's own documentation site — built by `mise run build-docs`.
 title: diffbook
-description: A monorepo documentation static-site generator (Astro core + Svelte components).
+description: A monorepo documentation static-site generator (Astro core + React components).
 
 # Branding assets live under .diffbook/public/ (committed ASSETS, not exports).
 favicon: public/favicon.svg
@@ -22,7 +22,7 @@ github: https://github.com/cloudvoyant/diffbook
 
 home:
   title: diffbook
-  tagline: Docs that ship — Astro engine, Svelte components, single-file themes.
+  tagline: Docs that ship — Astro engine, React components, single-file themes.
   toc: true
   actions:
     - text: Get Started

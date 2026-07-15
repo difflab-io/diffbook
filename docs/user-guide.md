@@ -29,7 +29,7 @@ diffbook init
 
 `init` scaffolds a pre-wired Astro project (`astro.config.mjs` with `diffbook({...})`, a
 `package.json`, a sample `docs/` tree, and a `.diffbook/public/` assets folder). To customize
-a component or theme, add a `.diffbook/components/<Name>.svelte` or `.diffbook/themes/<name>.css`
+a component or theme, add a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css`
 override.
 
 ## Author content
@@ -83,7 +83,7 @@ Theme selection is the primary customization. When you need to change a componen
 add an override file and edit it:
 
 ```
-.diffbook/components/Sidebar.svelte   # override the Sidebar island
+.diffbook/components/Sidebar.tsx      # override the Sidebar island
 .diffbook/themes/anthropic.css        # override the anthropic theme
 ```
 
