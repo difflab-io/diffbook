@@ -1,7 +1,9 @@
 // packages/diffbook-ui/src/components/Search.tsx
+import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Search as SearchIcon } from 'lucide-react';
 import { searchOpen } from '../lib/stores.js';
+import { InputGroup, InputGroupAddon, InputGroupInput } from './ui/input-group.js';
 // Site content (page titles/descriptions/headings) — powers an instant client-side
 // search that works in `dev` too, where the Pagefind full-text index (built by
 // `diffbook build`) does not exist. Pagefind is used for full-text when available.
@@ -196,18 +198,31 @@ export default function Search({ placeholder = 'Search' }: SearchProps) {
 
   return (
     <>
-      {/* Compact navbar trigger: input-looking button with a ⌘K hint. */}
+      {/* Compact navbar trigger: input-group styled as a clickable search button. */}
       <button
         type="button"
-        className="flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-accent/50"
+        className="w-full cursor-pointer text-left"
         onClick={openDialog}
         aria-label="Open search"
+        tabIndex={0}
       >
-        <SearchIcon className="h-4 w-4 shrink-0" />
-        <span className="truncate">{placeholder}</span>
-        <kbd className="ml-auto hidden shrink-0 rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-block">
-          ⌘K
-        </kbd>
+        <InputGroup className="pointer-events-none h-9 rounded-md transition-colors hover:border-primary/50 hover:bg-accent/50">
+          <InputGroupAddon>
+            <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="text"
+            placeholder={placeholder}
+            readOnly
+            tabIndex={-1}
+            className="cursor-pointer text-sm text-muted-foreground"
+          />
+          <InputGroupAddon align="inline-end">
+            <kbd className="hidden shrink-0 rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-block">
+              ⌘K
+            </kbd>
+          </InputGroupAddon>
+        </InputGroup>
       </button>
 
       {open && (
@@ -227,20 +242,27 @@ export default function Search({ placeholder = 'Search' }: SearchProps) {
             aria-modal="true"
             aria-label="Search"
           >
-            <div className="flex items-center gap-2 border-b px-4">
-              <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <input
-                ref={inputRef}
-                className="w-full bg-transparent py-3.5 text-sm outline-none placeholder:text-muted-foreground"
-                type="text"
-                placeholder="Search docs..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={onKeydown}
-              />
-              <kbd className="shrink-0 rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                esc
-              </kbd>
+            <div className="border-b px-2 py-1">
+              <InputGroup className="rounded-lg border-0 shadow-none ring-0 focus-within:ring-0">
+                <InputGroupAddon>
+                  <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  ref={inputRef}
+                  type="text"
+                  placeholder="Search docs..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={onKeydown}
+                  className="py-3 text-sm"
+                  nativeInput
+                />
+                <InputGroupAddon align="inline-end">
+                  <kbd className="shrink-0 rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    esc
+                  </kbd>
+                </InputGroupAddon>
+              </InputGroup>
             </div>
             <div className="max-h-[60vh] overflow-y-auto p-2">
               {loading ? (

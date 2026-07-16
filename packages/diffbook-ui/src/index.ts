@@ -16,6 +16,14 @@ export {
 // component (Phase 3) owns the `Card` name at the barrel level.
 export { CardHeader, CardTitle, CardDescription, CardContent, CardAction, CardFooter } from './components/ui/card.js';
 export { Input, type InputProps } from './components/ui/input.js';
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupText,
+  InputGroupInput,
+  InputGroupTextarea,
+} from './components/ui/input-group.js';
+export { Textarea, type TextareaProps } from './components/ui/textarea.js';
 export { ScrollArea, ScrollBar } from './components/ui/scroll-area.js';
 export { Separator } from './components/ui/separator.js';
 export { Sheet, type SheetProps } from './components/ui/sheet.js';
