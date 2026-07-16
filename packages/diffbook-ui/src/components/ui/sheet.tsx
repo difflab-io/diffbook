@@ -1,38 +1,33 @@
 import * as React from 'react';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+
 import { cn } from '../../lib/utils.js';
 
 export interface SheetProps {
   open?: boolean;
   side?: 'left' | 'right';
   className?: string;
-  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   children?: React.ReactNode;
 }
 
-function Sheet({ open = false, side = 'left', className, onClose, children }: SheetProps) {
-  if (!open) return null;
-
+function Sheet({ open = false, side = 'left', className, onOpenChange, children }: SheetProps) {
   return (
-    <div className="fixed inset-0 z-50">
-      <button
-        type="button"
-        className="absolute inset-0 h-full w-full bg-black/50"
-        aria-label="Close"
-        onClick={() => onClose?.()}
-      />
-      <div
-        className={cn(
-          'absolute top-0 h-full w-72 border-r bg-background p-4 shadow-lg',
-          side === 'left' ? 'left-0' : 'right-0 border-l border-r-0',
-          className,
-        )}
-        role="dialog"
-        tabIndex={-1}
-        aria-modal="true"
-      >
-        {children}
-      </div>
-    </div>
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50" />
+        <DialogPrimitive.Popup
+          aria-modal="true"
+          className={cn(
+            'fixed top-0 z-50 h-full w-72 border-r bg-background p-4 shadow-lg outline-none',
+            side === 'left' ? 'left-0' : 'right-0 border-l border-r-0',
+            className,
+          )}
+        >
+          {children}
+        </DialogPrimitive.Popup>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 

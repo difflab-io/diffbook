@@ -4,7 +4,7 @@ export * from './lib/utils.js';
 export * from './lib/stores.js';
 export * from './lib/theme-manager.js';
 
-// UI primitives (canonical shadcn/ui React)
+// UI primitives (Base UI via shadcn base-nova registry)
 export {
   Button,
   buttonVariants,
@@ -14,12 +14,24 @@ export {
 } from './components/ui/button.js';
 // Export card sub-parts but NOT the primitive `Card` itself — the diffbook `Card`
 // component (Phase 3) owns the `Card` name at the barrel level.
-export { CardHeader, CardTitle, CardDescription, CardContent } from './components/ui/card.js';
+export { CardHeader, CardTitle, CardDescription, CardContent, CardAction, CardFooter } from './components/ui/card.js';
 export { Input, type InputProps } from './components/ui/input.js';
 export { ScrollArea, ScrollBar } from './components/ui/scroll-area.js';
 export { Separator } from './components/ui/separator.js';
 export { Sheet, type SheetProps } from './components/ui/sheet.js';
 export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants } from './components/ui/alert.js';
+export {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+} from './components/ui/dialog.js';
 
 // Simple components
 export { DiffbookMark, type DiffbookMarkProps } from './components/DiffbookMark.js';
