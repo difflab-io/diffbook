@@ -21,6 +21,7 @@ export default function Hero({ title, tagline, cover, actions = [] }: HeroProps)
               key={action.link}
               render={<a href={action.link} />}
               variant={i === 0 ? 'default' : 'outline'}
+              size="lg"
               className="rounded-lg px-5 no-underline"
             >
               {action.text}
