@@ -19,7 +19,7 @@ export default defineConfig({
       favicon: "public/favicon.svg",
       docs: "docs",
       github: "https://github.com/cloudvoyant/diffbook",
-      theme: "anthropic",
+      theme: "default",
       themePicker: true,
       home: {
         title: "diffbook",
