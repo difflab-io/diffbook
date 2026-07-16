@@ -56,12 +56,15 @@ async function renderDiagram(el: HTMLElement, code: string): Promise<void> {
       themeVariables: {
         darkMode: isDark,
         background: hex('--background'),
-        // Flowchart nodes.
+        // Flowchart nodes. Fills are subtle surface tokens that sit close to the
+        // page background, so nodes need a clearly visible OUTLINE — use
+        // `--muted-foreground` (a mid-tone that stays visible on both light and
+        // dark themes), not the near-invisible `--border`.
         primaryColor: hex('--secondary'),
         primaryTextColor: hex('--secondary-foreground'),
-        primaryBorderColor: hex('--border'),
+        primaryBorderColor: hex('--muted-foreground'),
         mainBkg: hex('--secondary'),
-        nodeBorder: hex('--border'),
+        nodeBorder: hex('--muted-foreground'),
         nodeTextColor: hex('--secondary-foreground'),
         secondaryColor: hex('--muted'),
         secondaryTextColor: hex('--foreground'),
@@ -73,16 +76,16 @@ async function renderDiagram(el: HTMLElement, code: string): Promise<void> {
         titleColor: hex('--foreground'),
         edgeLabelBackground: hex('--background'),
         clusterBkg: hex('--muted'),
-        clusterBorder: hex('--border'),
+        clusterBorder: hex('--muted-foreground'),
         // Sequence diagrams (actors + notes).
         actorBkg: hex('--secondary'),
         actorTextColor: hex('--secondary-foreground'),
-        actorBorder: hex('--border'),
+        actorBorder: hex('--muted-foreground'),
         labelBoxBkgColor: hex('--secondary'),
         labelTextColor: hex('--secondary-foreground'),
         noteBkgColor: hex('--accent'),
         noteTextColor: hex('--accent-foreground'),
-        noteBorderColor: hex('--border'),
+        noteBorderColor: hex('--muted-foreground'),
       },
     });
 
