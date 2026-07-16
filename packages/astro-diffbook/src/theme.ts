@@ -111,7 +111,7 @@ export function buildThemeStylesCss(
   for (const dir of sourceDirs) {
     parts.push(`@source ${JSON.stringify(`${dir}/**/*.{svelte,astro,ts,tsx,js,jsx,html,md,mdx}`)};`);
   }
-  parts.push(`@source ${JSON.stringify(`${resolve(cwd, '.diffbook', 'components')}/**/*.{svelte,ts,js}`)};`);
+  parts.push(`@source ${JSON.stringify(`${resolve(cwd, '.diffbook', 'components')}/**/*.{tsx,jsx,ts,js}`)};`);
 
   const overrides = styleOverridesBlock(config.styles);
   if (overrides) parts.push(overrides);

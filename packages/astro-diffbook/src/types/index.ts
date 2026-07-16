@@ -42,6 +42,7 @@ export interface HomeData {
   cover?: string;
   toc: boolean;
   actions?: { text: string; link: string }[];
+  notice?: { variant?: string; title?: string; body?: string };
 }
 
 export interface SiteData {

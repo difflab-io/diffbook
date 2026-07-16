@@ -15,7 +15,7 @@ npx diffbook init
 `init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with
 `diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon
 under `.diffbook/public/`, and `.gitignore` entries. To customize a component or
-theme, drop a `.diffbook/components/<Name>.svelte` or `.diffbook/themes/<name>.css`
+theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css`
 override (see [components](/components) and [theming](/theming)).
 
 Already have an Astro project? Add the integration instead:
@@ -34,7 +34,7 @@ export default defineConfig({
 });
 ```
 
-`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/svelte`, so those don't need
+`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/react`, so those don't need
 separate installs.
 
 ## Preview

@@ -27,12 +27,20 @@ const NavNodeSchema: Schema.Schema<NavNodeEncoded> = Schema.suspend(() =>
   }),
 );
 
+// Optional banner rendered above the hero on the home page (a Notice).
+const HomeNoticeSchema = Schema.Struct({
+  variant: Schema.optional(Schema.String),
+  title: Schema.optional(Schema.String),
+  body: Schema.optional(Schema.String),
+});
+
 const HomeSchema = Schema.Struct({
   title: Schema.optional(Schema.String),
   tagline: Schema.optional(Schema.String),
   cover: Schema.optional(Schema.String),
   toc: Schema.optionalWith(Schema.Boolean, { default: () => true }),
   actions: Schema.optional(Schema.Array(LinkItem)),
+  notice: Schema.optional(HomeNoticeSchema),
 });
 
 /** The canonical typed diffbook options schema (also validates diffbook.yaml). */

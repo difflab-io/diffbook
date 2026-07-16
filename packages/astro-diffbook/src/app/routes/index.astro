@@ -4,6 +4,7 @@ import config from "virtual:diffbook/config";
 import site from "virtual:diffbook/content";
 import Hero from "virtual:diffbook/components/Hero";
 import Card from "virtual:diffbook/components/Card";
+import { Notice } from "diffbook-ui";
 import { resolveAsset } from "../../assets.js";
 
 export const prerender = true;
@@ -35,6 +36,14 @@ const rebasedActions = (home.actions ?? []).map((a) => ({
 ---
 
 <DocsLayout title={home.title ?? config.title} showToc={false} showSidebar={false} currentPath={withBase("/")}>
+  {home.notice && (
+    <Notice
+      variant={(home.notice.variant ?? "info") as "info" | "success" | "warning" | "error" | "none"}
+      title={home.notice.title}
+    >
+      {home.notice.body}
+    </Notice>
+  )}
   <Hero
     client:visible
     title={home.title ?? config.title}

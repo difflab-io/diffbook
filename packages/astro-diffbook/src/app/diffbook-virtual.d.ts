@@ -39,7 +39,12 @@ declare module 'virtual:diffbook/collection' {
 }
 declare module 'virtual:diffbook/styles.css';
 declare module 'virtual:diffbook/components/*' {
-  import type { Component } from 'svelte';
-  const c: Component;
+  import type { ComponentType } from 'react';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const c: ComponentType<any>;
   export default c;
+}
+declare module 'virtual:diffbook/mdx-components' {
+  import type { ComponentType } from 'react';
+  export const mdxComponents: Record<string, ComponentType>;
 }

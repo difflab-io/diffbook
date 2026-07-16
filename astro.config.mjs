@@ -15,17 +15,21 @@ export default defineConfig({
   integrations: [
     diffbook({
       title: "diffbook",
-      description: "An Astro integration for themable documentation sites.",
+      description: "An Astro integration for writing git-based books, notes and docs.",
       favicon: "public/favicon.svg",
       docs: "docs",
       github: "https://github.com/cloudvoyant/diffbook",
-      theme: "anthropic",
+      theme: "default",
       themePicker: true,
       home: {
         title: "diffbook",
-        tagline:
-          "⚠️ Experimental / WIP — an Astro integration for themable docs (11 OKLCH themes).",
+        tagline: "An Astro integration for writing git-based books, notes and docs.",
         toc: true,
+        notice: {
+          variant: "warning",
+          title: "Experimental — work in progress",
+          body: "diffbook is pre-1.0 and under active development. The API, themes, and package layout may change without notice; it isn't recommended for production yet.",
+        },
         actions: [
           { text: "Get Started", link: "/getting-started" },
           { text: "User Guide", link: "/user-guide" },

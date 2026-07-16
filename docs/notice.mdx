@@ -1,0 +1,51 @@
+---
+title: Notice
+description: The Notice MDX component and its five variants.
+order: 6
+---
+
+# Notice
+
+`Notice` is an inline banner for callouts inside your Markdown. In `.mdx` docs it
+is available automatically — no import line. It is built on the shadcn/ui Alert
+primitive and takes an optional `variant`, an optional `title`, and its body as
+children.
+
+## Variants
+
+<Notice variant="info" title="Info">
+  Use this for neutral, informational asides.
+</Notice>
+
+<Notice variant="success" title="Success">
+  Use this to confirm something worked.
+</Notice>
+
+<Notice variant="warning" title="Heads up">
+  Use this to flag something the reader should be careful about.
+</Notice>
+
+<Notice variant="error" title="Error">
+  Use this for failures and destructive consequences.
+</Notice>
+
+<Notice variant="none" title="Plain">
+  The `none` variant renders no leading icon.
+</Notice>
+
+## Without a title
+
+<Notice variant="info">
+  A Notice with no `title` renders body-only.
+</Notice>
+
+## Authoring
+
+```mdx
+<Notice variant="warning" title="Heads up">
+  Body content goes here — any Markdown/JSX children.
+</Notice>
+```
+
+Because the component is registered in diffbook's MDX component map, you never
+import it: write the tag in any `.mdx` file and it renders.

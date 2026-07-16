@@ -7,6 +7,10 @@
    is relative to this file (src/app/styles/ → src/app/). The dynamic cache file adds
    the user's `.diffbook/components` sources on top. */
 @source '../**/*.{astro,svelte,ts,tsx,js,jsx,md,mdx,html}';
+/* Also scan the diffbook-ui React library so utility classes used only inside its
+   components emit. Path is relative to THIS file (src/app/styles/): up to
+   packages/, then into diffbook-ui/src. */
+@source '../../../../diffbook-ui/src/**/*.{ts,tsx}';
 
 /* Typography for rendered markdown content (the `prose` classes on the doc article).
    Tailwind Preflight resets heading/list/code styles, so without this the markdown body
@@ -41,6 +45,9 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -51,6 +58,19 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* Semantic status colors for the Alert/Notice variants (reui). Theme-independent
+   — the same info/success/warning across all themes; flipped for dark mode. */
+:root {
+  --info: oklch(0.62 0.17 254);
+  --success: oklch(0.62 0.15 150);
+  --warning: oklch(0.72 0.15 75);
+}
+:root.dark {
+  --info: oklch(0.71 0.15 254);
+  --success: oklch(0.72 0.14 150);
+  --warning: oklch(0.8 0.14 80);
 }
 
 @layer base {

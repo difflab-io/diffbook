@@ -10,10 +10,10 @@ function getCore() {
 }
 
 describe('diffbook integration', () => {
-  it('composes core + mdx + svelte', () => {
+  it('composes core + mdx + react', () => {
     const integrations = diffbook({ title: 'Test' });
     expect(integrations.map((i) => i.name)).toEqual(
-      expect.arrayContaining(['diffbook', '@astrojs/mdx', '@astrojs/svelte']),
+      expect.arrayContaining(['diffbook', '@astrojs/mdx', '@astrojs/react']),
     );
     expect(integrations).toHaveLength(3);
   });

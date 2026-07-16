@@ -4,7 +4,7 @@
 
 Themable documentation sites for Astro. diffbook ships as two npm packages:
 
-- **`astro-diffbook`** — an Astro integration you add to `astro.config`. It injects the routes, the Svelte-island theme (navbar, sidebar, search, TOC), single-file OKLCH themes, and the markdown/Shiki pipeline. `astro` is a peer dependency.
+- **`astro-diffbook`** — an Astro integration you add to `astro.config`. It injects the routes, the React-island theme (navbar, sidebar, search, TOC), single-file OKLCH themes, and the markdown/Shiki pipeline. `astro` is a peer dependency.
 - **`diffbook`** — a small CLI that scaffolds a pre-wired Astro project and proxies `astro dev` / `astro build`.
 
 Your repository stays content-only: write markdown in `docs/`, pick a theme, ship.
@@ -35,7 +35,7 @@ export default defineConfig({
 });
 ```
 
-`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/svelte`, so you don't install those separately.
+`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/react`, so you don't install those separately.
 
 ## CLI
 
@@ -87,19 +87,20 @@ To replace a theme's full CSS, drop a file at `.diffbook/themes/<name>.css` — 
 
 ## Overriding components
 
-Drop a `.diffbook/components/<Name>.svelte` file; the build prefers your copy over the packaged one. Keep the contract by typing `$props()` with the component's interface:
+Drop a `.diffbook/components/<Name>.tsx` file; the build prefers your copy over the packaged one. Keep the contract by typing the component's props with its exported interface:
 
-```svelte
-<script lang="ts">
-  import type { SidebarProps } from 'astro-diffbook';
-  let { nav, currentPath }: SidebarProps = $props();
-</script>
+```tsx
+import type { SidebarProps } from 'astro-diffbook';
+
+export default function Sidebar({ nav, currentPath }: SidebarProps) {
+  // your markup — same inputs/outputs as the default Sidebar
+}
 ```
 
 ## Repository layout (monorepo)
 
 ```
-packages/astro-diffbook  # "astro-diffbook" -- the Astro integration (routes, Svelte
+packages/astro-diffbook  # "astro-diffbook" -- the Astro integration (routes, React
                          #   components, single-file OKLCH themes, vite plugin)
 packages/diffbook        # "diffbook" -- the CLI (scaffold + astro dev/build proxy)
 docs/                    # this repo's own docs (built by `mise run build-docs`)
