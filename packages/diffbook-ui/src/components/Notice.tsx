@@ -33,8 +33,10 @@ function Notice({ variant = 'info', title, children }: NoticeProps) {
   const IconComp = noticeIcons[variant];
   // `not-prose`: the notice renders inside the doc article's `prose`, which would
   // otherwise inject 1.25em top/bottom margins onto the MDX <p> in the body.
+  // `my-4`: not-prose also strips the block spacing prose would give it, so add
+  // our own vertical margin to separate stacked notices and surrounding content.
   return (
-    <Alert variant={alertVariantFor[variant]} className="not-prose">
+    <Alert variant={alertVariantFor[variant]} className="not-prose my-4">
       {IconComp ? <IconComp aria-hidden="true" /> : null}
       {title ? <AlertTitle>{title}</AlertTitle> : null}
       {children ? <AlertDescription>{children}</AlertDescription> : null}
