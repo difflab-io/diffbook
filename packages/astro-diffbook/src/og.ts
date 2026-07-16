@@ -80,13 +80,26 @@ export async function fetchOg(url: string, cwd: string): Promise<OgCard> {
     // Dynamic import to avoid issues with CJS/ESM interop at module load time
     const ogs = (await import('open-graph-scraper')).default;
     const { result } = await ogs({ url, timeout: 10 });
+    // open-graph-scraper often returns a site-relative favicon (e.g.
+    // `/favicon.ico`). Bookmark renders it verbatim as `<img src>`, so
+    // absolutize it against the page URL or it 404s on the docs origin.
+    // Guard against a malformed value throwing — this module must never
+    // fail the build.
+    let favicon: string | undefined;
+    if (result.favicon) {
+      try {
+        favicon = new URL(result.favicon, url).href;
+      } catch {
+        favicon = undefined;
+      }
+    }
     const card: OgCard = {
       url,
       title: result.ogTitle,
       description: result.ogDescription,
       image: result.ogImage?.[0]?.url,
       siteName: result.ogSiteName,
-      favicon: result.favicon,
+      favicon,
     };
     writeCache(cwd, url, card);
     return card;

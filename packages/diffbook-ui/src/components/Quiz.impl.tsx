@@ -376,14 +376,14 @@ function QuizImpl({ id, title, questions }: QuizProps) {
     setAnswers((prev) => ({ ...prev, [questionId]: { correct } }));
   };
 
+  const [resetKey, setResetKey] = React.useState(0);
+
   const handleReset = () => {
     clearQuizProgress(id);
     setAnswers({});
     // Force re-mount of question renderers by key change — handled via key on the wrapper
     setResetKey((k) => k + 1);
   };
-
-  const [resetKey, setResetKey] = React.useState(0);
 
   const renderQuestion = (q: Question) => {
     const qPersisted = persisted[q.id];
