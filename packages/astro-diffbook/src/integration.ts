@@ -24,7 +24,7 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
   return {
     name: 'diffbook',
     hooks: {
-      'astro:config:setup': ({ injectRoute, injectScript, updateConfig, addWatchFile, config }) => {
+      'astro:config:setup': ({ command, injectRoute, injectScript, updateConfig, addWatchFile, config }) => {
         const cwd = fileURLToPath(config.root);
         const resolved = resolveOptionsSync(userOptions, cwd);
 
@@ -101,7 +101,30 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
         const islandsRequire = createRequire(import.meta.url);
         const uiRoot = dirname(islandsRequire.resolve('diffbook-ui/package.json'));
         const islandsScript = resolve(uiRoot, 'src', 'client', 'islands.ts');
-        injectScript('page', `import ${JSON.stringify(islandsScript)};`);
+        if (command === 'dev') {
+          // In dev, @vitejs/plugin-react wraps every React module with a Fast
+          // Refresh preamble check that throws ("can't detect preamble") unless
+          // `__vite_plugin_react_preamble_installed__` is set. Astro only injects
+          // that preamble on pages that contain a `client:*` React island — but our
+          // islands hydrate via THIS script on pages that have none (e.g. an MDX page
+          // whose only interactivity is a <Chart>/<Quiz>/<Manim>). Install a minimal
+          // stub first (guarded so it never clobbers Astro's real preamble when a
+          // client:* island is also present), THEN dynamically import the islands
+          // entry — a static import would hoist above the stub and load React first.
+          injectScript(
+            'page',
+            [
+              'if (!window.__vite_plugin_react_preamble_installed__) {',
+              '  window.$RefreshReg$ = () => {};',
+              '  window.$RefreshSig$ = () => (type) => type;',
+              '  window.__vite_plugin_react_preamble_installed__ = true;',
+              '}',
+              `import(${JSON.stringify(islandsScript)});`,
+            ].join('\n'),
+          );
+        } else {
+          injectScript('page', `import ${JSON.stringify(islandsScript)};`);
+        }
 
         addWatchFile(resolve(cwd, 'diffbook.yaml'));
       },
