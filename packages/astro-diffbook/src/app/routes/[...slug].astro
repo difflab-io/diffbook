@@ -39,6 +39,11 @@ const title = route.frontmatter.title ?? slug;
 const base = (config.base ?? "/").replace(/\/$/, "");
 const currentPath = `${base}/${slug}`;
 const toc = headingsToToc(headings);
+
+// Expose prefetched OG card data to the Bookmark component via globalThis.
+// This runs at SSR/build time in Node — the Bookmark component reads it
+// during render to produce static HTML with real OG titles/descriptions.
+(globalThis as any).__DIFFBOOK_OG__ = site.ogCards ?? {};
 ---
 
 <DocsLayout title={title} headings={toc} currentPath={currentPath}>

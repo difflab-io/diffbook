@@ -54,8 +54,36 @@ vdescribe('buildNav', () => {
 
   vit('groups nested routes under their first segment', () => {
     const nav = buildNav([route('guide/install', 1), route('guide/usage', 2)]);
-    const group = nav.find((n) => n.label === 'guide');
+    const group = nav.find((n) => n.label === 'Guide');
     vexpect(group?.items?.map((i) => i.link)).toEqual(['/guide/install', '/guide/usage']);
+  });
+
+  vit('uses index page label/order for chapter group metadata', () => {
+    const nav = buildNav([
+      route('api', 2, 'API Reference'),
+      route('api/config', 1, 'Configuration'),
+      route('api/theming', 2, 'Theming'),
+    ]);
+    const group = nav.find((n) => n.label === 'API Reference');
+    vexpect(group).toBeDefined();
+    vexpect(group?.link).toBe('/api');
+    vexpect(group?.items?.map((i) => i.link)).toEqual(['/api/config', '/api/theming']);
+  });
+
+  vit('uses frontmatter label from index page for chapter group', () => {
+    const indexRoute: Route = {
+      slug: 'api',
+      url: '/api',
+      frontmatter: { slug: 'api', order: 2, title: 'API Overview', label: 'API' },
+      headings: [],
+    };
+    const nav = buildNav([
+      indexRoute,
+      route('api/config', 1, 'Configuration'),
+    ]);
+    const group = nav.find((n) => n.label === 'API');
+    vexpect(group).toBeDefined();
+    vexpect(group?.link).toBe('/api');
   });
 });
 

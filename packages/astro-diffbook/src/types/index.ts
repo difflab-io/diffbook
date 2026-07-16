@@ -27,6 +27,7 @@ export interface PageFrontmatter {
   cover?: string;
   slug?: string;
   description?: string;
+  label?: string;
 }
 
 export interface Route {
@@ -41,6 +42,7 @@ export interface HomeData {
   tagline?: string;
   cover?: string;
   toc: boolean;
+  mode?: 'default' | 'book';
   actions?: { text: string; link: string }[];
   notice?: { variant?: string; title?: string; body?: string };
 }
@@ -50,6 +52,16 @@ export interface SiteData {
   nav: NavNode[];
   routes: Route[];
   home: HomeData;
+  ogCards: Record<string, OgCard>;
+}
+
+export interface OgCard {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  siteName?: string;
+  favicon?: string;
 }
 
 export interface SearchResult {

@@ -41,6 +41,13 @@ declare module 'virtual:diffbook/themes' {
   export default themesData;
 }
 
+// Window globals injected by astro-diffbook scripts.
+interface Window {
+  /** Registry of manim-web scene loaders, keyed by scene basename. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  __DIFFBOOK_MANIM_SCENES__?: Record<string, () => Promise<{ default: (...args: any[]) => any }>>;
+}
+
 interface ImportMetaEnv {
   readonly BASE_URL?: string;
 }

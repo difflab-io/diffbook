@@ -11,9 +11,28 @@
 export * from './lib/utils.js';
 export * from './lib/stores.js';
 export * from './lib/theme-manager.js';
+export { Island, type IslandProps, hydrateIslands, type IslandRegistry } from './lib/island.js';
 
 // MDX components (auto-available in .mdx via the integration's components map).
+export { Bookmark, type BookmarkProps, type OgCardData } from './components/Bookmark.js';
+export { Manim, type ManimProps } from './components/Manim.js';
+export {
+  default as BookToc,
+  type BookTocProps,
+  type BookChapter,
+  type BookPage,
+  type BookHeading,
+} from './components/BookToc.js';
+export { Chart, type ChartProps, type ChartSeries } from './components/Chart.js';
+export { Figure, type FigureProps } from './components/Figure.js';
+export { Mermaid, type MermaidProps } from './components/Mermaid.js';
+export { MultipleChoiceQuestion, type MultipleChoiceQuestionProps } from './components/MultipleChoiceQuestion.js';
 export { Notice, type NoticeProps } from './components/Notice.js';
+export { NumericQuestion, type NumericQuestionProps } from './components/NumericQuestion.js';
+export { QA, type QAProps } from './components/QA.js';
+export { Quiz, type Question, type QuizProps } from './components/Quiz.js';
+export { SingleChoiceQuestion, type SingleChoiceQuestionProps } from './components/SingleChoiceQuestion.js';
+export { YouTube, type YouTubeProps, type Chapter as YouTubeChapter } from './components/YouTube.js';
 export { mdxComponents, type MdxComponents } from './mdx-components.js';
 
 // Override-contract components (the slots overridable via .diffbook/components/<Name>.tsx)

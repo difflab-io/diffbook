@@ -37,6 +37,10 @@ declare module 'virtual:diffbook/collection' {
   export const docsDir: string;
   export default modules;
 }
+declare module 'virtual:diffbook/animations' {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  export const scenes: Record<string, () => Promise<{ default: (...args: any[]) => any }>>;
+}
 declare module 'virtual:diffbook/styles.css';
 declare module 'virtual:diffbook/components/*' {
   import type { ComponentType } from 'react';

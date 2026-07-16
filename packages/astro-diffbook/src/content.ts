@@ -1,9 +1,11 @@
 import { FileSystem } from '@effect/platform';
 import { Effect, ParseResult, Schema } from 'effect';
+import GithubSlugger from 'github-slugger';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import type { DiffbookOptions } from './options.js';
-import type { Heading, HomeData, NavNode, PageFrontmatter, Route, SiteData } from './types/index.js';
+import type { Heading, HomeData, NavNode, OgCard, PageFrontmatter, Route, SiteData } from './types/index.js';
+import { resolveOgCards, scanBookmarkUrls } from './og.js';
 import { ContentError } from './errors.js';
 
 // ------------------------- frontmatter schema + merge -------------------------
@@ -18,6 +20,7 @@ export const PageFrontmatterSchema = Schema.Struct({
   cover: Schema.optional(Schema.String),
   slug: Schema.optional(Schema.String),
   description: Schema.optional(Schema.String),
+  label: Schema.optional(Schema.String),
 });
 
 export const parseFrontmatter = (raw: unknown): Effect.Effect<PageFrontmatter, ContentError> =>
@@ -62,6 +65,29 @@ export function buildNav(routes: Route[]): NavNode[] {
   const roots = new Map<string, NavNode>();
   const top: NavNode[] = [];
 
+  // Pre-scan: find directory index pages (slug = "dir") and extract their
+  // label/order for use as chapter group metadata.
+  const chapterMeta = new Map<string, { label?: string; order?: number; link?: string }>();
+  for (const route of routes) {
+    const segments = route.slug.split('/').filter(Boolean);
+    if (segments.length === 1) {
+      // Could be a dir index (slug = "features" backed by features/index.md).
+      // We detect this by checking if any other route is nested under it.
+      const dirName = segments[0]!;
+      const hasChildren = routes.some((r) => {
+        const s = r.slug.split('/').filter(Boolean);
+        return s.length > 1 && s[0] === dirName;
+      });
+      if (hasChildren) {
+        chapterMeta.set(dirName, {
+          label: route.frontmatter.label ?? route.frontmatter.title,
+          order: route.frontmatter.order,
+          link: route.url,
+        });
+      }
+    }
+  }
+
   const sorted = [...routes]
     .filter((r) => r.slug !== '')
     .sort((a, b) => {
@@ -75,13 +101,39 @@ export function buildNav(routes: Route[]): NavNode[] {
     const label = route.frontmatter.title ?? route.slug;
     const segments = route.slug.split('/').filter(Boolean);
     if (segments.length <= 1) {
+      // Check if this is a chapter index — if so, skip adding as a top-level link
+      // because it becomes the chapter group's landing instead.
+      const dirName = segments[0]!;
+      if (chapterMeta.has(dirName)) {
+        // This is a chapter index page — don't add as a standalone top-level entry.
+        // It will be handled when we create the chapter group from nested routes.
+        // But ensure the group node exists with the right metadata.
+        if (!roots.has(dirName)) {
+          const meta = chapterMeta.get(dirName)!;
+          const node: NavNode = {
+            label: meta.label ?? humanizeDir(dirName),
+            link: meta.link,
+            items: [],
+            order: meta.order,
+          };
+          roots.set(dirName, node);
+          top.push(node);
+        }
+        continue;
+      }
       top.push({ label, link: route.url, order: route.frontmatter.order });
       continue;
     }
     const group = segments[0]!;
     let node = roots.get(group);
     if (!node) {
-      node = { label: group, items: [] };
+      const meta = chapterMeta.get(group);
+      node = {
+        label: meta?.label ?? humanizeDir(group),
+        link: meta?.link,
+        items: [],
+        order: meta?.order,
+      };
       roots.set(group, node);
       top.push(node);
     }
@@ -92,7 +144,23 @@ export function buildNav(routes: Route[]): NavNode[] {
     });
   }
 
+  // Sort top-level entries (including chapter groups) by order, then label
+  top.sort((a, b) => {
+    const ao = a.order ?? Number.POSITIVE_INFINITY;
+    const bo = b.order ?? Number.POSITIVE_INFINITY;
+    if (ao !== bo) return ao - bo;
+    return a.label.localeCompare(b.label);
+  });
+
   return top;
+}
+
+/** Convert a directory name like "getting-started" to "Getting Started". */
+function humanizeDir(dir: string): string {
+  return dir
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
 }
 
 export function parseSummary(text: string): NavNode[] {
@@ -171,6 +239,37 @@ function firstH1(markdown: string): string | undefined {
   return match?.[1]?.trim();
 }
 
+/**
+ * Extract ATX headings from raw markdown body, producing the same slug ids that
+ * Astro's rehype-collect-headings generates (github-slugger, strip trailing `-`).
+ * Skips headings inside fenced code blocks.
+ */
+function extractHeadings(body: string): Heading[] {
+  const slugger = new GithubSlugger();
+  const headings: Heading[] = [];
+  let inFence = false;
+
+  for (const line of body.split(/\r?\n/)) {
+    // Track fenced code blocks (``` or ~~~)
+    if (/^(`{3,}|~{3,})/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+
+    const match = line.match(/^(#{1,6})\s+(.+)$/);
+    if (!match) continue;
+    const depth = match[1]!.length;
+    const text = match[2]!.trim();
+    let slug = slugger.slug(text);
+    // Astro strips trailing hyphens from slugs
+    if (slug.endsWith('-')) slug = slug.slice(0, -1);
+    headings.push({ depth, slug, text });
+  }
+
+  return headings;
+}
+
 function splitFrontmatter(source: string): [string | undefined, string] {
   const match = source.match(/^---\n([\s\S]*?)\n---\n?/);
   if (!match) return [undefined, source];
@@ -231,6 +330,7 @@ export function loadSiteData({
     const excluded = config.srcExclude ?? [];
 
     const routes: Route[] = [];
+    const bodies: string[] = [];
     for (const abs of files) {
       const rel = relative(docsDir, abs);
       if (matchesAny(rel, excluded)) continue;
@@ -255,13 +355,21 @@ export function loadSiteData({
       };
       const frontmatter = mergeFrontmatter(computed, parsedFm);
       if (frontmatter.draft) continue;
+      bodies.push(body);
       routes.push({
         slug,
         url: slug === '' ? '/' : `/${slug}`,
         frontmatter,
-        headings: [],
+        headings: extractHeadings(body),
       });
     }
+
+    // Scan for <Bookmark url="..."> in all bodies and resolve OG metadata
+    const bookmarkUrls = scanBookmarkUrls(bodies);
+    const ogCards: Record<string, OgCard> = yield* Effect.tryPromise({
+      try: () => resolveOgCards(bookmarkUrls, cwd),
+      catch: () => new ContentError({ message: 'Failed to resolve OG cards' }),
+    });
 
     const summaryPath = resolve(docsDir, 'SUMMARY.md');
     const hasSummary = yield* fs.exists(summaryPath).pipe(Effect.orElseSucceed(() => false));
@@ -287,10 +395,11 @@ export function loadSiteData({
       tagline: config.home.tagline,
       cover: config.home.cover,
       toc: config.home.toc,
+      mode: config.home.mode,
       actions: config.home.actions ? [...config.home.actions] : undefined,
       notice: config.home.notice ? { ...config.home.notice } : undefined,
     };
 
-    return { config, nav, routes, home };
+    return { config, nav, routes, home, ogCards };
   });
 }
