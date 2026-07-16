@@ -56,15 +56,13 @@ async function renderDiagram(el: HTMLElement, code: string): Promise<void> {
       themeVariables: {
         darkMode: isDark,
         background: hex('--background'),
-        // Flowchart nodes. Fills are subtle surface tokens that sit close to the
-        // page background, so nodes need a clearly visible OUTLINE — use
-        // `--muted-foreground` (a mid-tone that stays visible on both light and
-        // dark themes), not the near-invisible `--border`.
+        // Flowchart nodes: subtle `--secondary` fill (delineates the box from the
+        // page) with a light `--border` outline.
         primaryColor: hex('--secondary'),
         primaryTextColor: hex('--secondary-foreground'),
-        primaryBorderColor: hex('--muted-foreground'),
+        primaryBorderColor: hex('--border'),
         mainBkg: hex('--secondary'),
-        nodeBorder: hex('--muted-foreground'),
+        nodeBorder: hex('--border'),
         nodeTextColor: hex('--secondary-foreground'),
         secondaryColor: hex('--muted'),
         secondaryTextColor: hex('--foreground'),
