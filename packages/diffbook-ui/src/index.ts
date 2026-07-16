@@ -1,68 +1,32 @@
-// diffbook-ui public barrel.
-// Framework-neutral lib (available now):
+// diffbook-ui public API — intentionally small.
+//
+// The shadcn / Base UI primitives under ./components/ui/* are INTERNAL: the
+// components below import them by relative path, and astro-diffbook's vite
+// plugin resolves override slots by path (dist/components/<Name>.js), so the
+// primitives never need to be part of the public surface. Exporting them here
+// would just be extra API to keep stable. Public surface = the override-contract
+// components + their prop types, the MDX components, and the framework-neutral lib.
+
+// Framework-neutral lib (cn, nanostores atoms, theme-manager) — usable by override authors.
 export * from './lib/utils.js';
 export * from './lib/stores.js';
 export * from './lib/theme-manager.js';
 
-// UI primitives (Base UI via shadcn base-nova registry)
-export {
-  Button,
-  buttonVariants,
-  type ButtonProps,
-  type ButtonVariant,
-  type ButtonSize,
-} from './components/ui/button.js';
-// Export card sub-parts but NOT the primitive `Card` itself — the diffbook `Card`
-// component (Phase 3) owns the `Card` name at the barrel level.
-export { CardHeader, CardTitle, CardDescription, CardContent, CardAction, CardFooter } from './components/ui/card.js';
-export { Input, type InputProps } from './components/ui/input.js';
-export {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-  InputGroupInput,
-  InputGroupTextarea,
-} from './components/ui/input-group.js';
-export { Textarea, type TextareaProps } from './components/ui/textarea.js';
-export { ScrollArea, ScrollBar } from './components/ui/scroll-area.js';
-export { Separator } from './components/ui/separator.js';
-export { Sheet, type SheetProps } from './components/ui/sheet.js';
-export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants } from './components/ui/alert.js';
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
-} from './components/ui/dialog.js';
-
-// Simple components
-export { DiffbookMark, type DiffbookMarkProps } from './components/DiffbookMark.js';
-export { Icon, type IconProps } from './components/Icon.js';
-
-// MDX components
+// MDX components (auto-available in .mdx via the integration's components map).
 export { Notice, type NoticeProps } from './components/Notice.js';
 export { mdxComponents, type MdxComponents } from './mdx-components.js';
 
-// ---- interactive app components (Phase 3) ----
-export { default as Navbar } from './components/Navbar.js';
-export type { NavbarProps } from './components/Navbar.js';
-export { default as Sidebar } from './components/Sidebar.js';
-export type { SidebarProps, NavNode } from './components/Sidebar.js';
-export { default as TableOfContent } from './components/TableOfContent.js';
-export type { TableOfContentProps, Heading } from './components/TableOfContent.js';
-export { default as Hero } from './components/Hero.js';
-export type { HeroProps } from './components/Hero.js';
-export { default as Card } from './components/Card.js';
-export type { CardProps } from './components/Card.js';
-export { default as CodeBlock } from './components/CodeBlock.js';
-export type { CodeBlockProps } from './components/CodeBlock.js';
-export { default as Search } from './components/Search.js';
-export type { SearchProps, SearchResult } from './components/Search.js';
-export { default as ThemePicker } from './components/ThemePicker.js';
-export type { ThemePickerProps } from './components/ThemePicker.js';
+// Override-contract components (the slots overridable via .diffbook/components/<Name>.tsx)
+// + their prop contracts and shared shapes.
+export { default as Navbar, type NavbarProps } from './components/Navbar.js';
+export { default as Sidebar, type SidebarProps, type NavNode } from './components/Sidebar.js';
+export { default as TableOfContent, type TableOfContentProps, type Heading } from './components/TableOfContent.js';
+export { default as Hero, type HeroProps } from './components/Hero.js';
+export { default as Card, type CardProps } from './components/Card.js';
+export { default as CodeBlock, type CodeBlockProps } from './components/CodeBlock.js';
+export { default as Search, type SearchProps, type SearchResult } from './components/Search.js';
+
+// diffbook-owned building blocks used by the components above (not shadcn primitives).
+export { default as ThemePicker, type ThemePickerProps } from './components/ThemePicker.js';
+export { DiffbookMark, type DiffbookMarkProps } from './components/DiffbookMark.js';
+export { Icon, type IconProps } from './components/Icon.js';
