@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Command, Prompt } from '@effect/cli';
@@ -7,7 +8,13 @@ import { ConfigError } from '../errors.js';
 
 // init.ts builds to dist/commands/; the shipped template is at ../../src/template
 // (src/template is declared in package.json "files").
-const TEMPLATE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'template');
+const HERE = dirname(fileURLToPath(import.meta.url));
+const TEMPLATE_DIR = resolve(HERE, '..', '..', 'src', 'template');
+
+// The CLI, astro-diffbook, and diffbook-ui are lockstep-versioned, so the CLI's
+// own version IS the astro-diffbook version to pin in the scaffold. (A static
+// `^0.1.0` in the template can never resolve 0.2.0+ under major-0 caret rules.)
+const CLI_VERSION = JSON.parse(readFileSync(resolve(HERE, '..', '..', 'package.json'), 'utf8')).version as string;
 
 // Bundled theme names offered by the picker. Mirrors astro-diffbook's themes;
 // the CLI only needs the names (it copies a template, it doesn't render themes).
@@ -53,6 +60,16 @@ export const init = Command.make('init', {}, () =>
     yield* fs
       .writeFileString(configPath, filled)
       .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to write astro.config.mjs', cause: e })));
+
+    // Pin the current (lockstep) astro-diffbook version into the scaffold's
+    // package.json so `npm install` pulls the matching release, not an old 0.1.x.
+    const pkgPath = join(cwd, 'package.json');
+    const pkgRaw = yield* fs
+      .readFileString(pkgPath, 'utf8')
+      .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to read package.json', cause: e })));
+    yield* fs
+      .writeFileString(pkgPath, pkgRaw.replaceAll('__ASTRO_DIFFBOOK_VERSION__', `^${CLI_VERSION}`))
+      .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to write package.json', cause: e })));
 
     // Substitute the title into the starter docs index too.
     const indexPath = join(cwd, 'docs', 'index.md');
