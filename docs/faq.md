@@ -62,10 +62,9 @@ order: 3
 Create a `.ts` or `.js` file in `<docsDir>/_animations/` (e.g. `docs/_animations/my-scene.ts`). The file must export a default async function that receives a manim-web `Scene`:
 
 ```typescript
-import type { Scene } from 'manim-web';
+import { type Scene, Square, Create, FadeOut } from 'manim-web';
 
 export default async function myScene(scene: Scene): Promise<void> {
-  const { Square, Create, FadeOut } = await import('manim-web');
   const sq = new Square({ sideLength: 2, color: '#58c4dc' });
   await scene.play(new Create(sq));
   await scene.play(new FadeOut(sq));
@@ -78,7 +77,7 @@ Then reference it in your `.mdx` file:
 <Manim scene="my-scene" caption="A custom animation" />
 ```
 
-The scene name is the file basename without the extension. Three.js and manim-web are lazy-loaded only on pages that use `<Manim>`.
+The scene name is the file basename without the extension. A plain top-level `import` is fine — scene files are only loaded when a page actually renders a `<Manim>`, so three.js and manim-web are lazy-loaded regardless (never bundled into pages that don't use an animation).
 
 ## How do I enable the book-style landing page?
 
