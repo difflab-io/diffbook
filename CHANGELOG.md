@@ -1,3 +1,9 @@
+## [0.2.1](https://github.com/cloudvoyant/diffbook/compare/v0.2.0...v0.2.1) (2026-07-16)
+
+### Bug Fixes
+
+* **diffbook:** pin the current version in scaffolded projects ([22747f1](https://github.com/cloudvoyant/diffbook/commit/22747f1c6e5c9415acb012a8cb2ce0c515c8ab1f))
+
 ## [0.2.0](https://github.com/cloudvoyant/diffbook/compare/v0.1.2...v0.2.0) (2026-07-16)
 
 ### Features
