@@ -1,3 +1,9 @@
+## [0.3.0](https://github.com/cloudvoyant/diffbook/compare/v0.2.1...v0.3.0) (2026-07-16)
+
+### Features
+
+* **diffbook:** add --title/--theme/--yes flags to init ([60667e6](https://github.com/cloudvoyant/diffbook/commit/60667e6fd2164c1ec3d2bbeabd179e8e5c92158d))
+
 ## [0.2.1](https://github.com/cloudvoyant/diffbook/compare/v0.2.0...v0.2.1) (2026-07-16)
 
 ### Bug Fixes
