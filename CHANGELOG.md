@@ -1,3 +1,9 @@
+## [0.2.0](https://github.com/cloudvoyant/diffbook/compare/v0.1.2...v0.2.0) (2026-07-16)
+
+### Features
+
+* migrate to React and add the diffbook-ui component library ([af87c26](https://github.com/cloudvoyant/diffbook/commit/af87c263924441983dfe5ff5cc8015e94d5fb2e9))
+
 ## [0.1.2](https://github.com/cloudvoyant/diffbook/compare/v0.1.1...v0.1.2) (2026-07-15)
 
 ### Bug Fixes

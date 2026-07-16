@@ -1,8 +1,8 @@
 {
   "name": "diffbook-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "diffbook \u2014 React 19 UI component library (shared components + MDX components)",
+  "description": "diffbook — React 19 UI component library (shared components + MDX components)",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
