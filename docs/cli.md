@@ -22,6 +22,18 @@ and theme.
 npx diffbook init
 ```
 
+Pass flags to skip the prompts (useful in scripts / CI, where there's no TTY):
+
+| Flag | Description |
+| --- | --- |
+| `--title <name>` | Site title (skips the title prompt). |
+| `--theme <name>` | Theme name (skips the theme prompt); must be a bundled theme. |
+| `--yes`, `-y` | Non-interactive: accept the defaults (`My Docs`, `default`) for anything not passed. |
+
+```bash
+npx diffbook init --title "My Docs" --theme anthropic --yes
+```
+
 ## `diffbook dev`
 
 Live-reload preview — a thin proxy that runs the project's local `astro dev`.
