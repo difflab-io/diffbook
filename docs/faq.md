@@ -59,6 +59,8 @@ order: 3
 
 ## How do I add a manim animation scene?
 
+Animations use [manim-web](https://github.com/maloyan/manim-web), which is an optional dependency — install it in your project first (`npm install manim-web`) so the import resolves and you get types.
+
 Create a `.ts` or `.js` file in `<docsDir>/_animations/` (e.g. `docs/_animations/my-scene.ts`). The file must export a default async function that receives a manim-web `Scene`:
 
 ```typescript
