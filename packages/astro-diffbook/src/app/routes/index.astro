@@ -135,6 +135,10 @@ function humanize(dir: string): string {
 
 const isBookMode = home.mode === "book";
 const chapters = isBookMode ? buildBookChapters() : [];
+
+// Expose prefetched OG card data to the Bookmark component via globalThis.
+// This runs at SSR/build time in Node — mirrors the assignment in [...slug].astro.
+(globalThis as any).__DIFFBOOK_OG__ = site.ogCards ?? {};
 ---
 
 <DocsLayout title={home.title ?? config.title} showToc={false} showSidebar={false} currentPath={withBase("/")}>

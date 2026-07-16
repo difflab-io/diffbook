@@ -38,19 +38,14 @@ import { hydrateIslands, type IslandRegistry } from '../lib/island.js';
 const ISLAND_LOADERS: Record<string, () => Promise<{ default: React.ComponentType<any> }>> = {
   // Each entry maps a name (matching the `name` prop passed to `<Island>`)
   // to a dynamic import of the `.impl.tsx` module:
-  'Chart': () => import('../components/Chart.impl.js'),
-  'Manim': () => import('../components/Manim.impl.js'),
-  'Quiz': () => import('../components/Quiz.impl.js'),
-  'YouTube': () => import('../components/YouTube.impl.js'),
-  'SingleChoiceQuestion': () => import('../components/Quiz.impl.js').then(
-    (m) => ({ default: m.StandaloneSingleChoice }),
-  ),
-  'MultipleChoiceQuestion': () => import('../components/Quiz.impl.js').then(
-    (m) => ({ default: m.StandaloneMultipleChoice }),
-  ),
-  'NumericQuestion': () => import('../components/Quiz.impl.js').then(
-    (m) => ({ default: m.StandaloneNumericQuestion }),
-  ),
+  Chart: () => import('../components/Chart.impl.js'),
+  Manim: () => import('../components/Manim.impl.js'),
+  Quiz: () => import('../components/Quiz.impl.js'),
+  YouTube: () => import('../components/YouTube.impl.js'),
+  SingleChoiceQuestion: () => import('../components/Quiz.impl.js').then((m) => ({ default: m.StandaloneSingleChoice })),
+  MultipleChoiceQuestion: () =>
+    import('../components/Quiz.impl.js').then((m) => ({ default: m.StandaloneMultipleChoice })),
+  NumericQuestion: () => import('../components/Quiz.impl.js').then((m) => ({ default: m.StandaloneNumericQuestion })),
 };
 
 async function boot(): Promise<void> {

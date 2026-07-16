@@ -48,19 +48,13 @@ function extractId(raw: string): string {
  */
 export function YouTube(props: YouTubeProps) {
   const videoId = extractId(props.id);
-  const posterUrl =
-    props.poster ??
-    `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  const posterUrl = props.poster ?? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
   return (
     <Island name="YouTube" props={props}>
       {/* SSR skeleton — shows poster + title so there is no-JS content */}
       <div className="not-prose my-4">
-        {props.title && (
-          <h3 className="mb-2 text-lg font-semibold text-foreground">
-            {props.title}
-          </h3>
-        )}
+        {props.title && <h3 className="mb-2 text-lg font-semibold text-foreground">{props.title}</h3>}
         <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-muted/40">
           <img
             src={posterUrl}
@@ -83,11 +77,7 @@ export function YouTube(props: YouTubeProps) {
             </div>
           </div>
         </div>
-        {props.description && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            {props.description}
-          </p>
-        )}
+        {props.description && <p className="mt-2 text-sm text-muted-foreground">{props.description}</p>}
       </div>
     </Island>
   );

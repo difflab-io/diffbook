@@ -55,10 +55,15 @@ function readCache(cwd: string, url: string): OgCard | undefined {
 }
 
 function writeCache(cwd: string, url: string, card: OgCard): void {
-  const dir = cacheDir(cwd);
-  mkdirSync(dir, { recursive: true });
-  const entry: CacheEntry = { fetchedAt: Date.now(), card };
-  writeFileSync(cachePath(cwd, url), JSON.stringify(entry, null, 2), 'utf-8');
+  try {
+    const dir = cacheDir(cwd);
+    mkdirSync(dir, { recursive: true });
+    const entry: CacheEntry = { fetchedAt: Date.now(), card };
+    writeFileSync(cachePath(cwd, url), JSON.stringify(entry, null, 2), 'utf-8');
+  } catch {
+    // Swallow disk errors (read-only FS, ENOSPC, permissions) — caching is
+    // best-effort and must never fail the build.
+  }
 }
 
 /**
@@ -116,10 +121,7 @@ export function scanBookmarkUrls(bodies: readonly string[]): Set<string> {
 /**
  * Fetch OG data for all discovered bookmark URLs (with bounded concurrency).
  */
-export async function resolveOgCards(
-  urls: Iterable<string>,
-  cwd: string,
-): Promise<Record<string, OgCard>> {
+export async function resolveOgCards(urls: Iterable<string>, cwd: string): Promise<Record<string, OgCard>> {
   const cards: Record<string, OgCard> = {};
   const entries = [...urls];
   if (entries.length === 0) return cards;

@@ -50,24 +50,21 @@ function fmtTime(seconds: number): string {
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
-export default function YouTubeImpl({
-  id,
-  title,
-  description,
-  chapters,
-  poster,
-}: YouTubeImplProps) {
+export default function YouTubeImpl({ id, title, description, chapters, poster }: YouTubeImplProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   /** Seek the player to `t` seconds. */
   const seekTo = React.useCallback(async (t: number) => {
-    const el = containerRef.current?.querySelector('lite-youtube') as
-      | LiteYouTubeElement
-      | null;
+    const el = containerRef.current?.querySelector('lite-youtube') as LiteYouTubeElement | null;
     if (!el) return;
-    const player = await el.getYTPlayer();
-    player.seekTo(t, true);
-    player.playVideo();
+    try {
+      const player = await el.getYTPlayer();
+      if (!player) return;
+      player.seekTo(t, true);
+      player.playVideo();
+    } catch {
+      // Player JS API not ready yet — silently ignore.
+    }
   }, []);
 
   const videoId = extractId(id);
@@ -75,9 +72,7 @@ export default function YouTubeImpl({
   return (
     <div ref={containerRef} className="not-prose my-4">
       {/* Title */}
-      {title && (
-        <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>
-      )}
+      {title && <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>}
 
       {/* lite-youtube facade */}
       <lite-youtube
@@ -85,24 +80,16 @@ export default function YouTubeImpl({
         js-api=""
         playlabel={title ?? 'Play'}
         params="enablejsapi=1"
-        style={
-          poster
-            ? ({ backgroundImage: `url(${poster})` } as React.CSSProperties)
-            : undefined
-        }
+        style={poster ? ({ backgroundImage: `url(${poster})` } as React.CSSProperties) : undefined}
       />
 
       {/* Description */}
-      {description && (
-        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-      )}
+      {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
 
       {/* Chapters */}
       {chapters && chapters.length > 0 && (
         <nav aria-label="Video chapters" className="mt-3">
-          <h4 className="mb-1.5 text-sm font-medium text-foreground">
-            Chapters
-          </h4>
+          <h4 className="mb-1.5 text-sm font-medium text-foreground">Chapters</h4>
           <ul className="space-y-1">
             {chapters.map((ch) => (
               <li key={ch.t}>
@@ -111,9 +98,7 @@ export default function YouTubeImpl({
                   onClick={() => void seekTo(ch.t)}
                   className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="font-mono text-xs text-primary">
-                    {fmtTime(ch.t)}
-                  </span>
+                  <span className="font-mono text-xs text-primary">{fmtTime(ch.t)}</span>
                   <span className="text-foreground">{ch.label}</span>
                 </button>
               </li>

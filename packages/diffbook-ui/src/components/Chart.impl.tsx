@@ -62,25 +62,16 @@ function CartesianChart({
   showGrid = true,
   showAxis = true,
 }: Omit<ChartProps, 'nameKey'>) {
-  const ChartContainer =
-    type === 'line' ? LineChart : type === 'bar' ? BarChart : AreaChart;
+  const ChartContainer = type === 'line' ? LineChart : type === 'bar' ? BarChart : AreaChart;
 
   return (
     <ResponsiveContainer width="100%" height={height}>
       <ChartContainer data={data}>
-        {showGrid && (
-          <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-        )}
-        {showAxis && (
-          <XAxis dataKey={xKey} tick={AXIS_TICK} stroke="var(--border)" />
-        )}
+        {showGrid && <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />}
+        {showAxis && <XAxis dataKey={xKey} tick={AXIS_TICK} stroke="var(--border)" />}
         {showAxis && <YAxis tick={AXIS_TICK} stroke="var(--border)" />}
         <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
-        {showLegend && (
-          <Legend
-            wrapperStyle={{ fontSize: '0.8125rem', color: 'var(--muted-foreground)' }}
-          />
-        )}
+        {showLegend && <Legend wrapperStyle={{ fontSize: '0.8125rem', color: 'var(--muted-foreground)' }} />}
         {series.map((s, i) => {
           const color = s.color ?? defaultColor(i);
           const name = s.label ?? s.key;
@@ -99,9 +90,7 @@ function CartesianChart({
             );
           }
           if (type === 'bar') {
-            return (
-              <Bar key={s.key} dataKey={s.key} name={name} fill={color} />
-            );
+            return <Bar key={s.key} dataKey={s.key} name={name} fill={color} />;
           }
           // area
           return (
@@ -133,28 +122,13 @@ function PieChartRenderer({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <PieChart>
-        <Pie
-          data={data}
-          dataKey={valueKey}
-          nameKey={nameKey}
-          cx="50%"
-          cy="50%"
-          outerRadius="70%"
-          label
-        >
+        <Pie data={data} dataKey={valueKey} nameKey={nameKey} cx="50%" cy="50%" outerRadius="70%" label>
           {data.map((_entry, i) => (
-            <Cell
-              key={`cell-${String(i)}`}
-              fill={series[i]?.color ?? defaultColor(i)}
-            />
+            <Cell key={`cell-${String(i)}`} fill={series[i]?.color ?? defaultColor(i)} />
           ))}
         </Pie>
         <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
-        {showLegend && (
-          <Legend
-            wrapperStyle={{ fontSize: '0.8125rem', color: 'var(--muted-foreground)' }}
-          />
-        )}
+        {showLegend && <Legend wrapperStyle={{ fontSize: '0.8125rem', color: 'var(--muted-foreground)' }} />}
       </PieChart>
     </ResponsiveContainer>
   );
@@ -165,11 +139,7 @@ export default function Chart(props: ChartProps) {
 
   return (
     <div className="not-prose my-4">
-      {type === 'pie' ? (
-        <PieChartRenderer {...rest} />
-      ) : (
-        <CartesianChart type={type} {...rest} />
-      )}
+      {type === 'pie' ? <PieChartRenderer {...rest} /> : <CartesianChart type={type} {...rest} />}
     </div>
   );
 }

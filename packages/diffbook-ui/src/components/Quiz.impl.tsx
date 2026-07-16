@@ -2,12 +2,7 @@ import * as React from 'react';
 import { CheckCircle2, CircleX, RotateCcw } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group.js';
 import { Checkbox } from './ui/checkbox.js';
-import {
-  getQuizProgress,
-  setQuestionAnswer,
-  clearQuizProgress,
-  type QuestionAnswer,
-} from '../lib/quiz-store.js';
+import { getQuizProgress, setQuestionAnswer, clearQuizProgress, type QuestionAnswer } from '../lib/quiz-store.js';
 import { cn } from '../lib/utils.js';
 
 /* ------------------------------------------------------------------ */
@@ -57,12 +52,7 @@ function Feedback({ correct, explanation }: FeedbackProps) {
   if (correct === null) return null;
   return (
     <div aria-live="polite" role="status" className="mt-3">
-      <div
-        className={cn(
-          'flex items-center gap-2 text-sm font-medium',
-          correct ? 'text-success' : 'text-destructive',
-        )}
-      >
+      <div className={cn('flex items-center gap-2 text-sm font-medium', correct ? 'text-success' : 'text-destructive')}>
         {correct ? (
           <>
             <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
@@ -75,9 +65,7 @@ function Feedback({ correct, explanation }: FeedbackProps) {
           </>
         )}
       </div>
-      {explanation && (
-        <p className="mt-1.5 text-sm text-muted-foreground">{explanation}</p>
-      )}
+      {explanation && <p className="mt-1.5 text-sm text-muted-foreground">{explanation}</p>}
     </div>
   );
 }
@@ -202,9 +190,7 @@ function MultipleChoiceQuestionRenderer({
 }: MultipleChoiceQuestionProps) {
   const promptId = `q-${id}-prompt`;
   const [selected, setSelected] = React.useState<Set<number>>(
-    persisted?.value != null
-      ? new Set(persisted.value as number[])
-      : new Set(),
+    persisted?.value != null ? new Set(persisted.value as number[]) : new Set(),
   );
   const [result, setResult] = React.useState<boolean | null>(
     persisted?.correct != null ? (persisted.correct as boolean) : null,
@@ -224,9 +210,7 @@ function MultipleChoiceQuestionRenderer({
     if (selected.size === 0) return;
     // Set equality: same size and every correct index selected
     const correctSet = new Set(correct);
-    const isCorrect =
-      selected.size === correctSet.size &&
-      [...selected].every((v) => correctSet.has(v));
+    const isCorrect = selected.size === correctSet.size && [...selected].every((v) => correctSet.has(v));
     setResult(isCorrect);
     onGraded?.(isCorrect);
     const storeId = quizId ?? id;
@@ -307,9 +291,7 @@ function NumericQuestionRenderer({
   quizId,
 }: NumericQuestionProps) {
   const inputId = `q-${id}-input`;
-  const [value, setValue] = React.useState<string>(
-    persisted?.value != null ? String(persisted.value) : '',
-  );
+  const [value, setValue] = React.useState<string>(persisted?.value != null ? String(persisted.value) : '');
   const [result, setResult] = React.useState<boolean | null>(
     persisted?.correct != null ? (persisted.correct as boolean) : null,
   );
@@ -346,9 +328,7 @@ function NumericQuestionRenderer({
             'disabled:cursor-not-allowed disabled:opacity-50',
           )}
         />
-        {unit && (
-          <span className="text-sm text-muted-foreground">{unit}</span>
-        )}
+        {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
       </div>
       {result === null && (
         <button
@@ -377,15 +357,13 @@ export interface QuizProps {
 
 function QuizImpl({ id, title, questions }: QuizProps) {
   const persisted = getQuizProgress(id);
-  const [answers, setAnswers] = React.useState<Record<string, { correct: boolean }>>(
-    () => {
-      const init: Record<string, { correct: boolean }> = {};
-      for (const [qId, ans] of Object.entries(persisted)) {
-        init[qId] = { correct: ans.correct };
-      }
-      return init;
-    },
-  );
+  const [answers, setAnswers] = React.useState<Record<string, { correct: boolean }>>(() => {
+    const init: Record<string, { correct: boolean }> = {};
+    for (const [qId, ans] of Object.entries(persisted)) {
+      init[qId] = { correct: ans.correct };
+    }
+    return init;
+  });
 
   const score = Object.values(answers).filter((a) => a.correct).length;
   const total = questions.length;
@@ -460,9 +438,7 @@ function QuizImpl({ id, title, questions }: QuizProps) {
     <div className="not-prose my-6 rounded-lg border border-border bg-card/50 p-4">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between gap-3">
-        {title && (
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
-        )}
+        {title && <h3 className="text-base font-semibold text-foreground">{title}</h3>}
         <span
           role="status"
           className="ml-auto inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
@@ -473,9 +449,7 @@ function QuizImpl({ id, title, questions }: QuizProps) {
 
       {/* Questions */}
       {questions.map((q) => (
-        <React.Fragment key={`${q.id}-${String(resetKey)}`}>
-          {renderQuestion(q)}
-        </React.Fragment>
+        <React.Fragment key={`${q.id}-${String(resetKey)}`}>{renderQuestion(q)}</React.Fragment>
       ))}
 
       {/* Final result panel */}
@@ -520,13 +494,7 @@ function StandaloneSingleChoice(props: {
   explanation?: string;
 }) {
   const persisted = getQuizProgress(props.id)[props.id];
-  return (
-    <SingleChoiceQuestionRenderer
-      {...props}
-      persisted={persisted}
-      quizId={props.id}
-    />
-  );
+  return <SingleChoiceQuestionRenderer {...props} persisted={persisted} quizId={props.id} />;
 }
 
 /**
@@ -540,13 +508,7 @@ function StandaloneMultipleChoice(props: {
   explanation?: string;
 }) {
   const persisted = getQuizProgress(props.id)[props.id];
-  return (
-    <MultipleChoiceQuestionRenderer
-      {...props}
-      persisted={persisted}
-      quizId={props.id}
-    />
-  );
+  return <MultipleChoiceQuestionRenderer {...props} persisted={persisted} quizId={props.id} />;
 }
 
 /**
@@ -561,13 +523,7 @@ function StandaloneNumericQuestion(props: {
   explanation?: string;
 }) {
   const persisted = getQuizProgress(props.id)[props.id];
-  return (
-    <NumericQuestionRenderer
-      {...props}
-      persisted={persisted}
-      quizId={props.id}
-    />
-  );
+  return <NumericQuestionRenderer {...props} persisted={persisted} quizId={props.id} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -577,9 +533,4 @@ function StandaloneNumericQuestion(props: {
 
 export default QuizImpl;
 
-export {
-  QuizImpl,
-  StandaloneSingleChoice,
-  StandaloneMultipleChoice,
-  StandaloneNumericQuestion,
-};
+export { QuizImpl, StandaloneSingleChoice, StandaloneMultipleChoice, StandaloneNumericQuestion };

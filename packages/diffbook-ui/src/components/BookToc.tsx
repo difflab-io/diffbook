@@ -33,25 +33,17 @@ export default function BookToc({ chapters }: BookTocProps) {
 
   return (
     <section className="not-prose mx-auto w-full max-w-5xl px-4 py-8 sm:py-12">
-      <h2 className="mb-8 text-center text-2xl font-bold tracking-tight sm:text-3xl">
-        Table of Contents
-      </h2>
+      <h2 className="mb-8 text-center text-2xl font-bold tracking-tight sm:text-3xl">Table of Contents</h2>
 
       <div className="columns-1 gap-8 md:columns-2">
         {chapters.map((chapter, ci) => (
-          <div
-            key={chapter.label}
-            className="mb-8 break-inside-avoid-column"
-          >
+          <div key={chapter.label} className="mb-8 break-inside-avoid-column">
             {/* Chapter heading */}
             <div className="mb-3 border-b border-border pb-2">
               <h3 className="text-lg font-semibold text-foreground">
                 <span className="mr-2 text-muted-foreground">{ci + 1}.</span>
                 {chapter.link ? (
-                  <a
-                    href={chapter.link}
-                    className="text-foreground no-underline transition-colors hover:text-primary"
-                  >
+                  <a href={chapter.link} className="text-foreground no-underline transition-colors hover:text-primary">
                     {chapter.label}
                   </a>
                 ) : (

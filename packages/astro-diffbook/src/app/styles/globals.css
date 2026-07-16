@@ -73,11 +73,11 @@
   --warning: oklch(0.72 0.15 75);
   /* Chart series palette — five distinct OKLCH hues for Recharts theme-aware charts.
      Themes inherit these unless they explicitly override. */
-  --chart-1: oklch(0.62 0.19 260);  /* blue */
-  --chart-2: oklch(0.70 0.15 165);  /* teal/green */
-  --chart-3: oklch(0.72 0.15 75);   /* amber */
-  --chart-4: oklch(0.64 0.22 25);   /* red/orange */
-  --chart-5: oklch(0.62 0.18 305);  /* violet */
+  --chart-1: oklch(0.62 0.19 260); /* blue */
+  --chart-2: oklch(0.7 0.15 165); /* teal/green */
+  --chart-3: oklch(0.72 0.15 75); /* amber */
+  --chart-4: oklch(0.64 0.22 25); /* red/orange */
+  --chart-5: oklch(0.62 0.18 305); /* violet */
 }
 :root.dark {
   --info: oklch(0.71 0.15 254);
@@ -87,7 +87,7 @@
   --chart-1: oklch(0.68 0.19 260);
   --chart-2: oklch(0.76 0.15 165);
   --chart-3: oklch(0.78 0.15 75);
-  --chart-4: oklch(0.70 0.22 25);
+  --chart-4: oklch(0.7 0.22 25);
   --chart-5: oklch(0.68 0.18 305);
 }
 

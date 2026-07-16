@@ -41,11 +41,7 @@ export function getQuizProgress(quizId: string): QuizProgress {
 /**
  * Record an answer for a question within a quiz (or standalone).
  */
-export function setQuestionAnswer(
-  quizId: string,
-  questionId: string,
-  answer: QuestionAnswer,
-): void {
+export function setQuestionAnswer(quizId: string, questionId: string, answer: QuestionAnswer): void {
   const all = { ...$allProgress.get() };
   const quiz = { ...(all[quizId] ?? {}) };
   quiz[questionId] = answer;

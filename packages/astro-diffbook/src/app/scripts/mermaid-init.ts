@@ -16,6 +16,11 @@
 
 let idCounter = 0;
 
+// Module-level observer references so we can disconnect stale instances on
+// Astro view-transition re-init (prevents leaked observers accumulating).
+let currentIO: IntersectionObserver | undefined;
+let currentMO: MutationObserver | undefined;
+
 function readVar(v: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 }
@@ -38,18 +43,46 @@ async function renderDiagram(el: HTMLElement, code: string): Promise<void> {
       }
     }
 
+    // `--primary` is near-black on the default (light) theme, so it must NOT be
+    // used as a node fill paired with `--foreground` text (black-on-black). Fill
+    // nodes with subtle SURFACE tokens (`--secondary`/`--muted`/`--card`) and pair
+    // each fill with its matching `*-foreground` contrast token. Edges/labels sit
+    // on the page background, so they use `--muted-foreground`/`--foreground`.
+    const isDark = document.documentElement.classList.contains('dark');
     mermaid.initialize({
       startOnLoad: false,
       theme: 'base',
       securityLevel: 'loose',
       themeVariables: {
-        primaryColor: hex('--primary'),
-        primaryTextColor: hex('--foreground'),
-        primaryBorderColor: hex('--border'),
-        lineColor: hex('--muted'),
-        secondaryColor: hex('--secondary'),
-        tertiaryColor: hex('--accent'),
+        darkMode: isDark,
         background: hex('--background'),
+        // Flowchart nodes.
+        primaryColor: hex('--secondary'),
+        primaryTextColor: hex('--secondary-foreground'),
+        primaryBorderColor: hex('--border'),
+        mainBkg: hex('--secondary'),
+        nodeBorder: hex('--border'),
+        nodeTextColor: hex('--secondary-foreground'),
+        secondaryColor: hex('--muted'),
+        secondaryTextColor: hex('--foreground'),
+        tertiaryColor: hex('--accent'),
+        tertiaryTextColor: hex('--accent-foreground'),
+        // Edges, labels, titles, clusters (on the page background).
+        lineColor: hex('--muted-foreground'),
+        textColor: hex('--foreground'),
+        titleColor: hex('--foreground'),
+        edgeLabelBackground: hex('--background'),
+        clusterBkg: hex('--muted'),
+        clusterBorder: hex('--border'),
+        // Sequence diagrams (actors + notes).
+        actorBkg: hex('--secondary'),
+        actorTextColor: hex('--secondary-foreground'),
+        actorBorder: hex('--border'),
+        labelBoxBkgColor: hex('--secondary'),
+        labelTextColor: hex('--secondary-foreground'),
+        noteBkgColor: hex('--accent'),
+        noteTextColor: hex('--accent-foreground'),
+        noteBorderColor: hex('--border'),
       },
     });
 
@@ -68,6 +101,11 @@ async function renderDiagram(el: HTMLElement, code: string): Promise<void> {
 }
 
 function initMermaidElements(): void {
+  // Disconnect any observers from a previous call (view-transition navigation)
+  // to prevent leaked observers accumulating on stale detached nodes.
+  currentIO?.disconnect();
+  currentMO?.disconnect();
+
   const elements = document.querySelectorAll<HTMLElement>('[data-mermaid-code]');
   if (elements.length === 0) return;
 
@@ -86,7 +124,7 @@ function initMermaidElements(): void {
   }
 
   // IntersectionObserver: lazy-render diagrams when they scroll into view.
-  const io = new IntersectionObserver(
+  const io = (currentIO = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
@@ -100,21 +138,21 @@ function initMermaidElements(): void {
       }
     },
     { rootMargin: '200px' },
-  );
+  ));
 
   for (const el of elements) {
     io.observe(el);
   }
 
   // MutationObserver: re-render all diagrams when theme/dark class changes.
-  const mo = new MutationObserver(() => {
+  const mo = (currentMO = new MutationObserver(() => {
     for (const el of elements) {
       if (el.getAttribute('data-mermaid-rendered') === 'true') {
         const code = el.getAttribute('data-mermaid-code');
         if (code) debouncedRender(el, code);
       }
     }
-  });
+  }));
   mo.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class'],

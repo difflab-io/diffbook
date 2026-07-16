@@ -77,10 +77,7 @@ vdescribe('buildNav', () => {
       frontmatter: { slug: 'api', order: 2, title: 'API Overview', label: 'API' },
       headings: [],
     };
-    const nav = buildNav([
-      indexRoute,
-      route('api/config', 1, 'Configuration'),
-    ]);
+    const nav = buildNav([indexRoute, route('api/config', 1, 'Configuration')]);
     const group = nav.find((n) => n.label === 'API');
     vexpect(group).toBeDefined();
     vexpect(group?.link).toBe('/api');

@@ -87,12 +87,7 @@ export function Bookmark({ url }: BookmarkProps) {
       {/* OG image thumbnail */}
       {card.image ? (
         <div className="hidden w-[200px] shrink-0 sm:block">
-          <img
-            src={card.image}
-            alt={card.title ?? ''}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
+          <img src={card.image} alt={card.title ?? ''} className="h-full w-full object-cover" loading="lazy" />
         </div>
       ) : null}
     </a>
