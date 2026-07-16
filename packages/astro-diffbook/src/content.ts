@@ -288,6 +288,7 @@ export function loadSiteData({
       cover: config.home.cover,
       toc: config.home.toc,
       actions: config.home.actions ? [...config.home.actions] : undefined,
+      notice: config.home.notice ? { ...config.home.notice } : undefined,
     };
 
     return { config, nav, routes, home };
