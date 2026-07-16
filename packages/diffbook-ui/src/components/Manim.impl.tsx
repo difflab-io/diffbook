@@ -3,7 +3,10 @@
  *
  * Reads the scene registry from `window.__DIFFBOOK_MANIM_SCENES__` (populated by
  * the injected bridge in astro-diffbook), lazily loads the named scene module,
- * and renders `<ManimScene>` from `manim-web/react`.
+ * and drives it through manim-web's `Player`. The `Player` records the scene into
+ * a scrubable timeline and mounts its own control bar (play/pause, prev/next
+ * segment, a progress scrubber, speed, fullscreen) into the container — so the
+ * animation has a real timeline instead of playing once and stopping.
  *
  * ## Scene authoring
  *
@@ -11,11 +14,10 @@
  * async function that receives a `Scene`:
  *
  * ```ts
- * import { Scene, Circle, Create, FadeOut } from 'manim-web';
+ * import { Scene, Circle, Create, ReplacementTransform } from 'manim-web';
  * export default async function (scene: Scene) {
- *   const c = new Circle({ radius: 1.5 });
+ *   const c = new Circle({ radius: 1.5, color: '#f97316' });
  *   await scene.play(new Create(c));
- *   await scene.play(new FadeOut(c));
  * }
  * ```
  */
@@ -29,100 +31,91 @@ export interface ManimProps {
   caption?: string;
 }
 
-type SceneLoader = () => Promise<{ default: (...args: unknown[]) => unknown }>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SceneBuilder = (scene: any) => Promise<void> | void;
+type SceneLoader = () => Promise<{ default: SceneBuilder }>;
 
 export default function ManimImpl({ scene, width = 800, height = 450, caption }: ManimProps) {
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const [state, setState] = React.useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = React.useState('');
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const constructRef = React.useRef<((scene: any) => void) | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const ManimSceneRef = React.useRef<React.ComponentType<any> | null>(null);
-  const [, forceRender] = React.useState(0);
 
   React.useEffect(() => {
-    let cancelled = false;
+    let disposed = false;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let player: any = null;
 
-    async function load() {
-      // Look up the scene loader from the window registry.
-      const registry = window.__DIFFBOOK_MANIM_SCENES__;
-      if (!registry) {
-        if (!cancelled) {
-          setErrorMsg(`Animation "${scene}" not found — scene registry not available.`);
-          setState('error');
-        }
-        return;
+    function fail(msg: string): void {
+      if (!disposed) {
+        setErrorMsg(msg);
+        setState('error');
       }
+    }
+
+    async function run(): Promise<void> {
+      const registry = window.__DIFFBOOK_MANIM_SCENES__;
+      if (!registry) return fail(`Animation "${scene}" not available — scene registry missing.`);
 
       const loader = registry[scene] as SceneLoader | undefined;
       if (!loader) {
         const available = Object.keys(registry).join(', ') || '(none)';
-        if (!cancelled) {
-          setErrorMsg(`Animation "${scene}" not found in _animations directory. Available scenes: ${available}`);
-          setState('error');
-        }
-        return;
+        return fail(`Animation "${scene}" not found in the _animations directory. Available: ${available}`);
       }
 
       try {
-        // Load the scene module and the ManimScene React component in parallel.
-        const [sceneMod, reactMod] = await Promise.all([loader(), import('manim-web/react')]);
+        const [sceneMod, manim] = await Promise.all([loader(), import('manim-web')]);
+        if (disposed || !containerRef.current) return;
 
-        if (cancelled) return;
-
-        constructRef.current = sceneMod.default as (s: unknown) => void;
-        ManimSceneRef.current = reactMod.ManimScene;
+        // Transparent canvas (backgroundOpacity: 0) so the animation inherits the
+        // page/theme background instead of manim's default dark navy.
+        player = new manim.Player(containerRef.current, {
+          width,
+          height,
+          backgroundOpacity: 0,
+          autoPlay: true,
+          loop: false,
+        });
         setState('ready');
-        forceRender((n) => n + 1);
+        // sequence() records the builder into the scrubable timeline and plays it.
+        await player.sequence(sceneMod.default);
       } catch (err) {
-        if (!cancelled) {
-          setErrorMsg(`Failed to load animation "${scene}": ${err instanceof Error ? err.message : String(err)}`);
-          setState('error');
-        }
+        fail(`Failed to load animation "${scene}": ${err instanceof Error ? err.message : String(err)}`);
       }
     }
 
-    void load();
+    void run();
     return () => {
-      cancelled = true;
+      disposed = true;
+      try {
+        player?.dispose?.();
+      } catch {
+        // ignore disposal errors
+      }
     };
-  }, [scene]);
-
-  if (state === 'error') {
-    return (
-      <figure className="not-prose my-4">
-        <div
-          className="flex items-center justify-center rounded-lg border border-destructive/50 bg-destructive/5 p-6 text-sm text-destructive"
-          style={{ minHeight: 120 }}
-        >
-          {errorMsg}
-        </div>
-        {caption ? <figcaption className="mt-2 text-center text-sm text-muted-foreground">{caption}</figcaption> : null}
-      </figure>
-    );
-  }
-
-  if (state === 'loading' || !ManimSceneRef.current || !constructRef.current) {
-    return (
-      <figure className="not-prose my-4">
-        <div
-          className="flex items-center justify-center rounded-lg border border-border bg-muted/40"
-          style={{ width, height }}
-        >
-          <span className="text-sm text-muted-foreground">Loading animation...</span>
-        </div>
-        {caption ? <figcaption className="mt-2 text-center text-sm text-muted-foreground">{caption}</figcaption> : null}
-      </figure>
-    );
-  }
-
-  const SceneComponent = ManimSceneRef.current;
-  const construct = constructRef.current;
+  }, [scene, width, height]);
 
   return (
     <figure className="not-prose my-4">
-      <div className="overflow-hidden rounded-lg border border-border">
-        <SceneComponent width={width} height={height} onSceneReady={construct} />
+      <div className="relative overflow-hidden rounded-lg border border-border [&_canvas]:!h-auto [&_canvas]:!max-w-full">
+        {/* Player mounts its canvas + control bar into this element. */}
+        <div ref={containerRef} className="mx-auto" style={{ maxWidth: width }} />
+
+        {state === 'loading' && (
+          <div
+            className="absolute inset-0 flex items-center justify-center bg-muted/40"
+            style={{ minHeight: Math.min(height, 240) }}
+          >
+            <span className="text-sm text-muted-foreground">Loading animation…</span>
+          </div>
+        )}
+        {state === 'error' && (
+          <div
+            className="flex items-center justify-center border border-destructive/50 bg-destructive/5 p-6 text-sm text-destructive"
+            style={{ minHeight: 120 }}
+          >
+            {errorMsg}
+          </div>
+        )}
       </div>
       {caption ? <figcaption className="mt-2 text-center text-sm text-muted-foreground">{caption}</figcaption> : null}
     </figure>

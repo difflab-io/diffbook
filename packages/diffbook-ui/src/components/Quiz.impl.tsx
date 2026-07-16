@@ -122,7 +122,9 @@ function SingleChoiceQuestionRenderer({
       </p>
       <RadioGroup
         aria-labelledby={promptId}
-        value={selected !== null ? String(selected) : undefined}
+        // Controlled from first render (empty string = no selection) so Base UI
+        // never sees the value switch from undefined→string (uncontrolled→controlled).
+        value={selected !== null ? String(selected) : ''}
         onValueChange={(val: unknown) => {
           if (result !== null) return; // locked after grading
           setSelected(Number(val));
