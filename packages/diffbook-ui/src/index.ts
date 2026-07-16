@@ -19,7 +19,7 @@ export { Input, type InputProps } from './components/ui/input.js';
 export { ScrollArea, ScrollBar } from './components/ui/scroll-area.js';
 export { Separator } from './components/ui/separator.js';
 export { Sheet, type SheetProps } from './components/ui/sheet.js';
-export { Alert, AlertTitle, AlertDescription, alertVariants } from './components/ui/alert.js';
+export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants } from './components/ui/alert.js';
 
 // Simple components
 export { DiffbookMark, type DiffbookMarkProps } from './components/DiffbookMark.js';

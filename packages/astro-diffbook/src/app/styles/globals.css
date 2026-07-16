@@ -45,6 +45,9 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -55,6 +58,19 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* Semantic status colors for the Alert/Notice variants (reui). Theme-independent
+   — the same info/success/warning across all themes; flipped for dark mode. */
+:root {
+  --info: oklch(0.62 0.17 254);
+  --success: oklch(0.62 0.15 150);
+  --warning: oklch(0.72 0.15 75);
+}
+:root.dark {
+  --info: oklch(0.71 0.15 254);
+  --success: oklch(0.72 0.14 150);
+  --warning: oklch(0.8 0.14 80);
 }
 
 @layer base {

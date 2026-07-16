@@ -1,8 +1,6 @@
 import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
 import { Info, CheckCircle2, TriangleAlert, CircleX, type LucideIcon } from 'lucide-react';
 import { Alert, AlertTitle, AlertDescription } from './ui/alert.js';
-import { cn } from '../lib/utils.js';
 
 export interface NoticeProps {
   variant?: 'info' | 'success' | 'warning' | 'error' | 'none';
@@ -10,18 +8,18 @@ export interface NoticeProps {
   children?: React.ReactNode;
 }
 
-const noticeVariants = cva('', {
-  variants: {
-    variant: {
-      info: 'border-blue-500/50 text-blue-700 dark:text-blue-300 [&>svg]:text-blue-500',
-      success: 'border-green-500/50 text-green-700 dark:text-green-300 [&>svg]:text-green-500',
-      warning: 'border-amber-500/50 text-amber-700 dark:text-amber-300 [&>svg]:text-amber-500',
-      error: 'border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive',
-      none: 'border-border text-foreground',
-    },
-  },
-  defaultVariants: { variant: 'info' },
-});
+type AlertVariant = 'info' | 'success' | 'warning' | 'destructive' | 'default';
+
+// Map the notice's semantic variants onto the reui Alert's built-in variants
+// (error → destructive, none → default). The border/tint/icon color all come from
+// the Alert variant, so Notice just picks the variant and the leading icon.
+const alertVariantFor: Record<NonNullable<NoticeProps['variant']>, AlertVariant> = {
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  error: 'destructive',
+  none: 'default',
+};
 
 const noticeIcons: Record<NonNullable<NoticeProps['variant']>, LucideIcon | null> = {
   info: Info,
@@ -31,15 +29,13 @@ const noticeIcons: Record<NonNullable<NoticeProps['variant']>, LucideIcon | null
   none: null,
 };
 
-type NoticeVariant = NonNullable<VariantProps<typeof noticeVariants>['variant']>;
-
 function Notice({ variant = 'info', title, children }: NoticeProps) {
-  const resolved: NoticeVariant = variant;
-  const IconComp = noticeIcons[resolved];
-
+  const IconComp = noticeIcons[variant];
+  // `not-prose`: the notice renders inside the doc article's `prose`, which would
+  // otherwise inject 1.25em top/bottom margins onto the MDX <p> in the body.
   return (
-    <Alert variant="default" className={cn(noticeVariants({ variant: resolved }))}>
-      {IconComp ? <IconComp className="h-4 w-4" aria-hidden="true" /> : null}
+    <Alert variant={alertVariantFor[variant]} className="not-prose">
+      {IconComp ? <IconComp aria-hidden="true" /> : null}
       {title ? <AlertTitle>{title}</AlertTitle> : null}
       {children ? <AlertDescription>{children}</AlertDescription> : null}
     </Alert>
