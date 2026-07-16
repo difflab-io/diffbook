@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Notable changes to diffbook.
-order: 100
+order: 5
 ---
 
 # Changelog

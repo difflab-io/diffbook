@@ -25,6 +25,7 @@ export default defineConfig({
         title: "diffbook",
         tagline: "An Astro integration for writing git-based books, notes and docs.",
         toc: true,
+        mode: "book",
         notice: {
           variant: "warning",
           title: "Experimental — work in progress",
@@ -32,11 +33,14 @@ export default defineConfig({
         },
         actions: [
           { text: "Get Started", link: "/getting-started" },
-          { text: "User Guide", link: "/user-guide" },
+          { text: "Features", link: "/features" },
         ],
       },
       nav: [
-        { text: "Guide", link: "/getting-started" },
+        { text: "Getting Started", link: "/getting-started" },
+        { text: "Features", link: "/features" },
+        { text: "API", link: "/api" },
+        { text: "FAQ", link: "/faq" },
         { text: "Changelog", link: "/changelog" },
       ],
       sidebar: "auto",
