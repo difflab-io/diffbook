@@ -70,11 +70,14 @@ async function renderDiagram(el: HTMLElement, code: string): Promise<void> {
         secondaryTextColor: hex('--foreground'),
         tertiaryColor: hex('--accent'),
         tertiaryTextColor: hex('--accent-foreground'),
-        // Edges, labels, titles, clusters (on the page background).
+        // Edges, titles, clusters.
         lineColor: hex('--muted-foreground'),
         textColor: hex('--foreground'),
         titleColor: hex('--foreground'),
-        edgeLabelBackground: hex('--background'),
+        // Arrow/edge labels: give them a distinct chip surface (--muted) instead
+        // of the page background so they don't disappear into the page, and force
+        // dark-on-light text below via themeCSS.
+        edgeLabelBackground: hex('--muted'),
         clusterBkg: hex('--muted'),
         clusterBorder: hex('--muted-foreground'),
         // Sequence diagrams (actors + notes).
@@ -87,6 +90,13 @@ async function renderDiagram(el: HTMLElement, code: string): Promise<void> {
         noteTextColor: hex('--accent-foreground'),
         noteBorderColor: hex('--muted-foreground'),
       },
+      // themeVariables alone don't reliably color edge-label TEXT (mermaid often
+      // leaves it light), and the label background rect can still inherit the page
+      // color. Force both here: a --muted chip with padding + --foreground text.
+      themeCSS:
+        `.edgeLabel, .edgeLabel p, .edgeLabel span, .edgeLabel div { color: ${hex('--foreground')} !important; background-color: ${hex('--muted')} !important; }` +
+        `.edgeLabel foreignObject > div { padding: 0 4px; border-radius: 4px; }` +
+        `.edgeLabels .edgeLabel rect, .edgeLabel .labelBkg { fill: ${hex('--muted')} !important; opacity: 1 !important; }`,
     });
 
     const id = 'mmd-' + (idCounter++).toString(36);
