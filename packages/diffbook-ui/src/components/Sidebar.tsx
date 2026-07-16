@@ -31,6 +31,10 @@ export default function Sidebar({ nav, currentPath, nested = false }: SidebarPro
     mobileMenuOpen.set(false);
   }
 
+  function handleOpenChange(isOpen: boolean) {
+    mobileMenuOpen.set(isOpen);
+  }
+
   const tree = (nodes: NavNode[]) => (
     <nav className="text-sm">
       <ul className="space-y-1">
@@ -73,7 +77,7 @@ export default function Sidebar({ nav, currentPath, nested = false }: SidebarPro
       <div className="hidden lg:block">{tree(nav)}</div>
       {/* Mobile drawer (< lg): toggled by Navbar's hamburger via mobileMenuOpen. */}
       <div className="lg:hidden">
-        <Sheet open={open} side="left" onClose={closeDrawer}>
+        <Sheet open={open} side="left" onOpenChange={handleOpenChange}>
           {tree(nav)}
         </Sheet>
       </div>

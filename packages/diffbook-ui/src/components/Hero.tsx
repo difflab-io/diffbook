@@ -19,7 +19,7 @@ export default function Hero({ title, tagline, cover, actions = [] }: HeroProps)
           {actions.map((action, i) => (
             <Button
               key={action.link}
-              href={action.link}
+              render={<a href={action.link} />}
               variant={i === 0 ? 'default' : 'outline'}
               className="rounded-lg px-5 no-underline"
             >
