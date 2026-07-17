@@ -1,6 +1,6 @@
 import { atom } from 'nanostores';
 
-/** Slug of the heading currently in view -- written by TableOfContent's scroll-spy. */
+/** Slug of the heading currently in view -- written by OnThisPage's scroll-spy. */
 export const activeHeading = atom<string>('');
 
 /** Whether the mobile sidebar sheet is open -- toggled by Navbar. */

@@ -40,6 +40,7 @@ const HomeSchema = Schema.Struct({
   cover: Schema.optional(Schema.String),
   toc: Schema.optionalWith(Schema.Boolean, { default: () => true }),
   mode: Schema.optionalWith(Schema.Literal('default', 'book'), { default: () => 'default' as const }),
+  bookTocDepth: Schema.optionalWith(Schema.Number, { default: () => 1 }),
   actions: Schema.optional(Schema.Array(LinkItem)),
   notice: Schema.optional(HomeNoticeSchema),
 });
@@ -53,7 +54,7 @@ export const DiffbookConfigSchema = Schema.Struct({
   docs: Schema.optionalWith(Schema.String, { default: () => 'docs' }),
   base: Schema.optional(Schema.String),
   srcExclude: Schema.optional(Schema.Array(Schema.String)),
-  home: Schema.optionalWith(HomeSchema, { default: () => ({ toc: true, mode: 'default' as const }) }),
+  home: Schema.optionalWith(HomeSchema, { default: () => ({ toc: true, mode: 'default' as const, bookTocDepth: 1 }) }),
   theme: Schema.optionalWith(Schema.String, { default: () => 'default' }),
   themePicker: Schema.optionalWith(Schema.Boolean, { default: () => false }),
   styles: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.String })),

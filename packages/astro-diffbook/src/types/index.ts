@@ -43,6 +43,7 @@ export interface HomeData {
   cover?: string;
   toc: boolean;
   mode?: 'default' | 'book';
+  bookTocDepth?: number;
   actions?: { text: string; link: string }[];
   notice?: { variant?: string; title?: string; body?: string };
 }
@@ -93,6 +94,7 @@ export interface HeroProps {
   tagline?: string;
   cover?: string;
   actions?: { text: string; link: string }[];
+  layout?: 'full' | 'meta';
 }
 
 export interface CardProps {
@@ -102,7 +104,7 @@ export interface CardProps {
   icon?: string;
 }
 
-export interface TableOfContentProps {
+export interface OnThisPageProps {
   headings: Heading[];
   activeSlug?: string;
 }
@@ -117,4 +119,4 @@ export interface SearchProps {
   placeholder?: string;
 }
 
-export type SlotName = 'Sidebar' | 'Navbar' | 'Hero' | 'Card' | 'TableOfContent' | 'CodeBlock' | 'Search';
+export type SlotName = 'Sidebar' | 'Navbar' | 'Hero' | 'Card' | 'OnThisPage' | 'CodeBlock' | 'Search';

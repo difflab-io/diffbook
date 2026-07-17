@@ -1,4 +1,4 @@
-// packages/diffbook-ui/src/components/TableOfContent.tsx
+// packages/diffbook-ui/src/components/OnThisPage.tsx
 import { useEffect, useMemo } from 'react';
 import { useStore } from '@nanostores/react';
 import { activeHeading } from '../lib/stores.js';
@@ -10,12 +10,12 @@ export interface Heading {
   text: string;
 }
 
-export interface TableOfContentProps {
+export interface OnThisPageProps {
   headings: Heading[];
   activeSlug?: string;
 }
 
-export default function TableOfContent({ headings, activeSlug }: TableOfContentProps) {
+export default function OnThisPage({ headings, activeSlug }: OnThisPageProps) {
   const activeHeadingValue = useStore(activeHeading);
   const current = activeHeadingValue || activeSlug || '';
 
@@ -101,4 +101,4 @@ export default function TableOfContent({ headings, activeSlug }: TableOfContentP
   );
 }
 
-export { TableOfContent };
+export { OnThisPage };

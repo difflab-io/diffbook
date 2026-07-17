@@ -396,6 +396,7 @@ export function loadSiteData({
       cover: config.home.cover,
       toc: config.home.toc,
       mode: config.home.mode,
+      bookTocDepth: config.home.bookTocDepth,
       actions: config.home.actions ? [...config.home.actions] : undefined,
       notice: config.home.notice ? { ...config.home.notice } : undefined,
     };

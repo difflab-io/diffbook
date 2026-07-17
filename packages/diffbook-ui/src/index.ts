@@ -17,12 +17,12 @@ export { Island, type IslandProps, hydrateIslands, type IslandRegistry } from '.
 export { Bookmark, type BookmarkProps, type OgCardData } from './components/Bookmark.js';
 export { Manim, type ManimProps } from './components/Manim.js';
 export {
-  default as BookToc,
-  type BookTocProps,
+  default as TableOfContents,
+  type TableOfContentsProps,
   type BookChapter,
   type BookPage,
   type BookHeading,
-} from './components/BookToc.js';
+} from './components/TableOfContents.js';
 export { Chart, type ChartProps, type ChartSeries } from './components/Chart.js';
 export { Figure, type FigureProps } from './components/Figure.js';
 export { Mermaid, type MermaidProps } from './components/Mermaid.js';
@@ -39,8 +39,9 @@ export { mdxComponents, type MdxComponents } from './mdx-components.js';
 // + their prop contracts and shared shapes.
 export { default as Navbar, type NavbarProps } from './components/Navbar.js';
 export { default as Sidebar, type SidebarProps, type NavNode } from './components/Sidebar.js';
-export { default as TableOfContent, type TableOfContentProps, type Heading } from './components/TableOfContent.js';
+export { default as OnThisPage, type OnThisPageProps, type Heading } from './components/OnThisPage.js';
 export { default as Hero, type HeroProps } from './components/Hero.js';
+export { BookCover, type BookCoverProps } from './components/BookCover.js';
 export { default as Card, type CardProps } from './components/Card.js';
 export { default as CodeBlock, type CodeBlockProps } from './components/CodeBlock.js';
 export { default as Search, type SearchProps, type SearchResult } from './components/Search.js';

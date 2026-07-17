@@ -4,7 +4,7 @@ import config from "virtual:diffbook/config";
 import site from "virtual:diffbook/content";
 import Hero from "virtual:diffbook/components/Hero";
 import Card from "virtual:diffbook/components/Card";
-import { Notice, BookToc } from "diffbook-ui";
+import { Notice, TableOfContents, BookCover } from "diffbook-ui";
 import { resolveAsset } from "../../assets.js";
 import type { BookChapter, BookPage } from "diffbook-ui";
 
@@ -150,27 +150,44 @@ const chapters = isBookMode ? buildBookChapters() : [];
       {home.notice.body}
     </Notice>
   )}
-  <Hero
-    client:visible
-    title={home.title ?? config.title}
-    tagline={home.tagline}
-    cover={cover}
-    actions={rebasedActions}
-  />
   {isBookMode ? (
-    <BookToc chapters={chapters} />
-  ) : (
-    <section class="db-cards">
-      {topRoutes.map((r) => (
-        <Card
+    <div class="mx-auto max-w-6xl px-4 py-8 grid gap-10 lg:grid-cols-[minmax(0,16rem)_1fr]">
+      <div class="lg:sticky lg:top-24 self-start mx-auto lg:mx-0 w-full max-w-[15rem]">
+        <BookCover cover={cover} title={home.title ?? config.title} />
+      </div>
+      <div class="min-w-0">
+        <Hero
           client:visible
-          title={r.frontmatter.title ?? r.slug}
-          href={withBase(r.url)}
-          description={r.frontmatter.description}
-          icon={iconForSlug(r.slug)}
+          layout="meta"
+          title={home.title ?? config.title}
+          tagline={home.tagline}
+          actions={rebasedActions}
         />
-      ))}
-    </section>
+        <TableOfContents chapters={chapters} depth={home.bookTocDepth ?? 1} />
+      </div>
+    </div>
+  ) : (
+    <>
+      <Hero
+        client:visible
+        layout="full"
+        title={home.title ?? config.title}
+        tagline={home.tagline}
+        cover={cover}
+        actions={rebasedActions}
+      />
+      <section class="db-cards">
+        {topRoutes.map((r) => (
+          <Card
+            client:visible
+            title={r.frontmatter.title ?? r.slug}
+            href={withBase(r.url)}
+            description={r.frontmatter.description}
+            icon={iconForSlug(r.slug)}
+          />
+        ))}
+      </section>
+    </>
   )}
   <style>
     .db-cards {

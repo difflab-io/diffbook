@@ -15,7 +15,7 @@ export type {
   NavbarProps,
   HeroProps,
   CardProps,
-  TableOfContentProps,
+  OnThisPageProps,
   CodeBlockProps,
   SearchProps,
 } from 'diffbook-ui';

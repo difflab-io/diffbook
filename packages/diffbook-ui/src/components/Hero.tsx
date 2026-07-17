@@ -1,21 +1,22 @@
 // packages/diffbook-ui/src/components/Hero.tsx
 import { Button } from './ui/button.js';
+import { BookCover } from './BookCover.js';
 
 export interface HeroProps {
   title: string;
   tagline?: string;
   cover?: string;
   actions?: { text: string; link: string }[];
+  layout?: 'full' | 'meta';
 }
 
-export default function Hero({ title, tagline, cover, actions = [] }: HeroProps) {
+function MetaBlock({ title, tagline, actions = [] }: Omit<HeroProps, 'cover' | 'layout'>) {
   return (
-    <section className="not-prose flex flex-col items-center gap-6 px-4 py-12 text-center sm:py-16">
-      {cover && <img src={cover} alt="" className="mb-4 h-20 w-auto sm:h-24" />}
+    <div className="flex flex-col items-start gap-4">
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">{title}</h1>
       {tagline && <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">{tagline}</p>}
       {actions.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-wrap gap-3">
           {actions.map((action, i) => (
             <Button
               key={action.link}
@@ -29,6 +30,28 @@ export default function Hero({ title, tagline, cover, actions = [] }: HeroProps)
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+export default function Hero({ title, tagline, cover, actions = [], layout = 'full' }: HeroProps) {
+  if (layout === 'meta') {
+    return (
+      <section className="not-prose px-4 py-8">
+        <MetaBlock title={title} tagline={tagline} actions={actions} />
+      </section>
+    );
+  }
+
+  // layout === 'full': two-column grid with BookCover left, meta right
+  return (
+    <section className="not-prose px-4 py-12 sm:py-16">
+      <div className="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-[auto_1fr] md:items-start md:text-left">
+        <div className="mx-auto md:mx-0">
+          <BookCover cover={cover} title={title} />
+        </div>
+        <MetaBlock title={title} tagline={tagline} actions={actions} />
+      </div>
     </section>
   );
 }

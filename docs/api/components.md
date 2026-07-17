@@ -6,7 +6,7 @@ order: 2
 
 # Components
 
-diffbook provides two categories of components: **layout components** (Sidebar, Navbar, Hero, Card, TableOfContent, CodeBlock, Search) that render the site shell, and **MDX content components** (listed below) that are auto-available in any `.mdx` file with no import needed.
+diffbook provides two categories of components: **layout components** (Sidebar, Navbar, Hero, Card, OnThisPage, CodeBlock, Search) that render the site shell, and **MDX content components** (listed below) that are auto-available in any `.mdx` file with no import needed.
 
 ## MDX Content Components
 
@@ -239,7 +239,7 @@ flowchart TD
 
 ## Layout Components
 
-Layout components (`Sidebar`, `Navbar`, `Hero`, `Card`, `TableOfContent`, `CodeBlock`, `Search`) render the site shell. Override any of them by placing a `.diffbook/components/<Name>.tsx` in your project.
+Layout components (`Sidebar`, `Navbar`, `Hero`, `Card`, `OnThisPage`, `CodeBlock`, `Search`) render the site shell. Override any of them by placing a `.diffbook/components/<Name>.tsx` in your project.
 
 An override component must keep its prop contract. Import the `<Name>Props` type from `astro-diffbook` and annotate your component's props with it so `tsc` flags any drift:
 

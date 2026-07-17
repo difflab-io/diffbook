@@ -23,7 +23,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = resolve(HERE, '..', 'src', 'app');
 const GLOBALS_CSS = resolve(APP_DIR, 'styles', 'globals.css');
 
-export const SLOTS: SlotName[] = ['Sidebar', 'Navbar', 'Hero', 'Card', 'TableOfContent', 'CodeBlock', 'Search'];
+export const SLOTS: SlotName[] = ['Sidebar', 'Navbar', 'Hero', 'Card', 'OnThisPage', 'CodeBlock', 'Search'];
 export function isSlot(name: string): name is SlotName {
   return (SLOTS as string[]).includes(name);
 }
