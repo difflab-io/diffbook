@@ -4,8 +4,9 @@ import config from "virtual:diffbook/config";
 import site from "virtual:diffbook/content";
 import Hero from "virtual:diffbook/components/Hero";
 import Card from "virtual:diffbook/components/Card";
-import { Notice, BookCover } from "diffbook-ui";
+import { Notice, BookCover, TableOfContents } from "diffbook-ui";
 import { resolveAsset, githubOwner } from "../../assets.js";
+import { buildBookChapters } from "../../book-toc.js";
 
 export const prerender = true;
 
@@ -36,6 +37,7 @@ const rebasedActions = (home.actions ?? []).map((a) => ({
 
 const isBookMode = home.mode === "book";
 const author = home.author ?? githubOwner(config.github);
+const chapters = isBookMode ? buildBookChapters(site.routes, config.base ?? "/") : [];
 
 // Expose prefetched OG card data to the Bookmark component via globalThis.
 // This runs at SSR/build time in Node — mirrors the assignment in [...slug].astro.
@@ -64,17 +66,7 @@ const author = home.author ?? githubOwner(config.github);
           tagline={home.tagline}
           actions={rebasedActions}
         />
-        <section class="db-cards">
-          {topRoutes.map((r) => (
-            <Card
-              client:visible
-              title={r.frontmatter.title ?? r.slug}
-              href={withBase(r.url)}
-              description={r.frontmatter.description}
-              icon={iconForSlug(r.slug)}
-            />
-          ))}
-        </section>
+        <TableOfContents chapters={chapters} depth={home.bookTocDepth ?? 1} />
       </div>
     </div>
   ) : (
