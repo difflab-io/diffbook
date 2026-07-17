@@ -35,9 +35,10 @@ The `home` key accepts:
 | --- | --- | --- | --- |
 | `home.title` | string | `title` | Landing page heading. |
 | `home.tagline` | string | -- | Subtitle below the title. |
-| `home.cover` | string | -- | Hero background image. |
+| `home.cover` | string | -- | Book cover shown beside the hero (image URL, or a file in `.diffbook/public/`). When omitted, a themed cover is generated from the title. |
 | `home.toc` | boolean | `true` | Show the on-page table of contents. |
-| `home.mode` | `"default"` or `"book"` | `"default"` | `"book"` renders a mega book-style TOC on the landing page. |
+| `home.mode` | `"default"` or `"book"` | `"default"` | `"book"` renders a book-style table of contents on the landing page. |
+| `home.bookTocDepth` | number | `1` | Heading depth shown in the book-mode TOC: `1` = pages only, `2` = include H2 sections, `3` = H2 + H3. |
 | `home.actions` | array | -- | CTA buttons (`{ text, link }`). |
 | `home.notice` | object | -- | Banner above the hero (`{ variant, title, body }`). |
 

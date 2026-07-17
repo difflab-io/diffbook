@@ -26,6 +26,7 @@ export default defineConfig({
         tagline: "An Astro integration for writing git-based books, notes and docs.",
         toc: true,
         mode: "book",
+        bookTocDepth: 2,
         notice: {
           variant: "warning",
           title: "Experimental — work in progress",
