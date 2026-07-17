@@ -60,6 +60,7 @@ export const DiffbookConfigSchema = Schema.Struct({
   themePicker: Schema.optionalWith(Schema.Boolean, { default: () => false }),
   styles: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.String })),
   github: Schema.optional(Schema.String),
+  badge: Schema.optional(Schema.String),
   nav: Schema.optional(Schema.Array(LinkItem)),
   sidebar: Schema.optionalWith(Schema.Union(Schema.Literal('auto'), Schema.Array(NavNodeSchema)), {
     default: () => 'auto' as const,
