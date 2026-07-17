@@ -1,8 +1,9 @@
 // packages/astro-diffbook/src/book-toc.ts
 //
 // Shared module: builds a book-style table of contents (chapter/page/heading
-// tree with content-based page numbers) from the route list. Used by the
-// landing page, the /contents page, and [...slug] prev/next links.
+// tree with content-based page numbers) from the route list. Used to render the
+// landing page's book table of contents (index.astro) and to derive the
+// prev/next reading order in [...slug].astro.
 
 import type { BookChapter, BookPage } from 'diffbook-ui';
 import type { Route } from './types/index.js';

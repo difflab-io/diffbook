@@ -255,7 +255,7 @@ function firstH1(markdown: string): string | undefined {
 const CODE_LINE_WEIGHT = 7;
 const IMAGE_WEIGHT = 80;
 
-function analyzeContent(body: string): { headings: Heading[]; wordCount: number } {
+export function analyzeContent(body: string): { headings: Heading[]; wordCount: number } {
   const slugger = new GithubSlugger();
   const headings: Heading[] = [];
   let inFence = false;

@@ -29,8 +29,8 @@ function CollapsibleGroup({
   isActive: (link: string | undefined) => boolean;
   closeDrawer: () => void;
 }) {
-  // Default open: always open (matching shadcn default), but also guarantee
-  // the active group is open on load.
+  // Default open: every group starts expanded (matching the shadcn default),
+  // so the active group is always open on load without a currentPath check.
   const [open, setOpen] = useState(() => true);
 
   const hasLink = Boolean(node.link);
