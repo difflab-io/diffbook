@@ -28,6 +28,7 @@ export { Figure, type FigureProps } from './components/Figure.js';
 export { Mermaid, type MermaidProps } from './components/Mermaid.js';
 export { MultipleChoiceQuestion, type MultipleChoiceQuestionProps } from './components/MultipleChoiceQuestion.js';
 export { Notice, type NoticeProps } from './components/Notice.js';
+export { PrevNext, type PrevNextProps } from './components/PrevNext.js';
 export { NumericQuestion, type NumericQuestionProps } from './components/NumericQuestion.js';
 export { QA, type QAProps } from './components/QA.js';
 export { Quiz, type Question, type QuizProps } from './components/Quiz.js';

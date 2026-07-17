@@ -42,6 +42,9 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
 
         injectRoute({ pattern: '/', entrypoint: resolve(APP_ROUTES, 'index.astro'), prerender: true });
         injectRoute({ pattern: '/[...slug]', entrypoint: resolve(APP_ROUTES, '[...slug].astro'), prerender: true });
+        if (options.home?.mode === 'book') {
+          injectRoute({ pattern: '/contents', entrypoint: resolve(APP_ROUTES, 'contents.astro'), prerender: true });
+        }
 
         updateConfig({
           // Serve the user's committed brand assets (.diffbook/public/{favicon,logo}.svg)

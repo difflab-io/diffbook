@@ -1,4 +1,14 @@
 /**
+ * Extract the owner (org/user) from a GitHub repository URL.
+ * Returns undefined if the URL is not a recognizable GitHub repo URL.
+ */
+export function githubOwner(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  const match = url.match(/^https?:\/\/github\.com\/([^/]+)\/[^/]+/);
+  return match?.[1];
+}
+
+/**
  * Resolve a favicon/logo/cover reference to a served URL.
  * - An external URL (http/https or protocol-relative //) is used verbatim.
  * - A root-absolute ref (`/favicon.svg`) is base-prefixed so it doesn't 404 under

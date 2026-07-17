@@ -424,6 +424,7 @@ export function loadSiteData({
       bookTocDepth: config.home.bookTocDepth,
       actions: config.home.actions ? [...config.home.actions] : undefined,
       notice: config.home.notice ? { ...config.home.notice } : undefined,
+      author: config.home.author,
     };
 
     return { config, nav, routes, home, ogCards };

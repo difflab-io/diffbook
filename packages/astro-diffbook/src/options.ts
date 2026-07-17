@@ -43,6 +43,7 @@ const HomeSchema = Schema.Struct({
   bookTocDepth: Schema.optionalWith(Schema.Number, { default: () => 1 }),
   actions: Schema.optional(Schema.Array(LinkItem)),
   notice: Schema.optional(HomeNoticeSchema),
+  author: Schema.optional(Schema.String),
 });
 
 /** The canonical typed diffbook options schema (also validates diffbook.yaml). */

@@ -1,0 +1,21 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import config from "virtual:diffbook/config";
+import site from "virtual:diffbook/content";
+import { TableOfContents } from "diffbook-ui";
+import { buildBookChapters } from "../../book-toc.js";
+
+export const prerender = true;
+
+const base = (config.base ?? "/").replace(/\/$/, "");
+function withBase(link: string): string {
+  if (!link || link.startsWith("http") || link.startsWith("//")) return link;
+  return base + link;
+}
+
+const chapters = buildBookChapters(site.routes, config.base ?? "/");
+---
+
+<DocsLayout title="Table of Contents" showToc={false} currentPath={withBase("/contents")}>
+  <TableOfContents chapters={chapters} depth={site.home.bookTocDepth ?? 1} />
+</DocsLayout>

@@ -50,6 +50,7 @@ export interface HomeData {
   bookTocDepth?: number;
   actions?: { text: string; link: string }[];
   notice?: { variant?: string; title?: string; body?: string };
+  author?: string;
 }
 
 export interface SiteData {

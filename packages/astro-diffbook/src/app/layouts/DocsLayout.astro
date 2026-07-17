@@ -40,6 +40,9 @@ function withBase(link: string): string {
   return base + link;
 }
 const navItems = (config.nav ?? []).map((n) => ({ text: n.text, link: withBase(n.link) }));
+if (config.home?.mode === "book") {
+  navItems.unshift({ text: "Table of Contents", link: withBase("/contents") });
+}
 function rebaseNav(nodes: typeof site.nav): typeof site.nav {
   return nodes.map((n) => ({
     ...n,
