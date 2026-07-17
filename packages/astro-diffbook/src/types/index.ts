@@ -15,6 +15,8 @@ export interface Heading {
   depth: number;
   slug: string;
   text: string;
+  /** Word-equivalents of content before this heading within its page (for page-number estimation). */
+  offset?: number;
 }
 
 export interface PageFrontmatter {
@@ -35,6 +37,8 @@ export interface Route {
   url: string;
   frontmatter: PageFrontmatter;
   headings: Heading[];
+  /** Estimated content length in word-equivalents (prose words + weighted code lines). */
+  wordCount?: number;
 }
 
 export interface HomeData {

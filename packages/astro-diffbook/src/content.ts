@@ -240,34 +240,57 @@ function firstH1(markdown: string): string | undefined {
 }
 
 /**
- * Extract ATX headings from raw markdown body, producing the same slug ids that
- * Astro's rehype-collect-headings generates (github-slugger, strip trailing `-`).
- * Skips headings inside fenced code blocks.
+ * Analyze a raw markdown body: extract ATX headings (with the same slug ids that
+ * Astro's rehype-collect-headings generates — github-slugger, strip trailing `-`)
+ * and estimate content length in "word-equivalents" for page-number estimation.
+ *
+ * The length heuristic approximates printed vertical space: a printed page holds
+ * roughly WORDS_PER_PAGE (~300) words of prose, so prose contributes its word
+ * count. Code takes more vertical space (one statement per line vs ~6-7 words per
+ * prose line), so each non-blank code line counts as CODE_LINE_WEIGHT words. A
+ * markdown image is a rendered block, so it adds IMAGE_WEIGHT. Each heading also
+ * records the running word-equivalent offset before it, so a section's estimated
+ * page can be computed as (page start) + offset / WORDS_PER_PAGE.
  */
-function extractHeadings(body: string): Heading[] {
+const CODE_LINE_WEIGHT = 7;
+const IMAGE_WEIGHT = 80;
+
+function analyzeContent(body: string): { headings: Heading[]; wordCount: number } {
   const slugger = new GithubSlugger();
   const headings: Heading[] = [];
   let inFence = false;
+  let words = 0;
+
+  const wordsIn = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
   for (const line of body.split(/\r?\n/)) {
-    // Track fenced code blocks (``` or ~~~)
+    // Track fenced code blocks (``` or ~~~); the delimiter line itself is negligible.
     if (/^(`{3,}|~{3,})/.test(line)) {
       inFence = !inFence;
       continue;
     }
-    if (inFence) continue;
+    if (inFence) {
+      if (line.trim()) words += CODE_LINE_WEIGHT;
+      continue;
+    }
 
     const match = line.match(/^(#{1,6})\s+(.+)$/);
-    if (!match) continue;
-    const depth = match[1]!.length;
-    const text = match[2]!.trim();
-    let slug = slugger.slug(text);
-    // Astro strips trailing hyphens from slugs
-    if (slug.endsWith('-')) slug = slug.slice(0, -1);
-    headings.push({ depth, slug, text });
+    if (match) {
+      const depth = match[1]!.length;
+      const text = match[2]!.trim();
+      let slug = slugger.slug(text);
+      // Astro strips trailing hyphens from slugs
+      if (slug.endsWith('-')) slug = slug.slice(0, -1);
+      headings.push({ depth, slug, text, offset: words });
+      words += wordsIn(text);
+      continue;
+    }
+
+    words += wordsIn(line);
+    if (/!\[[^\]]*\]\(/.test(line)) words += IMAGE_WEIGHT;
   }
 
-  return headings;
+  return { headings, wordCount: words };
 }
 
 function splitFrontmatter(source: string): [string | undefined, string] {
@@ -356,11 +379,13 @@ export function loadSiteData({
       const frontmatter = mergeFrontmatter(computed, parsedFm);
       if (frontmatter.draft) continue;
       bodies.push(body);
+      const { headings, wordCount } = analyzeContent(body);
       routes.push({
         slug,
         url: slug === '' ? '/' : `/${slug}`,
         frontmatter,
-        headings: extractHeadings(body),
+        headings,
+        wordCount,
       });
     }
 

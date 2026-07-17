@@ -1,7 +1,7 @@
 // packages/diffbook-ui/src/components/TableOfContents.tsx
 //
 // A printed-book-style table of contents for the landing page.
-// Single-column layout with sequential page numbers and dot leaders.
+// Single-column layout with content-based page numbers and dot leaders.
 
 import { cn } from '../lib/utils.js';
 
@@ -9,12 +9,18 @@ export interface BookHeading {
   depth: number;
   text: string;
   slug: string;
+  /** Estimated printed page number (content-based). */
+  page?: number;
+  /** Word-equivalents before this heading in its page (used to compute `page`). */
+  offset?: number;
 }
 
 export interface BookPage {
   title: string;
   href: string;
   headings: BookHeading[];
+  /** Estimated printed page number where this page starts (content-based). */
+  page?: number;
 }
 
 export interface BookChapter {
@@ -30,9 +36,6 @@ export interface TableOfContentsProps {
 
 export default function TableOfContents({ chapters, depth = 1 }: TableOfContentsProps) {
   if (chapters.length === 0) return null;
-
-  // Running page counter across all chapters
-  let pageNum = 0;
 
   return (
     <section className="not-prose mx-auto w-full max-w-3xl py-8 sm:py-12">
@@ -62,8 +65,6 @@ export default function TableOfContents({ chapters, depth = 1 }: TableOfContents
               {/* Page list with page numbers and dot leaders */}
               <ol className="space-y-1 pl-0">
                 {chapter.pages.map((page) => {
-                  pageNum++;
-                  const currentPageNum = pageNum;
                   const visibleHeadings = depth >= 2 ? page.headings.filter((h) => h.depth <= depth) : [];
 
                   return (
@@ -77,7 +78,9 @@ export default function TableOfContents({ chapters, depth = 1 }: TableOfContents
                           {page.title}
                         </a>
                         <span className="mx-2 min-w-0 flex-1 translate-y-[-2px] border-b border-dotted border-border" />
-                        <span className="shrink-0 tabular-nums text-sm text-muted-foreground">{currentPageNum}</span>
+                        {page.page != null && (
+                          <span className="shrink-0 tabular-nums text-sm text-muted-foreground">{page.page}</span>
+                        )}
                       </div>
 
                       {/* Sub-headings (depth >= 2) */}
@@ -85,15 +88,23 @@ export default function TableOfContents({ chapters, depth = 1 }: TableOfContents
                         <ul className="mt-0.5 space-y-0.5 pl-5">
                           {visibleHeadings.map((heading) => (
                             <li key={heading.slug} className="list-none">
-                              <a
-                                href={`${page.href}#${heading.slug}`}
-                                className={cn(
-                                  'text-xs text-muted-foreground no-underline transition-colors hover:text-foreground',
-                                  heading.depth >= 3 && 'pl-3',
+                              <div className="flex items-baseline">
+                                <a
+                                  href={`${page.href}#${heading.slug}`}
+                                  className={cn(
+                                    'shrink-0 text-xs text-muted-foreground no-underline transition-colors hover:text-foreground',
+                                    heading.depth >= 3 && 'pl-3',
+                                  )}
+                                >
+                                  {heading.text}
+                                </a>
+                                <span className="mx-2 min-w-0 flex-1 translate-y-[-2px] border-b border-dotted border-border/60" />
+                                {heading.page != null && (
+                                  <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
+                                    {heading.page}
+                                  </span>
                                 )}
-                              >
-                                {heading.text}
-                              </a>
+                              </div>
                             </li>
                           ))}
                         </ul>

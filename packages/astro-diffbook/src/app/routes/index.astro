@@ -69,6 +69,10 @@ function buildBookChapters(): BookChapter[] {
       return (a.frontmatter.title ?? a.slug).localeCompare(b.frontmatter.title ?? b.slug);
     });
 
+  // Word-equivalents per page (computed in content.ts) — recorded per BookPage so
+  // page numbers can be assigned in a final pass over the DISPLAY order below.
+  const pageWords = new Map<BookPage, number>();
+
   for (const route of sorted) {
     const segments = route.slug.split("/").filter(Boolean);
     const page: BookPage = {
@@ -76,8 +80,9 @@ function buildBookChapters(): BookChapter[] {
       href: withBase(route.url),
       headings: route.headings
         .filter((h) => h.depth >= 2 && h.depth <= 3)
-        .map((h) => ({ depth: h.depth, text: h.text, slug: h.slug })),
+        .map((h) => ({ depth: h.depth, text: h.text, slug: h.slug, offset: h.offset })),
     };
+    pageWords.set(page, route.wordCount ?? 0);
 
     if (segments.length <= 1) {
       const dirName = segments[0]!;
@@ -125,6 +130,21 @@ function buildBookChapters(): BookChapter[] {
     if (ao !== bo) return ao - bo;
     return a.label.localeCompare(b.label);
   });
+
+  // Assign content-based page numbers in DISPLAY order (chapter → page): a printed
+  // page holds ~WORDS_PER_PAGE word-equivalents, so page numbers accumulate like a
+  // real book — chapter N starts wherever the preceding content ends.
+  const WORDS_PER_PAGE = 300;
+  let cumWords = 0;
+  for (const chapter of chapters) {
+    for (const page of chapter.pages) {
+      page.page = 1 + Math.floor(cumWords / WORDS_PER_PAGE);
+      for (const heading of page.headings) {
+        heading.page = 1 + Math.floor((cumWords + (heading.offset ?? 0)) / WORDS_PER_PAGE);
+      }
+      cumWords += pageWords.get(page) ?? 0;
+    }
+  }
 
   return chapters;
 }
