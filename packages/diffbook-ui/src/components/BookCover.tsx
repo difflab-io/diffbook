@@ -30,7 +30,7 @@ export function BookCover({ cover, title, author, className }: BookCoverProps) {
           <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
           {author && (
             <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-6">
-              <span className="block text-center text-xs text-white/90">by {author}</span>
+              <span className="block text-center text-xs text-white/90">{author}</span>
             </div>
           )}
         </>
@@ -39,7 +39,7 @@ export function BookCover({ cover, title, author, className }: BookCoverProps) {
         <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[var(--primary)] to-[var(--accent,var(--primary))] p-6 text-[var(--primary-foreground)]">
           <span className="text-balance px-5 text-center text-xl font-bold leading-snug">{title}</span>
           <div className="mt-3 h-px w-12 bg-current opacity-40" />
-          {author && <span className="mt-4 text-center text-xs opacity-70">by {author}</span>}
+          {author && <span className="mt-4 text-center text-xs opacity-70">{author}</span>}
         </div>
       )}
     </div>
