@@ -40,6 +40,9 @@ describe('diffbook integration', () => {
 
     const cfg = updateConfig.mock.calls[0]![0];
     expect(cfg.markdown.shikiConfig.themes).toEqual({ light: 'github-light', dark: 'github-dark' });
+    // remarkCodeBlock (fenced ``` → CodeBlockCopy) + rehypeMermaidBlock (```mermaid → Mermaid).
+    expect(cfg.markdown.remarkPlugins).toHaveLength(1);
+    expect(cfg.markdown.rehypePlugins).toHaveLength(1);
     // @tailwindcss/vite (compiles `@import 'tailwindcss'` → utilities) + the diffbook
     // vite plugin + the pagefind dev-stub.
     expect(cfg.vite.plugins).toHaveLength(3);

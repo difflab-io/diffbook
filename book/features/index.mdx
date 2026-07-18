@@ -38,9 +38,9 @@ diffbook renders standard Markdown with full Shiki syntax highlighting, tables, 
 
 ### Code Blocks
 
-TypeScript with Shiki highlighting:
+Plain fenced code blocks render with Shiki highlighting **and** the interactive `CodeBlockCopy` chrome by default — a filename header (from the fence's `title=` meta) and a copy button — in both `.md` and `.mdx`. No component tag needed:
 
-```typescript
+```typescript title="astro.config.ts"
 import { defineConfig } from 'astro/config';
 import diffbook from 'astro-diffbook';
 
@@ -62,6 +62,93 @@ A bash snippet:
 npx diffbook init --title "Calculus I" --theme default
 npx diffbook dev
 ```
+
+---
+
+## Code Block Components
+
+Plain fenced blocks already render as `CodeBlockCopy` (above). For richer listings, three interactive code-block components are auto-available in `.mdx`. Each is theme-aware, Shiki-highlighted, and hydrates on the client so buttons and tabs work. Use the explicit `<CodeBlockCopy />` tag when you need `showLineNumbers`, `highlightLines`, or `scrollable` — options a plain fence can't express.
+
+### CodeBlockCopy
+
+A single block with a filename header and a copy-to-clipboard button. Pass `showLineNumbers` and `highlightLines` for teaching-oriented listings.
+
+<CodeBlockCopy
+  filename="config.ts"
+  language="typescript"
+  showLineNumbers
+  highlightLines={[3]}
+  code={`import { defineConfig } from 'astro/config';
+import diffbook from 'astro-diffbook';
+
+export default defineConfig({
+  integrations: [diffbook({ title: 'My Textbook' })],
+});`}
+/>
+
+### MultiFileCodeBlock
+
+One tab per file -- ideal for showing a component and its stylesheet, or a source file next to its test.
+
+<MultiFileCodeBlock
+  showLineNumbers
+  files={[
+    {
+      filename: 'button.tsx',
+      language: 'tsx',
+      code: `export function Button({ label }: { label: string }) {
+  return <button className="btn">{label}</button>;
+}`,
+    },
+    {
+      filename: 'button.css',
+      language: 'css',
+      code: `.btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+}`,
+    },
+  ]}
+/>
+
+### LanguageTabsCodeBlock
+
+One tab per language -- perfect for showing the same request in `curl`, JavaScript, and Python.
+
+<LanguageTabsCodeBlock
+  scrollable
+  maxHeight={280}
+  tabs={[
+    {
+      label: 'cURL',
+      filename: 'request.sh',
+      language: 'bash',
+      code: `curl https://api.example.com/v1/books \\
+  -H "Authorization: Bearer $TOKEN"`,
+    },
+    {
+      label: 'JavaScript',
+      filename: 'request.js',
+      language: 'javascript',
+      code: `const res = await fetch('https://api.example.com/v1/books', {
+  headers: { Authorization: 'Bearer ' + token },
+});
+const books = await res.json();`,
+    },
+    {
+      label: 'Python',
+      filename: 'request.py',
+      language: 'python',
+      code: `import requests
+
+res = requests.get(
+    "https://api.example.com/v1/books",
+    headers={"Authorization": f"Bearer {token}"},
+)
+books = res.json()`,
+    },
+  ]}
+/>
 
 ---
 

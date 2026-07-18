@@ -18,6 +18,13 @@ export { Island, type IslandProps, hydrateIslands, type IslandRegistry } from '.
 export { Bookmark, type BookmarkProps, type OgCardData } from './components/Bookmark.js';
 export { Manim, type ManimProps } from './components/Manim.js';
 export { Chart, type ChartProps, type ChartSeries } from './components/Chart.js';
+export { CodeBlockCopy, type CodeBlockCopyProps } from './components/CodeBlockCopy.js';
+export { MultiFileCodeBlock, type MultiFileCodeBlockProps, type FileEntry } from './components/MultiFileCodeBlock.js';
+export {
+  LanguageTabsCodeBlock,
+  type LanguageTabsCodeBlockProps,
+  type LanguageTab,
+} from './components/LanguageTabsCodeBlock.js';
 export { Figure, type FigureProps } from './components/Figure.js';
 export { Mermaid, type MermaidProps } from './components/Mermaid.js';
 export { MultipleChoiceQuestion, type MultipleChoiceQuestionProps } from './components/MultipleChoiceQuestion.js';
