@@ -98,7 +98,7 @@ diffbook({
 });
 ```
 
-To change the layout itself, run `diffbook eject app` and edit the copied route/layout under `.diffbook/app/`.
+To change the layout itself, run `diffbook export app` and edit the copied route/layout under `.diffbook/app/`.
 
 ## Can I use `.md` files or do I need `.mdx`?
 

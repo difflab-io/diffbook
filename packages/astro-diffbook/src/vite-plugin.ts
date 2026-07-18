@@ -109,8 +109,8 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
   const cacheCssPath = resolve(cacheDir, 'diffbook.css');
 
   const writeThemeCss = (): void => {
-    // Tailwind @source dirs, all ABSOLUTE so they survive `diffbook eject app` (an
-    // ejected globals.css under .diffbook/app/styles can't reach these via relative
+    // Tailwind @source dirs, all ABSOLUTE so they survive `diffbook export app` (an
+    // exported globals.css under .diffbook/app/styles can't reach these via relative
     // paths). Include diffbook-ui/src so utility classes used only inside its React
     // components emit — resolved via the dependency graph (works under pnpm isolation).
     const uiSrcDir = resolve(dirname(require.resolve('diffbook-ui/package.json')), 'src');

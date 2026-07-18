@@ -26,7 +26,7 @@ A large content release that turns diffbook into a richer "online textbook."
 - **Previous / next** links at the foot of every documentation page.
 - **Nested documentation directories** with per-chapter metadata (a directory `index.md`'s frontmatter `label` and `order`).
 - A cover image can be supplied via `home.cover` (a URL or an asset filename), with author attribution (`home.author`, defaulting to the configured GitHub owner).
-- **`diffbook eject`** — copy the shipped `app/` routes, `DocsLayout`, and slot components into `.diffbook/` to override them.
+- **`diffbook export`** — copy the shipped `app/` routes, `DocsLayout`, and slot components into `.diffbook/` to override them.
 - **Conventional asset directories** — `favicon`, `logo`, `home.cover`, and Manim scene scripts resolve from `.diffbook/assets/`, `.diffbook/public/`, or `<docsRoot>/.assets/` by a bare filename (no `public`/`assets` prefix needed).
 
 ### Changed

@@ -41,12 +41,12 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
         resolvedOptions = options;
         resolvedCwd = cwd;
 
-        // Prefer an ejected route (`diffbook eject app`) at `.diffbook/app/routes/<file>`
-        // over the packaged one; the ejected copy imports its sibling ejected DocsLayout.
-        const ejectedRoutes = resolve(cwd, '.diffbook', 'app', 'routes');
+        // Prefer an exported route (`diffbook export app`) at `.diffbook/app/routes/<file>`
+        // over the packaged one; the exported copy imports its sibling exported DocsLayout.
+        const exportedRoutes = resolve(cwd, '.diffbook', 'app', 'routes');
         const routeEntry = (file: string): string => {
-          const ejected = resolve(ejectedRoutes, file);
-          return existsSync(ejected) ? ejected : resolve(APP_ROUTES, file);
+          const exported = resolve(exportedRoutes, file);
+          return existsSync(exported) ? exported : resolve(APP_ROUTES, file);
         };
         injectRoute({ pattern: '/', entrypoint: routeEntry('index.astro'), prerender: true });
         injectRoute({ pattern: '/[...slug]', entrypoint: routeEntry('[...slug].astro'), prerender: true });

@@ -9,13 +9,13 @@ import { ExportError } from '../errors.js';
 // Kept in sync with astro-diffbook's SLOTS (the diffbook CLI has no dep on it).
 export const SLOT_COMPONENTS = ['Sidebar', 'Navbar', 'Hero', 'Card', 'OnThisPage', 'CodeBlock', 'Search'] as const;
 
-// Eject targets a user can select. `app` = routes + DocsLayout (resolved from
+// Export targets a user can select. `app` = routes + DocsLayout (resolved from
 // `.diffbook/app/`); `components` = the override-slot React components.
 export const TARGETS = ['app', 'components'] as const;
 type Target = (typeof TARGETS)[number];
 
-/** Source package roots for eject (injectable so tests can point at fixtures). */
-export interface EjectRoots {
+/** Source package roots for export (injectable so tests can point at fixtures). */
+export interface ExportRoots {
   readonly astroDiffbookRoot: string;
   readonly diffbookUiRoot: string;
 }
@@ -26,7 +26,7 @@ function packageRoot(name: string, cwd: string): Effect.Effect<string, ExportErr
     try: () => dirname(createRequire(join(cwd, 'noop.js')).resolve(`${name}/package.json`)),
     catch: (cause) =>
       new ExportError({
-        message: `Cannot resolve "${name}". Install it (e.g. \`npm i ${name}\`) before ejecting.`,
+        message: `Cannot resolve "${name}". Install it (e.g. \`npm i ${name}\`) before exporting.`,
         cause,
       }),
   });
@@ -76,8 +76,8 @@ function walk(fs: FileSystem.FileSystem, dir: string): Effect.Effect<string[], E
   });
 }
 
-/** Eject astro-diffbook's shipped `src/app` (routes + DocsLayout) into `.diffbook/app`. */
-function ejectApp(
+/** Export astro-diffbook's shipped `src/app` (routes + DocsLayout) into `.diffbook/app`. */
+function exportApp(
   fs: FileSystem.FileSystem,
   cwd: string,
   root: string,
@@ -96,8 +96,8 @@ function ejectApp(
   });
 }
 
-/** Eject diffbook-ui's override-slot components into `.diffbook/components`. */
-function ejectComponents(
+/** Export diffbook-ui's override-slot components into `.diffbook/components`. */
+function exportComponents(
   fs: FileSystem.FileSystem,
   cwd: string,
   root: string,
@@ -121,13 +121,13 @@ function ejectComponents(
 }
 
 /**
- * Core eject routine, decoupled from package resolution so it's directly testable.
+ * Core export routine, decoupled from package resolution so it's directly testable.
  * Copies the selected targets from the given package roots into `.diffbook/`.
  */
-export function runEject(
+export function runExport(
   fs: FileSystem.FileSystem,
   cwd: string,
-  roots: EjectRoots,
+  roots: ExportRoots,
   selected: readonly Target[],
   force: boolean,
 ): Effect.Effect<string[], ExportError> {
@@ -137,8 +137,8 @@ export function runEject(
       yield* Console.log(`${target}:`);
       copied.push(
         ...(yield* target === 'app'
-          ? ejectApp(fs, cwd, roots.astroDiffbookRoot, force)
-          : ejectComponents(fs, cwd, roots.diffbookUiRoot, force)),
+          ? exportApp(fs, cwd, roots.astroDiffbookRoot, force)
+          : exportComponents(fs, cwd, roots.diffbookUiRoot, force)),
       );
     }
     return copied;
@@ -155,7 +155,7 @@ const targetArgs = Args.choice(
   { name: 'targets' },
 ).pipe(Args.repeated);
 
-export const eject = Command.make('eject', { force: forceOption, targets: targetArgs }, ({ force, targets }) =>
+export const exportCmd = Command.make('export', { force: forceOption, targets: targetArgs }, ({ force, targets }) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -167,14 +167,14 @@ export const eject = Command.make('eject', { force: forceOption, targets: target
     const astroDiffbookRoot = yield* packageRoot('astro-diffbook', cwd);
     const diffbookUiRoot = yield* packageRoot('diffbook-ui', cwd);
 
-    yield* Console.log(`diffbook: ejecting [${selected.join(', ')}] into .diffbook/`);
-    const copied = yield* runEject(fs, cwd, { astroDiffbookRoot, diffbookUiRoot }, selected, force);
+    yield* Console.log(`diffbook: exporting [${selected.join(', ')}] into .diffbook/`);
+    const copied = yield* runExport(fs, cwd, { astroDiffbookRoot, diffbookUiRoot }, selected, force);
 
     if (copied.length === 0) {
-      yield* Console.log('diffbook: nothing ejected (files already exist — pass --force to overwrite).');
+      yield* Console.log('diffbook: nothing exported (files already exist — pass --force to overwrite).');
     } else {
       yield* Console.log(
-        `diffbook: ejected ${copied.length} file(s). Edit them under .diffbook/ to override the shipped defaults.`,
+        `diffbook: exported ${copied.length} file(s). Edit them under .diffbook/ to override the shipped defaults.`,
       );
     }
   }),

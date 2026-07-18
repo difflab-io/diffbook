@@ -12,15 +12,15 @@ order: 1
 npx diffbook init
 ```
 
-`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with `diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon under `.diffbook/assets/`, and `.gitignore` entries. To customize a component or theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css` override, or run `diffbook eject` to copy the shipped routes/layout and slot components into `.diffbook/` (see [Components](/api/components) and [Theming](/api/theming)).
+`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with `diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon under `.diffbook/assets/`, and `.gitignore` entries. To customize a component or theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css` override, or run `diffbook export` to copy the shipped routes/layout and slot components into `.diffbook/` (see [Components](/api/components) and [Theming](/api/theming)).
 
 Pass flags to skip the prompts (useful in scripts / CI, where there's no TTY):
 
-| Flag | Description |
-| --- | --- |
-| `--title <name>` | Site title (skips the title prompt). |
-| `--theme <name>` | Theme name (skips the theme prompt); must be a bundled theme. |
-| `--yes`, `-y` | Non-interactive: accept the defaults (`My Docs`, `default`) for anything not passed. |
+| Flag             | Description                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `--title <name>` | Site title (skips the title prompt).                                                 |
+| `--theme <name>` | Theme name (skips the theme prompt); must be a bundled theme.                        |
+| `--yes`, `-y`    | Non-interactive: accept the defaults (`My Docs`, `default`) for anything not passed. |
 
 ```bash
 npx diffbook init --title "My Docs" --theme anthropic --yes
@@ -91,6 +91,10 @@ Your content...
 ```
 
 Nested directories become sidebar chapters automatically. See [Configuration](/api/configuration) for all options.
+
+## Agent skill
+
+The repo ships a Claude Code skill at [`skills/diffbook/`](../skills/diffbook/SKILL.md) that teaches a coding agent to drive diffbook end-to-end. It follows the standard dispatcher convention — a `SKILL.md` that routes to `references/workflows/{init,customize,author,help}.md` — so an agent can scaffold a site, tune config and themes, and author pages with the right MDX components without guessing at the API. Point your agent at `skills/diffbook/SKILL.md` (verbs: `init`, `customize`, `author`, `help`).
 
 ## Next steps
 

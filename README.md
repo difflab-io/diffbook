@@ -105,7 +105,10 @@ packages/astro-diffbook  # "astro-diffbook" -- the Astro integration (routes, Re
 packages/diffbook        # "diffbook" -- the CLI (scaffold + astro dev/build proxy)
 docs/                    # this repo's own docs (built by `mise run build-docs`)
 docs/examples/           # example configs (e.g. the diffbook.yaml fallback surface)
+skills/diffbook/         # Claude Code agent skill for driving diffbook (SKILL.md + workflows)
 ```
+
+An in-repo [Claude Code skill](skills/diffbook/SKILL.md) teaches a coding agent to scaffold, customize, and author a diffbook site against the current API. Point your agent at `skills/diffbook/SKILL.md` (verbs: `init`, `customize`, `author`, `help`).
 
 ## Development
 
