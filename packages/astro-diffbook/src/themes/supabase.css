@@ -1,59 +1,83 @@
-/* supabase — tweakcn "supabase" preset: polished green/emerald developer aesthetic
-   (dark-first). A more branded green than the plain shadcn `green`. Tokens converted
-   from source hex to OKLCH; `Outfit` sans falls back to the loaded Inter when not
-   installed. */
+/* supabase — tweakcn "supabase" preset (updated): emerald/green developer
+   aesthetic. Tokens kept in source hex (consumed via var(); no conversion).
+   Outfit sans falls back to the loaded Inter stack when not installed. */
 .theme-supabase {
-  --background: oklch(0.991 0 0);
-  --foreground: oklch(0.205 0 0);
-  --card: oklch(0.991 0 0);
-  --card-foreground: oklch(0.205 0 0);
-  --popover: oklch(0.991 0 0);
-  --popover-foreground: oklch(0.439 0 0);
-  --primary: oklch(0.835 0.13 160.91);
-  --primary-foreground: oklch(0.263 0.015 166.46);
-  --secondary: oklch(0.994 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.946 0 0);
-  --muted-foreground: oklch(0.244 0 0);
-  --accent: oklch(0.946 0 0);
-  --accent-foreground: oklch(0.244 0 0);
-  --destructive: oklch(0.552 0.193 32.73);
-  --destructive-foreground: oklch(0.993 0.003 17.21);
-  --border: oklch(0.904 0 0);
-  --input: oklch(0.973 0 0);
-  --ring: oklch(0.835 0.13 160.91);
-  --sidebar: oklch(0.991 0 0);
-  --sidebar-foreground: oklch(0.545 0 0);
-  --sidebar-accent: oklch(0.946 0 0);
-  --sidebar-accent-foreground: oklch(0.244 0 0);
+  --card: #fcfcfc;
+  --ring: #72e3ad;
+  --input: #f6f6f6;
+  --muted: #ededed;
+  --accent: #ededed;
+  --border: #dfdfdf;
   --radius: 0.5rem;
-  --font-sans: 'Outfit', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --chart-1: #72e3ad;
+  --chart-2: #3b82f6;
+  --chart-3: #8b5cf6;
+  --chart-4: #f59e0b;
+  --chart-5: #10b981;
+  --popover: #fcfcfc;
+  --primary: #72e3ad;
+  --sidebar: #fcfcfc;
+  --font-mono: monospace;
+  --font-sans: Outfit, sans-serif;
+  --secondary: #fdfdfd;
+  --background: #fcfcfc;
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --foreground: #171717;
+  --destructive: #ca3214;
+  --shadow-blur: 3px;
+  --shadow-color: #000000;
+  --sidebar-ring: #72e3ad;
+  --shadow-spread: 0px;
+  --letter-spacing: 0.025em;
+  --shadow-opacity: 0.17;
+  --sidebar-accent: #ededed;
+  --sidebar-border: #dfdfdf;
+  --card-foreground: #171717;
+  --shadow-offset-x: 0px;
+  --shadow-offset-y: 1px;
+  --sidebar-primary: #72e3ad;
+  --muted-foreground: #202020;
+  --accent-foreground: #202020;
+  --popover-foreground: #525252;
+  --primary-foreground: #1e2723;
+  --sidebar-foreground: #707070;
+  --secondary-foreground: #171717;
+  --destructive-foreground: #fffcfc;
+  --sidebar-accent-foreground: #202020;
+  --sidebar-primary-foreground: #1e2723;
 }
 
 .theme-supabase.dark {
-  --background: oklch(0.182 0 0);
-  --foreground: oklch(0.929 0.013 255.51);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.929 0.013 255.51);
-  --popover: oklch(0.26 0 0);
-  --popover-foreground: oklch(0.735 0 0);
-  --primary: oklch(0.437 0.104 156.76);
-  --primary-foreground: oklch(0.921 0.014 167.16);
-  --secondary: oklch(0.26 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.239 0 0);
-  --muted-foreground: oklch(0.712 0 0);
-  --accent: oklch(0.313 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.312 0.085 29.79);
-  --destructive-foreground: oklch(0.937 0.005 34.31);
-  --border: oklch(0.281 0 0);
-  --input: oklch(0.26 0 0);
-  --ring: oklch(0.8 0.182 151.71);
-  --sidebar: oklch(0.182 0 0);
-  --sidebar-foreground: oklch(0.63 0 0);
-  --sidebar-accent: oklch(0.313 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --card: #171717;
+  --ring: #4ade80;
+  --input: #242424;
+  --muted: #1f1f1f;
+  --accent: #313131;
+  --border: #292929;
+  --chart-1: #4ade80;
+  --chart-2: #60a5fa;
+  --chart-3: #a78bfa;
+  --chart-4: #fbbf24;
+  --chart-5: #2dd4bf;
+  --popover: #242424;
+  --primary: #006239;
+  --sidebar: #121212;
+  --secondary: #242424;
+  --background: #121212;
+  --foreground: #e2e8f0;
+  --destructive: #541c15;
+  --sidebar-ring: #4ade80;
+  --sidebar-accent: #313131;
+  --sidebar-border: #292929;
+  --card-foreground: #e2e8f0;
+  --sidebar-primary: #006239;
+  --muted-foreground: #a2a2a2;
+  --accent-foreground: #fafafa;
+  --popover-foreground: #a9a9a9;
+  --primary-foreground: #dde8e3;
+  --sidebar-foreground: #898989;
+  --secondary-foreground: #fafafa;
+  --destructive-foreground: #ede9e8;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-primary-foreground: #dde8e3;
 }
