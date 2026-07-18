@@ -4,8 +4,8 @@ import { themeNames, themes } from '../src/themes/index.js';
 import { resolveThemeNames } from '../src/theme.js';
 
 describe('themes registry', () => {
-  it('registers all 11 built-in themes', () => {
-    expect(themeNames).toHaveLength(11);
+  it('registers all 52 built-in themes', () => {
+    expect(themeNames).toHaveLength(52);
     expect(new Set(themeNames)).toEqual(
       new Set([
         'default',
@@ -19,6 +19,47 @@ describe('themes registry', () => {
         'lambda',
         'anycloud',
         'supabase',
+        'vercel',
+        'claude',
+        'anyscale',
+        'amber-minimal',
+        'amethyst-haze',
+        'bold-tech',
+        'bubblegum',
+        'caffeine',
+        'candyland',
+        'catppuccin',
+        'claymorphism',
+        'clean-slate',
+        'cosmic-night',
+        'cyberpunk',
+        'darkmatter',
+        'doom-64',
+        'elegant-luxury',
+        'kodama-grove',
+        'midnight-bloom',
+        'mocha-mousse',
+        'modern-minimal',
+        'mono',
+        'nature',
+        'neo-brutalism',
+        'northern-lights',
+        'notebook',
+        'ocean-breeze',
+        'pastel-dreams',
+        'perpetuity',
+        'quantum-rose',
+        'retro-arcade',
+        'sage-garden',
+        'soft-pop',
+        'solar-dusk',
+        'starry-night',
+        'sunset-horizon',
+        't3-chat',
+        'tangerine',
+        'twitter',
+        'vintage-paper',
+        'violet-bloom',
       ]),
     );
   });
@@ -32,6 +73,6 @@ describe('themes registry', () => {
   it('resolveThemeNames lists built-ins with default first (no override dir)', () => {
     const names = resolveThemeNames('/nonexistent-cwd', () => []);
     expect(names[0]).toBe('default');
-    expect(names).toHaveLength(11);
+    expect(names).toHaveLength(52);
   });
 });

@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { KNOWN_THEMES, resolveThemeName, resolveThemeNames, styleOverridesBlock } from '../src/theme.js';
 
 describe('KNOWN_THEMES', () => {
-  it('registers all 11 built-in theme names', () => {
-    expect(KNOWN_THEMES.length).toBe(11);
+  it('registers all 52 built-in theme names', () => {
+    expect(KNOWN_THEMES.length).toBe(52);
     expect(new Set(KNOWN_THEMES)).toEqual(
       new Set([
         'default',
@@ -17,6 +17,47 @@ describe('KNOWN_THEMES', () => {
         'lambda',
         'anycloud',
         'supabase',
+        'vercel',
+        'claude',
+        'anyscale',
+        'amber-minimal',
+        'amethyst-haze',
+        'bold-tech',
+        'bubblegum',
+        'caffeine',
+        'candyland',
+        'catppuccin',
+        'claymorphism',
+        'clean-slate',
+        'cosmic-night',
+        'cyberpunk',
+        'darkmatter',
+        'doom-64',
+        'elegant-luxury',
+        'kodama-grove',
+        'midnight-bloom',
+        'mocha-mousse',
+        'modern-minimal',
+        'mono',
+        'nature',
+        'neo-brutalism',
+        'northern-lights',
+        'notebook',
+        'ocean-breeze',
+        'pastel-dreams',
+        'perpetuity',
+        'quantum-rose',
+        'retro-arcade',
+        'sage-garden',
+        'soft-pop',
+        'solar-dusk',
+        'starry-night',
+        'sunset-horizon',
+        't3-chat',
+        'tangerine',
+        'twitter',
+        'vintage-paper',
+        'violet-bloom',
       ]),
     );
   });
@@ -32,7 +73,7 @@ describe('resolveThemeName', () => {
 });
 
 describe('resolveThemeNames', () => {
-  it('lists all 11 built-ins with default ordered first (no overrides dir)', () => {
+  it('lists all 52 built-ins with default ordered first (no overrides dir)', () => {
     const names = resolveThemeNames('/nonexistent-cwd', () => []);
     expect(names[0]).toBe('default');
     expect(new Set(names)).toEqual(new Set(KNOWN_THEMES));

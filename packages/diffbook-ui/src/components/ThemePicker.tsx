@@ -77,7 +77,7 @@ export default function ThemePicker() {
 
       {open && (
         <div
-          className="absolute right-0 z-50 mt-2 min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
+          className="absolute right-0 z-50 mt-2 max-h-[70vh] min-w-40 overflow-y-auto overscroll-contain rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
           role="menu"
         >
           {names.map((name) => (
