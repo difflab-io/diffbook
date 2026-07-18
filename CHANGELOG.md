@@ -1,3 +1,9 @@
+## [0.9.0](https://github.com/cloudvoyant/diffbook/compare/v0.8.0...v0.9.0) (2026-07-18)
+
+### Features
+
+* **ui:** add shadcn-based MDX code-block components ([#12](https://github.com/cloudvoyant/diffbook/issues/12)) ([e2d3539](https://github.com/cloudvoyant/diffbook/commit/e2d35399b505383cf2996aa9d09f272920e04426))
+
 ## [0.8.0](https://github.com/cloudvoyant/diffbook/compare/v0.7.0...v0.8.0) (2026-07-18)
 
 ### ⚠ BREAKING CHANGES
