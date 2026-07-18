@@ -1,3 +1,19 @@
+## [0.8.0](https://github.com/cloudvoyant/diffbook/compare/v0.7.0...v0.8.0) (2026-07-18)
+
+### ⚠ BREAKING CHANGES
+
+* the astro-diffbook `docs` config option has been
+removed with no alias; use `contentPath` instead. The default content
+directory is now `./book` (was `./docs`).
+
+Migration: rename your content directory from `docs/` to `book/` (or
+set `contentPath` to your existing directory), and replace any
+`docs:` key in your astro-diffbook config with `contentPath:`.
+
+### Features
+
+* rename astro-diffbook `docs` option to `contentPath` ([c0c27cf](https://github.com/cloudvoyant/diffbook/commit/c0c27cf57e985838e31623d15e5b99f40718aa1a))
+
 ## [0.7.0](https://github.com/cloudvoyant/diffbook/compare/v0.6.0...v0.7.0) (2026-07-18)
 
 ### Features
