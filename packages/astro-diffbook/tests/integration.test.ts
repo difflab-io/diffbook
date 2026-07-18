@@ -21,11 +21,13 @@ describe('diffbook integration', () => {
   it('astro:config:setup injects routes, sets shiki, registers the vite plugin', () => {
     const core = getCore();
     const injectRoute = vi.fn();
+    const injectScript = vi.fn();
     const updateConfig = vi.fn();
     const addWatchFile = vi.fn();
     const setup = core.hooks['astro:config:setup']!;
     setup({
       injectRoute,
+      injectScript,
       updateConfig,
       addWatchFile,
       config: { root: pathToFileURL(process.cwd() + '/') },

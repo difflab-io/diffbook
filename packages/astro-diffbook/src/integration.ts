@@ -2,9 +2,11 @@ import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import type { AstroIntegration } from 'astro';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveOptionsSync, type DiffbookOptions, type DiffbookUserOptions } from './options.js';
+import rehypeMermaidBlock from './rehype-mermaid-block.js';
 import { resolveThemeNames } from './theme.js';
 import { diffbookVitePlugin, pagefindDevStub } from './vite-plugin.js';
 
@@ -22,7 +24,7 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
   return {
     name: 'diffbook',
     hooks: {
-      'astro:config:setup': ({ injectRoute, updateConfig, addWatchFile, config }) => {
+      'astro:config:setup': ({ command, injectRoute, injectScript, updateConfig, addWatchFile, config }) => {
         const cwd = fileURLToPath(config.root);
         const resolved = resolveOptionsSync(userOptions, cwd);
 
@@ -50,8 +52,19 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
               themes: { light: 'github-light', dark: 'github-dark' },
               wrap: true,
             },
+            rehypePlugins: [rehypeMermaidBlock],
           },
           vite: {
+            // Force a SINGLE React instance across the app, diffbook-ui, and its
+            // transitive React consumers (@nanostores/react, lucide-react, recharts…).
+            // Without this, diffbook-ui's components can resolve their own copy of
+            // react (a distinct module in dev / pnpm's isolated node_modules), so a
+            // hook like useStore reads a null dispatcher → "Invalid hook call / more
+            // than one copy of React", which surfaces when islands re-hydrate on a
+            // view-transition navigation.
+            resolve: {
+              dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+            },
             // diffbook-ui is a plain ESM React lib whose transitive deps
             // (@radix-ui/*, lucide-react, @nanostores/react, cva, …) aren't
             // listed in astro-diffbook's own deps. For a published (non-workspace)
@@ -75,6 +88,63 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
             plugins: [tailwindcss(), diffbookVitePlugin({ config: options, cwd }), pagefindDevStub()],
           },
         });
+
+        // Inject the mermaid client-side initialization script. This runs on every
+        // page and lazily initializes any [data-mermaid-code] elements rendered by
+        // the Mermaid React component. The import goes through Vite so bare specifiers
+        // (mermaid, culori) resolve properly.
+        const mermaidScript = resolve(HERE, '..', 'src', 'app', 'scripts', 'mermaid-init.ts');
+        injectScript('page', `import ${JSON.stringify(mermaidScript)};`);
+
+        // Inject the manim-web scene registry bridge. This imports the virtual
+        // `scenes` map (populated by the glob in virtual:diffbook/animations) and
+        // assigns it to window.__DIFFBOOK_MANIM_SCENES__ so the Manim island can
+        // look up scene loaders by name.
+        const manimScript = resolve(HERE, '..', 'src', 'app', 'scripts', 'manim-scenes.ts');
+        injectScript('page', `import ${JSON.stringify(manimScript)};`);
+
+        // Inject the island hydration bridge. This detects [data-diffbook-island]
+        // placeholders on each page and lazily imports + hydrates the corresponding
+        // React implementations. Resolved to an absolute source path (the .ts file
+        // in diffbook-ui/src/) so Vite processes it through its pipeline — same
+        // strategy as the mermaid script above.
+        const islandsRequire = createRequire(import.meta.url);
+        const uiRoot = dirname(islandsRequire.resolve('diffbook-ui/package.json'));
+        const islandsScript = resolve(uiRoot, 'src', 'client', 'islands.ts');
+        if (command === 'dev') {
+          // In dev, @vitejs/plugin-react wraps every React module with a Fast Refresh
+          // preamble check that throws ("can't detect preamble") unless
+          // `__vite_plugin_react_preamble_installed__` is set. @astrojs/react injects
+          // that real preamble (which installs RefreshRuntime) on every page with a
+          // client:* island — which, via the layout's Navbar/Sidebar, is every page.
+          // Our islands script imports React modules too, so it must run AFTER that
+          // real preamble. Rather than faking the flag (which clobbers @astrojs/react's
+          // Fast Refresh and corrupts hooks on view-transition re-hydration), WAIT for
+          // the real preamble, and only install a minimal stub as a last resort on a
+          // page that genuinely has no Astro React island.
+          injectScript(
+            'page',
+            [
+              '(function () {',
+              `  var boot = function () { import(${JSON.stringify(islandsScript)}); };`,
+              '  if (window.__vite_plugin_react_preamble_installed__) { boot(); return; }',
+              '  var n = 0;',
+              '  var t = setInterval(function () {',
+              '    if (window.__vite_plugin_react_preamble_installed__) { clearInterval(t); boot(); }',
+              '    else if (++n > 50) {',
+              '      clearInterval(t);',
+              '      window.$RefreshReg$ = window.$RefreshReg$ || function () {};',
+              '      window.$RefreshSig$ = window.$RefreshSig$ || function () { return function (type) { return type; }; };',
+              '      window.__vite_plugin_react_preamble_installed__ = true;',
+              '      boot();',
+              '    }',
+              '  }, 10);',
+              '})();',
+            ].join('\n'),
+          );
+        } else {
+          injectScript('page', `import ${JSON.stringify(islandsScript)};`);
+        }
 
         addWatchFile(resolve(cwd, 'diffbook.yaml'));
       },

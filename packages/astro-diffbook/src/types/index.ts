@@ -15,6 +15,8 @@ export interface Heading {
   depth: number;
   slug: string;
   text: string;
+  /** Word-equivalents of content before this heading within its page (for page-number estimation). */
+  offset?: number;
 }
 
 export interface PageFrontmatter {
@@ -27,6 +29,7 @@ export interface PageFrontmatter {
   cover?: string;
   slug?: string;
   description?: string;
+  label?: string;
 }
 
 export interface Route {
@@ -34,6 +37,8 @@ export interface Route {
   url: string;
   frontmatter: PageFrontmatter;
   headings: Heading[];
+  /** Estimated content length in word-equivalents (prose words + weighted code lines). */
+  wordCount?: number;
 }
 
 export interface HomeData {
@@ -41,8 +46,11 @@ export interface HomeData {
   tagline?: string;
   cover?: string;
   toc: boolean;
+  mode?: 'default' | 'book';
+  bookTocDepth?: number;
   actions?: { text: string; link: string }[];
   notice?: { variant?: string; title?: string; body?: string };
+  author?: string;
 }
 
 export interface SiteData {
@@ -50,6 +58,16 @@ export interface SiteData {
   nav: NavNode[];
   routes: Route[];
   home: HomeData;
+  ogCards: Record<string, OgCard>;
+}
+
+export interface OgCard {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  siteName?: string;
+  favicon?: string;
 }
 
 export interface SearchResult {
@@ -81,6 +99,7 @@ export interface HeroProps {
   tagline?: string;
   cover?: string;
   actions?: { text: string; link: string }[];
+  layout?: 'full' | 'meta';
 }
 
 export interface CardProps {
@@ -90,7 +109,7 @@ export interface CardProps {
   icon?: string;
 }
 
-export interface TableOfContentProps {
+export interface OnThisPageProps {
   headings: Heading[];
   activeSlug?: string;
 }
@@ -105,4 +124,4 @@ export interface SearchProps {
   placeholder?: string;
 }
 
-export type SlotName = 'Sidebar' | 'Navbar' | 'Hero' | 'Card' | 'TableOfContent' | 'CodeBlock' | 'Search';
+export type SlotName = 'Sidebar' | 'Navbar' | 'Hero' | 'Card' | 'OnThisPage' | 'CodeBlock' | 'Search';

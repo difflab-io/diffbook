@@ -16,6 +16,8 @@ export interface NavbarProps {
   github?: string;
   showMenu?: boolean;
   showThemePicker?: boolean;
+  /** Small label shown next to the title (e.g. "alpha", "beta"). */
+  badge?: string;
 }
 
 // Toggle `.dark` directly on <html> and persist. (An inline script in DocsLayout applies
@@ -32,6 +34,7 @@ export default function Navbar({
   github,
   showMenu = true,
   showThemePicker = false,
+  badge,
 }: NavbarProps) {
   const menuOpen = useStore(mobileMenuOpen);
 
@@ -85,6 +88,11 @@ export default function Navbar({
           <DiffbookMark className="h-7 w-7 shrink-0 text-primary" />
         )}
         <span className="truncate">{title}</span>
+        {badge && (
+          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium uppercase leading-none tracking-wide text-primary">
+            {badge}
+          </span>
+        )}
       </a>
 
       {showSearch && (

@@ -12,11 +12,19 @@ order: 1
 npx diffbook init
 ```
 
-`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with
-`diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon
-under `.diffbook/public/`, and `.gitignore` entries. To customize a component or
-theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css`
-override (see [components](/components) and [theming](/theming)).
+`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with `diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon under `.diffbook/public/`, and `.gitignore` entries. To customize a component or theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css` override (see [Components](/api/components) and [Theming](/api/theming)).
+
+Pass flags to skip the prompts (useful in scripts / CI, where there's no TTY):
+
+| Flag | Description |
+| --- | --- |
+| `--title <name>` | Site title (skips the title prompt). |
+| `--theme <name>` | Theme name (skips the theme prompt); must be a bundled theme. |
+| `--yes`, `-y` | Non-interactive: accept the defaults (`My Docs`, `default`) for anything not passed. |
+
+```bash
+npx diffbook init --title "My Docs" --theme anthropic --yes
+```
 
 Already have an Astro project? Add the integration instead:
 
@@ -34,13 +42,12 @@ export default defineConfig({
 });
 ```
 
-`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/react`, so those don't need
-separate installs.
+`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/react`, so those don't need separate installs.
 
 ## Preview
 
 ```bash
-npm run dev   # astro dev (or: npx diffbook dev)
+npx diffbook dev      # live-reload preview at http://localhost:4321
 ```
 
 Runs `astro dev` against your `docs/` with live reload.
@@ -48,16 +55,14 @@ Runs `astro dev` against your `docs/` with live reload.
 ## Build
 
 ```bash
-npm run build   # astro build + pagefind (or: npx diffbook build)
+npx diffbook build    # static site to dist/ (+ Pagefind search index)
 ```
 
-Renders a static site to `dist/` and runs Pagefind over the output to
-produce the search index. Deploy `dist/` to any static host.
+Renders a static site to `dist/` and runs Pagefind over the output to produce the search index. Deploy `dist/` to any static host.
 
 ## Deploy under a sub-path
 
-For GitHub Project Pages (served at `https://<user>.github.io/<repo>/`),
-set `site` + `base` in `astro.config.mjs`:
+For GitHub Project Pages (served at `https://<user>.github.io/<repo>/`), set `site` + `base` in `astro.config.mjs`:
 
 ```js
 export default defineConfig({
@@ -68,3 +73,28 @@ export default defineConfig({
 ```
 
 diffbook threads Astro's resolved base path through every emitted URL and asset link.
+
+## Author content
+
+Write Markdown or MDX in your docs directory (default `docs/`, configurable via the `docs` option). Per-page frontmatter controls the sidebar and metadata:
+
+```markdown
+---
+title: Configuration
+order: 1
+author: Jane Doe
+---
+
+# Configuration
+
+Your content...
+```
+
+Nested directories become sidebar chapters automatically. See [Configuration](/api/configuration) for all options.
+
+## Next steps
+
+- [Features](/features) -- see every component in action
+- [Configuration](/api/configuration) -- all integration options
+- [Theming](/api/theming) -- themes and design tokens
+- [FAQ](/faq) -- common questions answered

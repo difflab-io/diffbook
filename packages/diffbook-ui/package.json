@@ -8,6 +8,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./client/islands": {
+      "types": "./dist/client/islands.d.ts",
+      "import": "./dist/client/islands.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -30,16 +34,23 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@base-ui/react": "^1.5.0",
+    "@nanostores/persistent": "^0.10.0",
     "@nanostores/react": "^0.8.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "culori": "^4.0.0",
+    "lite-youtube-embed": "^0.3.0",
     "lucide-react": "^0.469.0",
+    "manim-web": "^0.3.24",
+    "mermaid": "^11.0.0",
     "nanostores": "^0.11.0",
-    "tailwind-merge": "^2.5.0",
-    "@base-ui/react": "^1.5.0"
+    "recharts": "^3",
+    "tailwind-merge": "^2.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@types/culori": "^4.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",

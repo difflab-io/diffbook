@@ -23,7 +23,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = resolve(HERE, '..', 'src', 'app');
 const GLOBALS_CSS = resolve(APP_DIR, 'styles', 'globals.css');
 
-export const SLOTS: SlotName[] = ['Sidebar', 'Navbar', 'Hero', 'Card', 'TableOfContent', 'CodeBlock', 'Search'];
+export const SLOTS: SlotName[] = ['Sidebar', 'Navbar', 'Hero', 'Card', 'OnThisPage', 'CodeBlock', 'Search'];
 export function isSlot(name: string): name is SlotName {
   return (SLOTS as string[]).includes(name);
 }
@@ -125,12 +125,27 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
       if (id === `${PREFIX}content`) return `${RESOLVED}content`;
       if (id === `${PREFIX}themes`) return `${RESOLVED}themes`;
       if (id === `${PREFIX}collection`) return `${RESOLVED}collection`;
+      if (id === `${PREFIX}animations`) return `${RESOLVED}animations`;
       if (id === `${PREFIX}mdx-components`) return `${RESOLVED}mdx-components`;
       if (id === `${PREFIX}styles.css`) return cacheCssPath;
       if (id.startsWith(`${PREFIX}components/`)) {
         const name = id.slice(`${PREFIX}components/`.length);
         if (!isSlot(name)) throw new Error(`diffbook: unknown component slot "${name}"`);
         return resolveComponent(name, cwd);
+      }
+      // Resolve `manim-web` and `manim-web/*` bare specifiers through diffbook-ui's
+      // dependency tree. Scene scripts in the user's docs dir import from manim-web
+      // but it's only a dep of diffbook-ui — pnpm strict isolation prevents direct
+      // resolution from the project root. This alias makes it resolvable.
+      if (id === 'manim-web' || id.startsWith('manim-web/')) {
+        try {
+          // Use a require rooted at diffbook-ui's package dir so pnpm finds manim-web.
+          const uiPkgPath = require.resolve('diffbook-ui/package.json');
+          const uiRequire = createRequire(uiPkgPath);
+          return uiRequire.resolve(id);
+        } catch {
+          // manim-web not installed — fall through to default resolution.
+        }
       }
       return null;
     },
@@ -164,6 +179,23 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
           `const modules = import.meta.glob(${JSON.stringify(pattern)});`,
           `export const docsDir = ${JSON.stringify(docsDir)};`,
           `export default modules;`,
+        ].join('\n');
+      }
+      if (id === `${RESOLVED}animations`) {
+        // Generate a virtual module that uses import.meta.glob to discover scene
+        // scripts in the user's docs/_animations directory. The glob is processed by
+        // Vite (because this is a virtual module in the user's Vite pipeline), so lazy
+        // dynamic imports work correctly — unlike a glob inside prebuilt diffbook-ui/dist
+        // which would NOT be transformed. Keys are normalized to plain basenames.
+        const relDocs = relative(cwd, docsDir).split(sep).join('/');
+        const pattern = `/${relDocs}/_animations/*.{ts,js}`;
+        return [
+          `const raw = import.meta.glob(${JSON.stringify(pattern)});`,
+          `export const scenes = {};`,
+          `for (const [path, loader] of Object.entries(raw)) {`,
+          `  const name = path.split('/').pop().replace(/\\.[^.]+$/, '');`,
+          `  scenes[name] = loader;`,
+          `}`,
         ].join('\n');
       }
       if (id === `${RESOLVED}mdx-components`) {

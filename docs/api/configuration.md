@@ -1,0 +1,110 @@
+---
+title: Configuration
+description: Every diffbook integration option, frontmatter field, and asset convention.
+order: 1
+---
+
+# Configuration
+
+Configuration is the typed options object you pass to `diffbook({...})` in `astro.config.mjs` -- this is the canonical surface, validated by diffbook's schema (unknown keys are rejected with a typed error). The same keys may also be supplied via a `diffbook.yaml` at the project root, which is read only as a fallback when no inline options are passed.
+
+## Integration Options
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | -- (required) | Site title (Navbar + `<title>`). |
+| `description` | string | -- | `<meta name="description">`. |
+| `favicon` | string | -- | URL or `.diffbook/`-relative path. |
+| `logo` | string | -- | URL or `.diffbook/`-relative path (Navbar). |
+| `docs` | string | `"docs"` | Content root (relative to cwd; `"."` = root). |
+| `base` | string | -- | Deploy sub-path, e.g. `"/my-project/"`. |
+| `srcExclude` | string[] | -- | Glob patterns for files to exclude from the docs tree. |
+| `home` | object | `{}` | Landing page settings (see below). |
+| `theme` | string | `"default"` | Theme registry name. |
+| `themePicker` | boolean | `false` | Show the theme-picker palette button in the navbar. |
+| `styles` | Record | -- | Token overrides (CSS var name to value). |
+| `github` | string | -- | GitHub repository URL (shows link in navbar). |
+| `nav` | array | -- | Top navigation links (`{ text, link }`). |
+| `sidebar` | `"auto"` or array | `"auto"` | Auto-derived tree or explicit `NavNode[]`. |
+
+## Home Options
+
+The `home` key accepts:
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `home.title` | string | `title` | Landing page heading. |
+| `home.tagline` | string | -- | Subtitle below the title. |
+| `home.cover` | string | -- | Book cover shown beside the hero (image URL, or a file in `.diffbook/public/`). When omitted, a themed cover is generated from the title. |
+| `home.toc` | boolean | `true` | Show the on-page table of contents. |
+| `home.mode` | `"default"` or `"book"` | `"default"` | `"book"` renders a book-style table of contents on the landing page. |
+| `home.bookTocDepth` | number | `1` | Heading depth shown in the book-mode TOC: `1` = pages only, `2` = include H2 sections, `3` = H2 + H3. |
+| `home.actions` | array | -- | CTA buttons (`{ text, link }`). |
+| `home.notice` | object | -- | Banner above the hero (`{ variant, title, body }`). |
+
+## Branding Assets
+
+`favicon`, `logo`, and `home.cover` accept either a URL (`https://...`, `//...`, or `/abs`) used verbatim, or a relative path resolved against `.diffbook/` and copied into the output. Put your assets in `.diffbook/public/` and reference them as `public/<file>`:
+
+```yaml
+logo: public/logo.svg
+favicon: public/favicon.svg
+home:
+  cover: public/cover.png
+```
+
+## Frontmatter
+
+Per-page frontmatter overrides computed defaults:
+
+```markdown
+---
+title: My Page
+date: 2026-01-15
+author: Jane Doe
+order: 3
+description: A brief summary.
+label: Custom Sidebar Label
+draft: false
+---
+```
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `title` | string | Page title (falls back to the first `# heading`). |
+| `date` | string | Publication date. |
+| `author` | string | Author name. |
+| `order` | number | Sort position in sidebar and TOC. |
+| `description` | string | `<meta name="description">` for the page. |
+| `label` | string | Override the chapter group label (on a directory's `index.md`). |
+| `hidden` | boolean | Hide from the sidebar. |
+| `draft` | boolean | Exclude from the build entirely. |
+| `cover` | string | Page-specific cover image. |
+| `slug` | string | Override the auto-derived URL slug. |
+
+## Nested Directories
+
+diffbook mirrors your `docs/` folder structure into routes:
+
+```
+docs/
+  getting-started.md        ->  /getting-started
+  features/index.mdx        ->  /features
+  api/index.md              ->  /api
+  api/configuration.md      ->  /api/configuration
+  api/theming.md            ->  /api/theming
+```
+
+A nested folder becomes a chapter in the sidebar, grouping the pages inside it. The folder's `index.md` serves as the chapter landing page. Give a chapter a custom label and order with `label` and `order` in the `index.md` frontmatter.
+
+## Navigation Order
+
+The sidebar is auto-derived from the `docs/` tree and each page's `order` frontmatter. Add a `docs/SUMMARY.md` (mdBook/GitBook syntax) to define an explicit order:
+
+```markdown
+# Summary
+
+- [Home](/)
+- [Getting Started](/getting-started)
+- [Configuration](/configuration)
+```

@@ -39,8 +39,11 @@ const HomeSchema = Schema.Struct({
   tagline: Schema.optional(Schema.String),
   cover: Schema.optional(Schema.String),
   toc: Schema.optionalWith(Schema.Boolean, { default: () => true }),
+  mode: Schema.optionalWith(Schema.Literal('default', 'book'), { default: () => 'default' as const }),
+  bookTocDepth: Schema.optionalWith(Schema.Number, { default: () => 1 }),
   actions: Schema.optional(Schema.Array(LinkItem)),
   notice: Schema.optional(HomeNoticeSchema),
+  author: Schema.optional(Schema.String),
 });
 
 /** The canonical typed diffbook options schema (also validates diffbook.yaml). */
@@ -52,11 +55,12 @@ export const DiffbookConfigSchema = Schema.Struct({
   docs: Schema.optionalWith(Schema.String, { default: () => 'docs' }),
   base: Schema.optional(Schema.String),
   srcExclude: Schema.optional(Schema.Array(Schema.String)),
-  home: Schema.optionalWith(HomeSchema, { default: () => ({ toc: true }) }),
+  home: Schema.optionalWith(HomeSchema, { default: () => ({ toc: true, mode: 'default' as const, bookTocDepth: 1 }) }),
   theme: Schema.optionalWith(Schema.String, { default: () => 'default' }),
   themePicker: Schema.optionalWith(Schema.Boolean, { default: () => false }),
   styles: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.String })),
   github: Schema.optional(Schema.String),
+  badge: Schema.optional(Schema.String),
   nav: Schema.optional(Schema.Array(LinkItem)),
   sidebar: Schema.optionalWith(Schema.Union(Schema.Literal('auto'), Schema.Array(NavNodeSchema)), {
     default: () => 'auto' as const,

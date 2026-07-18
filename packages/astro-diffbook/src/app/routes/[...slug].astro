@@ -5,6 +5,8 @@ import config from "virtual:diffbook/config";
 import collection, { docsDir } from "virtual:diffbook/collection";
 import { mdxComponents } from "virtual:diffbook/mdx-components";
 import { headingsToToc } from "../../content.js";
+import { buildBookChapters } from "../../book-toc.js";
+import { PrevNext } from "diffbook-ui";
 
 export const prerender = true;
 
@@ -39,8 +41,22 @@ const title = route.frontmatter.title ?? slug;
 const base = (config.base ?? "/").replace(/\/$/, "");
 const currentPath = `${base}/${slug}`;
 const toc = headingsToToc(headings);
+
+// Expose prefetched OG card data to the Bookmark component via globalThis.
+// This runs at SSR/build time in Node — the Bookmark component reads it
+// during render to produce static HTML with real OG titles/descriptions.
+(globalThis as any).__DIFFBOOK_OG__ = site.ogCards ?? {};
+
+// Compute previous/next links from the book chapter reading order (flattened).
+const chapters = buildBookChapters(site.routes, config.base ?? "/");
+const allPages = chapters.flatMap((ch) => ch.pages.map((p) => ({ title: p.title, href: p.href })));
+const currentHref = `${base}/${slug}`;
+const pageIdx = allPages.findIndex((p) => p.href === currentHref);
+const prev = pageIdx > 0 ? allPages[pageIdx - 1] : undefined;
+const next = pageIdx >= 0 && pageIdx < allPages.length - 1 ? allPages[pageIdx + 1] : undefined;
 ---
 
 <DocsLayout title={title} headings={toc} currentPath={currentPath}>
   {Content ? <Content components={mdxComponents} /> : <p>Content not found for {slug}.</p>}
+  <PrevNext prev={prev} next={next} />
 </DocsLayout>

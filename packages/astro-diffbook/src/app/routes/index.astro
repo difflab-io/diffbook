@@ -4,8 +4,9 @@ import config from "virtual:diffbook/config";
 import site from "virtual:diffbook/content";
 import Hero from "virtual:diffbook/components/Hero";
 import Card from "virtual:diffbook/components/Card";
-import { Notice } from "diffbook-ui";
-import { resolveAsset } from "../../assets.js";
+import { Notice, BookCover, TableOfContents } from "diffbook-ui";
+import { resolveAsset, githubOwner } from "../../assets.js";
+import { buildBookChapters } from "../../book-toc.js";
 
 export const prerender = true;
 
@@ -33,6 +34,14 @@ const rebasedActions = (home.actions ?? []).map((a) => ({
   ...a,
   link: withBase(a.link),
 }));
+
+const isBookMode = home.mode === "book";
+const author = home.author ?? githubOwner(config.github);
+const chapters = isBookMode ? buildBookChapters(site.routes, config.base ?? "/") : [];
+
+// Expose prefetched OG card data to the Bookmark component via globalThis.
+// This runs at SSR/build time in Node — mirrors the assignment in [...slug].astro.
+(globalThis as any).__DIFFBOOK_OG__ = site.ogCards ?? {};
 ---
 
 <DocsLayout title={home.title ?? config.title} showToc={false} showSidebar={false} currentPath={withBase("/")}>
@@ -44,24 +53,45 @@ const rebasedActions = (home.actions ?? []).map((a) => ({
       {home.notice.body}
     </Notice>
   )}
-  <Hero
-    client:visible
-    title={home.title ?? config.title}
-    tagline={home.tagline}
-    cover={cover}
-    actions={rebasedActions}
-  />
-  <section class="db-cards">
-    {topRoutes.map((r) => (
-      <Card
+  {isBookMode ? (
+    <div class="mx-auto max-w-6xl px-4 py-8 grid gap-10 lg:grid-cols-[minmax(0,16rem)_1fr]">
+      <div class="lg:sticky lg:top-24 self-start mx-auto lg:mx-0 w-full max-w-[15rem]">
+        <BookCover cover={cover} title={home.title ?? config.title} author={author} />
+      </div>
+      <div class="min-w-0">
+        <Hero
+          client:visible
+          layout="meta"
+          title={home.title ?? config.title}
+          tagline={home.tagline}
+          actions={rebasedActions}
+        />
+        <TableOfContents chapters={chapters} depth={home.bookTocDepth ?? 1} />
+      </div>
+    </div>
+  ) : (
+    <>
+      <Hero
         client:visible
-        title={r.frontmatter.title ?? r.slug}
-        href={withBase(r.url)}
-        description={r.frontmatter.description}
-        icon={iconForSlug(r.slug)}
+        layout="full"
+        title={home.title ?? config.title}
+        tagline={home.tagline}
+        cover={cover}
+        actions={rebasedActions}
       />
-    ))}
-  </section>
+      <section class="db-cards">
+        {topRoutes.map((r) => (
+          <Card
+            client:visible
+            title={r.frontmatter.title ?? r.slug}
+            href={withBase(r.url)}
+            description={r.frontmatter.description}
+            icon={iconForSlug(r.slug)}
+          />
+        ))}
+      </section>
+    </>
+  )}
   <style>
     .db-cards {
       display: grid;
