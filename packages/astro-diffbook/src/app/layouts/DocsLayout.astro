@@ -13,8 +13,8 @@ import "virtual:diffbook/styles.css";
 import Navbar from "virtual:diffbook/components/Navbar";
 import Sidebar from "virtual:diffbook/components/Sidebar";
 import OnThisPage from "virtual:diffbook/components/OnThisPage";
-import { resolveAsset } from "../../assets.js";
-import type { Heading } from "../../types/index.js";
+import { resolveAsset, bootScript } from "astro-diffbook/runtime";
+import type { Heading } from "astro-diffbook/runtime";
 
 interface Props {
   title: string;
@@ -64,56 +64,18 @@ const themeClass =
     <title>{pageTitle}</title>
     {favicon && <link rel="icon" href={favicon} />}
     {config.description && <meta name="description" content={config.description} />}
-    {/* Theme webfonts: the faces referenced by the theme `--font-*` tokens.
-        Inter → openai/lambda/anycloud/vitepress/anthropic body; Source Serif 4 →
-        anthropic serif headings; Montserrat → graphite; Outfit → supabase;
-        JetBrains Mono / Fira Code → code. System stacks are the fallback, so this
-        only upgrades rendering. */}
+    {/* Theme webfonts referenced by the theme `--font-*` tokens (Inter, Source Serif 4,
+        Montserrat, Outfit, JetBrains Mono, Fira Code). System stacks are the fallback,
+        so this only upgrades rendering. */}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fira+Code:wght@400;500&display=swap"
     />
-    <script is:inline>
-      // Apply persisted dark mode before first paint (no flash). The Navbar toggle writes
-      // this key and toggles `.dark` at runtime.
-      try {
-        if (localStorage.getItem("diffbook:color-mode") === "dark")
-          document.documentElement.classList.add("dark");
-        if (localStorage.getItem("diffbook:sidebar-collapsed") === "1")
-          document.documentElement.classList.add("db-sidebar-collapsed");
-        // Apply a persisted theme pick (from the navbar theme picker) before first
-        // paint. Overrides the server-set `config.theme` class so switching sticks
-        // across reloads/pages without a flash.
-        var savedTheme = localStorage.getItem("diffbook:theme");
-        if (savedTheme) {
-          var root = document.documentElement;
-          var toRemove = [];
-          root.classList.forEach(function (cls) {
-            if (cls.indexOf("theme-") === 0) toRemove.push(cls);
-          });
-          for (var i = 0; i < toRemove.length; i++)
-            root.classList.remove(toRemove[i]);
-          if (savedTheme !== "default")
-            root.classList.add("theme-" + savedTheme);
-        }
-      } catch (e) {
-        /* storage unavailable */
-      }
-      // VitePress-style navbar: the bottom border is transparent while the page is
-      // at the top (esp. on the landing hero) and fades in once scrolled. Toggle a
-      // `.db-scrolled` class on <html>; CSS gates the border on it.
-      (function () {
-        var root = document.documentElement;
-        var onScroll = function () {
-          if (window.scrollY > 4) root.classList.add("db-scrolled");
-          else root.classList.remove("db-scrolled");
-        };
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-      })();
-    </script>
+    {/* Pre-paint boot: apply persisted color-mode/theme/sidebar state before first
+        paint (no flash). Source lives in diffbook-ui (lib/boot.ts). */}
+    <script is:inline set:html={bootScript} />
   </head>
   <body class="diffbook-body">
     <header class="db-navbar">

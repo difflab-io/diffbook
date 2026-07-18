@@ -12,7 +12,7 @@ order: 1
 npx diffbook init
 ```
 
-`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with `diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon under `.diffbook/public/`, and `.gitignore` entries. To customize a component or theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css` override (see [Components](/api/components) and [Theming](/api/theming)).
+`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with `diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon under `.diffbook/assets/`, and `.gitignore` entries. To customize a component or theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css` override, or run `diffbook eject` to copy the shipped routes/layout and slot components into `.diffbook/` (see [Components](/api/components) and [Theming](/api/theming)).
 
 Pass flags to skip the prompts (useful in scripts / CI, where there's no TTY):
 

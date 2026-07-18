@@ -45,9 +45,6 @@ export interface HomeData {
   title?: string;
   tagline?: string;
   cover?: string;
-  toc: boolean;
-  mode?: 'default' | 'book';
-  bookTocDepth?: number;
   actions?: { text: string; link: string }[];
   notice?: { variant?: string; title?: string; body?: string };
   author?: string;

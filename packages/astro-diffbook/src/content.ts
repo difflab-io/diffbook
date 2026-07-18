@@ -415,13 +415,12 @@ export function loadSiteData({
       nav = buildNav(routes);
     }
 
+    // Landing hero text falls back to the top-level title/tagline/description so
+    // the common case needs no `home` block at all.
     const home: HomeData = {
-      title: config.home.title ?? config.title,
-      tagline: config.home.tagline,
+      title: config.title,
+      tagline: config.tagline ?? config.description,
       cover: config.home.cover,
-      toc: config.home.toc,
-      mode: config.home.mode,
-      bookTocDepth: config.home.bookTocDepth,
       actions: config.home.actions ? [...config.home.actions] : undefined,
       notice: config.home.notice ? { ...config.home.notice } : undefined,
       author: config.home.author,

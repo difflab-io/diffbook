@@ -2,8 +2,9 @@
  * Example manim-web scene: a square morphs into a circle.
  *
  * Scene scripts export a default async function that receives a `Scene`.
- * They live in `<docsDir>/_animations/` and are discovered by the
- * `virtual:diffbook/animations` glob at build time.
+ * They live in an asset dir (`.diffbook/assets`, `.diffbook/public`, or
+ * `<docsRoot>/.assets`) and are discovered by the `virtual:diffbook/animations`
+ * glob at build time.
  */
 import { type Scene, Square, Circle, Create, ReplacementTransform } from 'manim-web';
 

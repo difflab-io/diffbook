@@ -1,8 +1,8 @@
 import { NodeContext } from '@effect/platform-node';
 import { Effect } from 'effect';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { loadSiteData } from './content.js';
@@ -39,6 +39,29 @@ export function resolveComponent(name: SlotName, cwd: string, existsFn: (p: stri
   if (existsFn(userPath)) return userPath;
   const uiRoot = dirname(require.resolve('diffbook-ui/package.json'));
   return resolve(uiRoot, 'dist', 'components', `${name}.js`);
+}
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+};
+
+/** Resolve a bare asset filename to its absolute path across the asset dirs (first hit). */
+function findAsset(name: string, dirs: string[], existsFn: (p: string) => boolean = existsSync): string | undefined {
+  for (const dir of dirs) {
+    const candidate = resolve(dir, name);
+    if (existsFn(candidate)) return candidate;
+  }
+  return undefined;
 }
 
 /**
@@ -86,7 +109,12 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
   const cacheCssPath = resolve(cacheDir, 'diffbook.css');
 
   const writeThemeCss = (): void => {
-    const sourceDirs = [APP_DIR];
+    // Tailwind @source dirs, all ABSOLUTE so they survive `diffbook eject app` (an
+    // ejected globals.css under .diffbook/app/styles can't reach these via relative
+    // paths). Include diffbook-ui/src so utility classes used only inside its React
+    // components emit — resolved via the dependency graph (works under pnpm isolation).
+    const uiSrcDir = resolve(dirname(require.resolve('diffbook-ui/package.json')), 'src');
+    const sourceDirs = [APP_DIR, uiSrcDir];
     const css = buildThemeStylesCss(config, cwd, GLOBALS_CSS, sourceDirs);
     mkdirSync(cacheDir, { recursive: true });
     writeFileSync(cacheCssPath, css, 'utf-8');
@@ -94,13 +122,45 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
 
   const loadSite = () => Effect.runPromise(loadSiteData({ config, cwd }).pipe(Effect.provide(NodeContext.layer)));
 
+  // `.diffbook/public` is Astro's publicDir (handled natively); the extra dirs
+  // (`.diffbook/assets`, `<docsRoot>/.assets`) are served/copied by this plugin so a
+  // bare filename resolves from any of the conventional asset locations.
+  const extraAssetDirs = [resolve(diffbookDir, 'assets'), resolve(docsDir, '.assets')];
+
   return {
     name: 'diffbook:vite',
     buildStart() {
       writeThemeCss();
     },
+    // Copy assets from the extra dirs into the build output at its root so bare
+    // filenames (favicon/logo/cover) resolve alongside Astro's own publicDir output.
+    writeBundle(outputOptions) {
+      const outDir = outputOptions.dir ?? resolve(cwd, 'dist');
+      for (const dir of extraAssetDirs) {
+        if (!existsSync(dir)) continue;
+        for (const name of readdirSync(dir)) {
+          const src = join(dir, name);
+          if (!existsSync(src) || !statSync(src).isFile()) continue; // assets are flat files
+          const dest = join(outDir, name);
+          if (existsSync(dest)) continue; // publicDir output wins (back-compat)
+          mkdirSync(dirname(dest), { recursive: true });
+          copyFileSync(src, dest);
+        }
+      }
+    },
     configureServer(server) {
       server.watcher.add([docsDir, yamlPath, diffbookDir]);
+      // Serve bare-filename assets from the extra dirs (publicDir is served natively).
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split('?')[0];
+        if (!url || url === '/') return next();
+        const name = basename(decodeURIComponent(url));
+        const file = findAsset(name, extraAssetDirs);
+        if (!file) return next();
+        const type = CONTENT_TYPES[extname(file).toLowerCase()];
+        if (type) res.setHeader('Content-Type', type);
+        createReadStream(file).pipe(res);
+      });
       const derivedIds = [`${RESOLVED}content`, `${RESOLVED}config`, `${RESOLVED}themes`];
       const isWatched = (f: string): boolean =>
         f === yamlPath ||
@@ -182,19 +242,31 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
         ].join('\n');
       }
       if (id === `${RESOLVED}animations`) {
-        // Generate a virtual module that uses import.meta.glob to discover scene
-        // scripts in the user's docs/_animations directory. The glob is processed by
-        // Vite (because this is a virtual module in the user's Vite pipeline), so lazy
-        // dynamic imports work correctly — unlike a glob inside prebuilt diffbook-ui/dist
-        // which would NOT be transformed. Keys are normalized to plain basenames.
-        const relDocs = relative(cwd, docsDir).split(sep).join('/');
-        const pattern = `/${relDocs}/_animations/*.{ts,js}`;
+        // Discover manim scene scripts from the conventional asset dirs (.diffbook/assets,
+        // .diffbook/public, <docsRoot>/.assets) via import.meta.glob. The glob is processed
+        // by Vite (this is a virtual module in the user's pipeline), so lazy dynamic imports
+        // work — unlike a glob inside prebuilt diffbook-ui/dist. Keys are plain basenames;
+        // earlier dirs win on a name clash. Patterns are Vite-root-relative.
+        //
+        // Preferred scene dir: `.diffbook/assets` (or `<docsRoot>/.assets`). `.diffbook/public`
+        // is ALSO Astro's `publicDir` (set in integration.ts), which Astro copies verbatim into
+        // the build output — so a scene script placed there is emitted as a raw `.ts`/`.js`
+        // asset in `dist/` in addition to being globbed here. It's still discovered (harmless),
+        // but to avoid the stray raw file, put scenes in `.diffbook/assets`, not `.diffbook/public`.
+        const rel = (dir: string): string => relative(cwd, dir).split(sep).join('/');
+        const patterns = [
+          `/${rel(resolve(diffbookDir, 'assets'))}/*.{ts,js}`,
+          `/${rel(resolve(diffbookDir, 'public'))}/*.{ts,js}`,
+          `/${rel(resolve(docsDir, '.assets'))}/*.{ts,js}`,
+        ];
         return [
-          `const raw = import.meta.glob(${JSON.stringify(pattern)});`,
+          `const groups = [${patterns.map((p) => `import.meta.glob(${JSON.stringify(p)})`).join(', ')}];`,
           `export const scenes = {};`,
-          `for (const [path, loader] of Object.entries(raw)) {`,
-          `  const name = path.split('/').pop().replace(/\\.[^.]+$/, '');`,
-          `  scenes[name] = loader;`,
+          `for (const raw of groups) {`,
+          `  for (const [path, loader] of Object.entries(raw)) {`,
+          `    const name = path.split('/').pop().replace(/\\.[^.]+$/, '');`,
+          `    if (!(name in scenes)) scenes[name] = loader;`,
+          `  }`,
           `}`,
         ].join('\n');
       }

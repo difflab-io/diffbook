@@ -207,7 +207,7 @@ Build-time Open Graph link card. Metadata is fetched and cached at build time --
 
 ### Manim
 
-WebGL animation powered by manim-web. Scene scripts live in `<docsDir>/_animations/*.{ts,js}` and export a default async function receiving a `Scene`. Lazy-loaded (three.js, katex, and MathJax are code-split).
+WebGL animation powered by manim-web. Scene scripts live in one of the asset directories -- `.diffbook/assets/`, `.diffbook/public/`, or `<docsRoot>/.assets/` (`*.{ts,js}`) -- and export a default async function receiving a `Scene`. Lazy-loaded (three.js, katex, and MathJax are code-split).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
