@@ -1,6 +1,5 @@
 // packages/diffbook-ui/src/components/Hero.tsx
 import { Button } from './ui/button.js';
-import { BookCover } from './BookCover.js';
 
 export interface HeroProps {
   title: string;
@@ -43,13 +42,26 @@ export default function Hero({ title, tagline, cover, actions = [], layout = 'fu
     );
   }
 
-  // layout === 'full': two-column grid with BookCover left, meta right
+  // layout === 'full': optional cover image left, meta right
   return (
     <section className="not-prose px-4 py-12 sm:py-16">
-      <div className="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-[auto_1fr] md:items-start md:text-left">
-        <div className="mx-auto md:mx-0">
-          <BookCover cover={cover} title={title} />
-        </div>
+      <div
+        className={[
+          'mx-auto grid max-w-4xl items-center gap-8 md:items-start md:text-left',
+          cover ? 'md:grid-cols-[auto_1fr]' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {cover && (
+          <div className="mx-auto md:mx-0">
+            <img
+              src={cover}
+              alt=""
+              className="aspect-[2/3] w-full max-w-[15rem] rounded-lg object-cover shadow-xl ring-1 ring-black/10"
+            />
+          </div>
+        )}
         <MetaBlock title={title} tagline={tagline} actions={actions} />
       </div>
     </section>

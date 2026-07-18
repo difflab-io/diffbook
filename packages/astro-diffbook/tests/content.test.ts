@@ -3,7 +3,7 @@ import { it as vit, expect as vexpect, describe as vdescribe } from 'vitest';
 import { FileSystem } from '@effect/platform';
 import { Effect, Schema } from 'effect';
 import { loadSiteData, slugFromPath, buildNav, parseSummary, analyzeContent } from '../src/content.js';
-import { buildBookChapters } from '../src/book-toc.js';
+import { buildReadingOrder } from '../src/reading-order.js';
 import { DiffbookConfigSchema } from '../src/options.js';
 import type { Route } from '../src/types/index.js';
 
@@ -33,7 +33,8 @@ it.effect('loadSiteData builds routes + home from docs dir', () =>
   Effect.gen(function* () {
     const site = yield* loadSiteData({ config, cwd: '/proj' });
     expect(site.config.title).toBe('Test Docs');
-    expect(site.home.toc).toBe(true);
+    // Landing title falls back to the top-level config title.
+    expect(site.home.title).toBe('Test Docs');
     expect(site.routes.length).toBeGreaterThanOrEqual(1);
     const home = site.routes.find((r) => r.slug === '');
     expect(home?.frontmatter.title).toBe('Home');
@@ -139,55 +140,25 @@ vdescribe('analyzeContent', () => {
   });
 });
 
-vdescribe('buildBookChapters page numbers', () => {
-  const pageRoute = (
-    slug: string,
-    order: number,
-    wordCount: number,
-    headings: { text: string; slug: string; offset: number }[] = [],
-  ): Route => ({
-    slug,
-    url: slug === '' ? '/' : `/${slug}`,
-    frontmatter: { slug, order, title: slug || 'Home' },
-    headings: headings.map((h) => ({ depth: 2, text: h.text, slug: h.slug, offset: h.offset })),
-    wordCount,
-  });
-
-  vit('assigns monotonically non-decreasing page numbers in display order', () => {
-    // WORDS_PER_PAGE = 300. Three single-page chapters, each ~1.5 pages of content.
-    const chapters = buildBookChapters(
-      [pageRoute('intro', 1, 450), pageRoute('middle', 2, 450), pageRoute('last', 3, 450)],
+vdescribe('buildReadingOrder', () => {
+  vit('flattens routes into prev/next order (chapter index leads its group)', () => {
+    const order = buildReadingOrder(
+      [
+        route('intro', 1, 'Intro'),
+        route('guide', 3, 'Guide'),
+        route('guide/install', 1, 'Install'),
+        route('guide/usage', 2, 'Usage'),
+        route('appendix', 2, 'Appendix'),
+      ],
       '/',
     );
-
-    const pages = chapters.flatMap((c) => c.pages);
-    vexpect(pages.map((p) => p.title)).toEqual(['intro', 'middle', 'last']);
-
-    const pageNumbers = pages.map((p) => p.page!);
-    // First page always starts at 1.
-    vexpect(pageNumbers[0]).toBe(1);
-    // Page numbers accumulate like a real book (non-decreasing across display order).
-    for (let i = 1; i < pageNumbers.length; i++) {
-      vexpect(pageNumbers[i]!).toBeGreaterThanOrEqual(pageNumbers[i - 1]!);
-    }
-    // 450 word-equivalents per page => second chapter begins past page 1.
-    vexpect(pageNumbers[1]!).toBeGreaterThan(pageNumbers[0]!);
-    vexpect(pageNumbers[2]!).toBeGreaterThan(pageNumbers[1]!);
+    vexpect(order.map((e) => e.href)).toEqual(['/intro', '/appendix', '/guide', '/guide/install', '/guide/usage']);
+    vexpect(order.map((e) => e.title)).toEqual(['Intro', 'Appendix', 'Guide', 'Install', 'Usage']);
   });
 
-  vit('assigns heading page numbers using per-heading offsets', () => {
-    // A single chapter with a heading 600 word-equivalents in (2 pages past start).
-    const chapters = buildBookChapters(
-      [pageRoute('long', 1, 900, [{ text: 'Deep Section', slug: 'deep-section', offset: 600 }])],
-      '/',
-    );
-
-    const page = chapters[0]!.pages[0]!;
-    vexpect(page.page).toBe(1);
-    const heading = page.headings[0]!;
-    // offset 600 / WORDS_PER_PAGE 300 => 2 pages past the page-1 start.
-    vexpect(heading.page).toBe(3);
-    vexpect(heading.page!).toBeGreaterThanOrEqual(page.page!);
+  vit('prefixes internal hrefs with the base path', () => {
+    const order = buildReadingOrder([route('a', 1, 'A'), route('b', 2, 'B')], '/diffbook/');
+    vexpect(order.map((e) => e.href)).toEqual(['/diffbook/a', '/diffbook/b']);
   });
 });
 

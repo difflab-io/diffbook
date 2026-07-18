@@ -61,7 +61,9 @@ order: 3
 
 Animations use [manim-web](https://github.com/maloyan/manim-web), which is an optional dependency — install it in your project first (`npm install manim-web`) so the import resolves and you get types.
 
-Create a `.ts` or `.js` file in `<docsDir>/_animations/` (e.g. `docs/_animations/my-scene.ts`). The file must export a default async function that receives a manim-web `Scene`:
+Create a `.ts` or `.js` file in one of the asset directories — `.diffbook/assets/` or `<docsRoot>/.assets/` (e.g. `docs/.assets/my-scene.ts`). The file must export a default async function that receives a manim-web `Scene`:
+
+> Prefer `.diffbook/assets/` (or `<docsRoot>/.assets/`) for scenes. `.diffbook/public/` is also scanned, but it doubles as Astro's `publicDir` — files there are copied verbatim into the build, so a scene placed there also ships as a raw `.ts`/`.js` file in `dist/`.
 
 ```typescript
 import { type Scene, Square, Create, FadeOut } from 'manim-web';
@@ -81,19 +83,22 @@ Then reference it in your `.mdx` file:
 
 The scene name is the file basename without the extension. A plain top-level `import` is fine — scene files are only loaded when a page actually renders a `<Manim>`, so three.js and manim-web are lazy-loaded regardless (never bundled into pages that don't use an animation).
 
-## How do I enable the book-style landing page?
+## How do I customize the landing page?
 
-Set `home.mode: "book"` in your config. The landing page will show the hero section followed by a mega table of contents listing every chapter, page, and heading:
+The landing page is a hero (heading + tagline + optional cover and CTA buttons) followed by cards for your top-level pages. The heading and tagline come from the top-level `title` and `tagline`; add a cover, actions, or a notice banner via the `home` block:
 
 ```js
 diffbook({
+  title: 'My Textbook',
+  tagline: 'A comprehensive guide.',
   home: {
-    mode: 'book',
-    title: 'My Textbook',
-    tagline: 'A comprehensive guide.',
+    cover: 'cover.png',
+    actions: [{ text: 'Start Reading', link: '/getting-started' }],
   },
 });
 ```
+
+To change the layout itself, run `diffbook eject app` and edit the copied route/layout under `.diffbook/app/`.
 
 ## Can I use `.md` files or do I need `.mdx`?
 

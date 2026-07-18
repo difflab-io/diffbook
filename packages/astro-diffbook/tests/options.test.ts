@@ -10,7 +10,7 @@ it.effect('decodes minimal config with defaults', () =>
     expect(config.docs).toBe('docs');
     expect(config.theme).toBe('default');
     expect(config.sidebar).toBe('auto');
-    expect(config.home.toc).toBe(true);
+    expect(config.home).toEqual({});
   }),
 );
 

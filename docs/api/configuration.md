@@ -12,9 +12,10 @@ Configuration is the typed options object you pass to `diffbook({...})` in `astr
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | string | -- (required) | Site title (Navbar + `<title>`). |
+| `title` | string | -- (required) | Site title (Navbar + `<title>`, landing heading). |
+| `tagline` | string | -- | Subtitle shown under the landing heading (falls back to `description`). |
 | `description` | string | -- | `<meta name="description">`. |
-| `favicon` | string | -- | URL or `.diffbook/`-relative path. |
+| `favicon` | string | -- | URL or a bare filename in an asset dir. |
 | `logo` | string | -- | URL or `.diffbook/`-relative path (Navbar). |
 | `docs` | string | `"docs"` | Content root (relative to cwd; `"."` = root). |
 | `base` | string | -- | Deploy sub-path, e.g. `"/my-project/"`. |
@@ -29,28 +30,30 @@ Configuration is the typed options object you pass to `diffbook({...})` in `astr
 
 ## Home Options
 
-The `home` key accepts:
+The landing page heading and tagline come from the top-level `title` and `tagline`
+(falling back to `description`), so a `home` block is optional. The `home` key tunes the
+rest of the landing:
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `home.title` | string | `title` | Landing page heading. |
-| `home.tagline` | string | -- | Subtitle below the title. |
-| `home.cover` | string | -- | Book cover shown beside the hero (image URL, or a file in `.diffbook/public/`). When omitted, a themed cover is generated from the title. |
-| `home.toc` | boolean | `true` | Show the on-page table of contents. |
-| `home.mode` | `"default"` or `"book"` | `"default"` | `"book"` renders a book-style table of contents on the landing page. |
-| `home.bookTocDepth` | number | `1` | Heading depth shown in the book-mode TOC: `1` = pages only, `2` = include H2 sections, `3` = H2 + H3. |
+| `home.cover` | string | -- | Cover image shown beside the hero (image URL or an asset filename). |
 | `home.actions` | array | -- | CTA buttons (`{ text, link }`). |
 | `home.notice` | object | -- | Banner above the hero (`{ variant, title, body }`). |
+| `home.author` | string | -- | Author name (falls back to the GitHub owner). |
 
 ## Branding Assets
 
-`favicon`, `logo`, and `home.cover` accept either a URL (`https://...`, `//...`, or `/abs`) used verbatim, or a relative path resolved against `.diffbook/` and copied into the output. Put your assets in `.diffbook/public/` and reference them as `public/<file>`:
+`favicon`, `logo`, and `home.cover` accept either a URL (`https://...`, `//...`, or `/abs`)
+used verbatim, or a bare filename resolved from the conventional asset directories:
+`.diffbook/assets/`, `.diffbook/public/`, or `<docsRoot>/.assets/`. You never need to put
+`public`, `assets`, or `.assets` in the value (an older `public/<file>` value still resolves
+for back-compat). Drop the file in any of those dirs and reference it by name:
 
 ```yaml
-logo: public/logo.svg
-favicon: public/favicon.svg
+logo: logo.svg
+favicon: favicon.svg
 home:
-  cover: public/cover.png
+  cover: cover.png
 ```
 
 ## Frontmatter

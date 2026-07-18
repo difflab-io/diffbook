@@ -1,4 +1,5 @@
 // packages/diffbook-ui/src/components/Navbar.tsx
+import { useEffect } from 'react';
 import { useStore } from '@nanostores/react';
 import { mobileMenuOpen } from '../lib/stores.js';
 import Search from './Search.js';
@@ -20,9 +21,8 @@ export interface NavbarProps {
   badge?: string;
 }
 
-// Toggle `.dark` directly on <html> and persist. (An inline script in DocsLayout applies
-// the saved mode before first paint. Not routed through mode-watcher — that needs a
-// <ModeWatcher> mounted to apply the class, which we don't render.)
+// Toggle `.dark` on <html> and persist; the pre-paint boot script (diffbook-ui/lib/boot.ts)
+// re-applies the saved mode before first paint.
 const COLOR_MODE_KEY = 'diffbook:color-mode';
 
 export default function Navbar({
@@ -38,9 +38,21 @@ export default function Navbar({
 }: NavbarProps) {
   const menuOpen = useStore(mobileMenuOpen);
 
+  // VitePress-style navbar: its bottom border is transparent at the top of the page
+  // (esp. over the landing hero) and fades in once scrolled. Toggle `.db-scrolled` on
+  // <html>; the layout CSS gates the border on it. This is not flash-critical, so it
+  // lives here (mounted island) rather than in the pre-paint boot script.
+  useEffect(() => {
+    const root = document.documentElement;
+    const onScroll = () => root.classList.toggle('db-scrolled', window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // Sidebar trigger. On desktop (lg+) the sidebar is a persistent column, so toggle
-  // collapses/expands it (a class on <html>, applied pre-paint by DocsLayout's inline
-  // script + persisted). On mobile it opens/closes the drawer.
+  // collapses/expands it (a persisted class on <html>, re-applied pre-paint by the boot
+  // script). On mobile it opens/closes the drawer.
   function toggleSidebar() {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(min-width: 1024px)').matches) {

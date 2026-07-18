@@ -4,9 +4,7 @@ import site from "virtual:diffbook/content";
 import config from "virtual:diffbook/config";
 import collection, { docsDir } from "virtual:diffbook/collection";
 import { mdxComponents } from "virtual:diffbook/mdx-components";
-import { headingsToToc } from "../../content.js";
-import { buildBookChapters } from "../../book-toc.js";
-import { PrevNext } from "diffbook-ui";
+import { headingsToToc, buildReadingOrder, PrevNext } from "astro-diffbook/runtime";
 
 export const prerender = true;
 
@@ -47,9 +45,8 @@ const toc = headingsToToc(headings);
 // during render to produce static HTML with real OG titles/descriptions.
 (globalThis as any).__DIFFBOOK_OG__ = site.ogCards ?? {};
 
-// Compute previous/next links from the book chapter reading order (flattened).
-const chapters = buildBookChapters(site.routes, config.base ?? "/");
-const allPages = chapters.flatMap((ch) => ch.pages.map((p) => ({ title: p.title, href: p.href })));
+// Compute previous/next links from the flat reading order over all routes.
+const allPages = buildReadingOrder(site.routes, config.base ?? "/");
 const currentHref = `${base}/${slug}`;
 const pageIdx = allPages.findIndex((p) => p.href === currentHref);
 const prev = pageIdx > 0 ? allPages[pageIdx - 1] : undefined;

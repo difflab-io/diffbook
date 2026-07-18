@@ -7,14 +7,10 @@ export default defineConfig({
   integrations: [
     diffbook({
       title: "__TITLE__",
+      tagline: "Docs that ship.",
       docs: "docs",
       theme: "__THEME__",
       // themePicker: true, // uncomment to show the navbar theme switcher (off by default)
-      home: {
-        title: "__TITLE__",
-        tagline: "Docs that ship.",
-        toc: true,
-      },
     }),
   ],
 });

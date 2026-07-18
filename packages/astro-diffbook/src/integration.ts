@@ -2,6 +2,7 @@ import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import type { AstroIntegration } from 'astro';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -40,8 +41,15 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
         resolvedOptions = options;
         resolvedCwd = cwd;
 
-        injectRoute({ pattern: '/', entrypoint: resolve(APP_ROUTES, 'index.astro'), prerender: true });
-        injectRoute({ pattern: '/[...slug]', entrypoint: resolve(APP_ROUTES, '[...slug].astro'), prerender: true });
+        // Prefer an ejected route (`diffbook eject app`) at `.diffbook/app/routes/<file>`
+        // over the packaged one; the ejected copy imports its sibling ejected DocsLayout.
+        const ejectedRoutes = resolve(cwd, '.diffbook', 'app', 'routes');
+        const routeEntry = (file: string): string => {
+          const ejected = resolve(ejectedRoutes, file);
+          return existsSync(ejected) ? ejected : resolve(APP_ROUTES, file);
+        };
+        injectRoute({ pattern: '/', entrypoint: routeEntry('index.astro'), prerender: true });
+        injectRoute({ pattern: '/[...slug]', entrypoint: routeEntry('[...slug].astro'), prerender: true });
 
         updateConfig({
           // Serve the user's committed brand assets (.diffbook/public/{favicon,logo}.svg)
