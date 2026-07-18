@@ -1,3 +1,9 @@
+## [0.4.0](https://github.com/cloudvoyant/diffbook/compare/v0.3.0...v0.4.0) (2026-07-18)
+
+### Features
+
+* smart textbook content suite + docs restructure ([1153a36](https://github.com/cloudvoyant/diffbook/commit/1153a36a901c88206fffd9171b1eef7190b931bd))
+
 ## [0.3.0](https://github.com/cloudvoyant/diffbook/compare/v0.2.1...v0.3.0) (2026-07-16)
 
 ### Features
