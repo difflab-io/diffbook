@@ -1,3 +1,9 @@
+## [0.7.0](https://github.com/cloudvoyant/diffbook/compare/v0.6.0...v0.7.0) (2026-07-18)
+
+### Features
+
+* add diffbook agent skill and rename CLI eject to export ([4e67d19](https://github.com/cloudvoyant/diffbook/commit/4e67d1930b383e5d62f47a583f2f95c778e2020b))
+
 ## [0.6.0](https://github.com/cloudvoyant/diffbook/compare/v0.5.0...v0.6.0) (2026-07-18)
 
 ### Features
