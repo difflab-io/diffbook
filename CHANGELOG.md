@@ -1,3 +1,9 @@
+## [0.5.0](https://github.com/cloudvoyant/diffbook/compare/v0.4.0...v0.5.0) (2026-07-18)
+
+### Features
+
+* clean up config surface and slim Astro layout ([bc06a6c](https://github.com/cloudvoyant/diffbook/commit/bc06a6c4e70496b05b1ee7221612a142e118c961))
+
 ## [0.4.0](https://github.com/cloudvoyant/diffbook/compare/v0.3.0...v0.4.0) (2026-07-18)
 
 ### Features
