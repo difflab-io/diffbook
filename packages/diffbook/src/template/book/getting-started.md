@@ -6,8 +6,8 @@ order: 1
 
 # Getting Started
 
-Write markdown in the `docs/` directory. Each file becomes a page. The sidebar is
-generated automatically, or you can provide a `docs/SUMMARY.md` to control ordering.
+Write markdown in the `book/` directory. Each file becomes a page. The sidebar is
+generated automatically, or you can provide a `book/SUMMARY.md` to control ordering.
 
 ## Themes
 

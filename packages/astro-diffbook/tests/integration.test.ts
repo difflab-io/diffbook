@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import diffbook from '../src/index.js';
 
 function getCore() {
-  const integrations = diffbook({ title: 'Test', docs: 'docs', theme: 'anthropic' });
+  const integrations = diffbook({ title: 'Test', contentPath: 'docs', theme: 'anthropic' });
   const core = integrations.find((i) => i.name === 'diffbook');
   expect(core).toBeDefined();
   return core!;

@@ -7,14 +7,14 @@ Themable documentation sites for Astro. diffbook ships as two npm packages:
 - **`astro-diffbook`** — an Astro integration you add to `astro.config`. It injects the routes, the React-island theme (navbar, sidebar, search, TOC), single-file OKLCH themes, and the markdown/Shiki pipeline. `astro` is a peer dependency.
 - **`diffbook`** — a small CLI that scaffolds a pre-wired Astro project and proxies `astro dev` / `astro build`.
 
-Your repository stays content-only: write markdown in `docs/`, pick a theme, ship.
+Your repository stays content-only: write markdown in `book/`, pick a theme, ship.
 
 ## Quick start
 
 Scaffold a ready-to-run Astro project:
 
 ```bash
-npx diffbook init     # astro.config.mjs + docs/ + .diffbook/public/ + .gitignore
+npx diffbook init     # astro.config.mjs + book/ + .diffbook/public/ + .gitignore
 npx diffbook dev      # astro dev (live preview)
 npx diffbook build    # astro build -> dist/ (+ Pagefind search index)
 ```
@@ -31,7 +31,7 @@ import { defineConfig } from 'astro/config';
 import diffbook from 'astro-diffbook';
 
 export default defineConfig({
-  integrations: [diffbook({ title: 'My Docs', docs: 'docs', theme: 'anthropic' })],
+  integrations: [diffbook({ title: 'My Docs', contentPath: './book', theme: 'anthropic' })],
 });
 ```
 
@@ -41,7 +41,7 @@ export default defineConfig({
 
 | Command                 | Description                                                                                         |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `diffbook init`         | Scaffold a pre-wired Astro project: `astro.config.mjs`, `docs/`, `.diffbook/public/`, `.gitignore`. |
+| `diffbook init`         | Scaffold a pre-wired Astro project: `astro.config.mjs`, `book/`, `.diffbook/public/`, `.gitignore`. |
 | `diffbook dev [args]`   | Proxy to the project's local `astro dev` (live-reload preview).                                     |
 | `diffbook build [args]` | Proxy to the project's local `astro build` + Pagefind indexing.                                     |
 
@@ -52,7 +52,7 @@ Typed options passed to `diffbook({...})` in `astro.config.mjs` are canonical (f
 ```js
 diffbook({
   title: 'My Docs',
-  docs: 'docs', // content root
+  contentPath: './book', // content root
   theme: 'anthropic', // see Theming
   themePicker: true, // navbar theme switcher (off by default — opt in here)
   github: 'https://github.com/me/my-docs',
@@ -61,7 +61,7 @@ diffbook({
 });
 ```
 
-A `diffbook.yaml` at the project root is read only as a **fallback** when `diffbook()` is called with no inline options. See `docs/examples/diffbook.yaml`.
+A `diffbook.yaml` at the project root is read only as a **fallback** when `diffbook()` is called with no inline options. Its keys mirror the inline options above.
 
 ### Branding (favicon & logo)
 
@@ -103,8 +103,7 @@ export default function Sidebar({ nav, currentPath }: SidebarProps) {
 packages/astro-diffbook  # "astro-diffbook" -- the Astro integration (routes, React
                          #   components, single-file OKLCH themes, vite plugin)
 packages/diffbook        # "diffbook" -- the CLI (scaffold + astro dev/build proxy)
-docs/                    # this repo's own docs (built by `mise run build-docs`)
-docs/examples/           # example configs (e.g. the diffbook.yaml fallback surface)
+book/                    # this repo's own docs (built by `mise run build-docs`)
 skills/diffbook/         # Claude Code agent skill for driving diffbook (SKILL.md + workflows)
 ```
 

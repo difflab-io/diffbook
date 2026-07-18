@@ -15,9 +15,9 @@ These are **all** the top-level options. Do not invent others.
 | `description` | string                  | —           | `<meta name="description">`.                                      |
 | `favicon`     | string                  | —           | URL, or a bare filename in an asset dir.                          |
 | `logo`        | string                  | —           | URL, or a `.diffbook/`-relative path (navbar).                    |
-| `docs`        | string                  | `"docs"`    | Content root, relative to cwd (`"."` = repo root).                |
+| `contentPath` | string                  | `"./book"`  | Content root, relative to cwd (`"."` = repo root).                |
 | `base`        | string                  | —           | Deploy sub-path, e.g. `"/my-project/"`.                           |
-| `srcExclude`  | string[]                | —           | Glob patterns to exclude from the docs tree.                      |
+| `srcExclude`  | string[]                | —           | Glob patterns to exclude from the content tree.                   |
 | `home`        | object                  | `{}`        | Landing page settings (see below).                                |
 | `theme`       | string                  | `"default"` | Theme registry name.                                              |
 | `themePicker` | boolean                 | `false`     | Show the theme-picker palette button in the navbar.               |
@@ -35,7 +35,7 @@ These are **all** the top-level options. Do not invent others.
 
 The sidebar is the single navigation control. Two modes:
 
-1. **`sidebar: "auto"` (default)** — the sidebar is auto-derived from the `docs/` tree and each page's `order` frontmatter. A nested folder becomes a chapter; its `index.md` is the chapter landing page and can set `label`/`order`. You can also add a `docs/SUMMARY.md` (mdBook/GitBook syntax) to define an explicit order:
+1. **`sidebar: "auto"` (default)** — the sidebar is auto-derived from the `book/` tree and each page's `order` frontmatter. A nested folder becomes a chapter; its `index.md` is the chapter landing page and can set `label`/`order`. You can also add a `book/SUMMARY.md` (mdBook/GitBook syntax) to define an explicit order:
 
    ```markdown
    # Summary
@@ -72,7 +72,7 @@ To control ordering without hand-writing a full tree, keep `sidebar: "auto"` and
 
 - `.diffbook/assets/`
 - `.diffbook/public/`
-- `<docsRoot>/.assets/`
+- `<contentRoot>/.assets/`
 
 You never put `public`, `assets`, or `.assets` in the value — drop the file in any of those dirs and reference it by name:
 

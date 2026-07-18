@@ -144,14 +144,14 @@ export const init = Command.make(
         .writeFileString(pkgPath, pkgRaw.replaceAll('__ASTRO_DIFFBOOK_VERSION__', `^${CLI_VERSION}`))
         .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to write package.json', cause: e })));
 
-      // Substitute the title into the starter docs index too.
-      const indexPath = join(cwd, 'docs', 'index.md');
+      // Substitute the title into the starter book index too.
+      const indexPath = join(cwd, 'book', 'index.md');
       const indexRaw = yield* fs
         .readFileString(indexPath, 'utf8')
-        .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to read docs/index.md', cause: e })));
+        .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to read book/index.md', cause: e })));
       yield* fs
         .writeFileString(indexPath, indexRaw.replaceAll('__TITLE__', title))
-        .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to write docs/index.md', cause: e })));
+        .pipe(Effect.mapError((e) => new ConfigError({ message: 'failed to write book/index.md', cause: e })));
 
       const gitignorePath = join(cwd, '.gitignore');
       const existing = (yield* fs.exists(gitignorePath))

@@ -23,23 +23,23 @@ See [Theming](/api/theming) for the full token model and custom themes.
 
 ## Which directory do I put my Markdown in?
 
-By default, diffbook reads from a `docs/` directory in your project root. Change this with the `docs` option:
+By default, diffbook reads from a `book/` directory in your project root. Change this with the `contentPath` option:
 
 ```js
 diffbook({
   title: 'My Docs',
-  docs: 'content',    // reads from content/ instead of docs/
+  contentPath: 'content',    // reads from content/ instead of book/
 });
 ```
 
-Set `docs: "."` to use the project root itself.
+Set `contentPath: "."` to use the project root itself.
 
 ## How do nested directories and chapters work?
 
-Create subdirectories inside your docs folder. Each subdirectory becomes a chapter in the sidebar and book TOC:
+Create subdirectories inside your content folder. Each subdirectory becomes a chapter in the sidebar and book TOC:
 
 ```
-docs/
+book/
   getting-started.md
   api/
     index.md          # chapter landing page
@@ -61,7 +61,7 @@ order: 3
 
 Animations use [manim-web](https://github.com/maloyan/manim-web), which is an optional dependency — install it in your project first (`npm install manim-web`) so the import resolves and you get types.
 
-Create a `.ts` or `.js` file in one of the asset directories — `.diffbook/assets/` or `<docsRoot>/.assets/` (e.g. `docs/.assets/my-scene.ts`). The file must export a default async function that receives a manim-web `Scene`:
+Create a `.ts` or `.js` file in one of the asset directories — `.diffbook/assets/` or `<contentRoot>/.assets/` (e.g. `book/.assets/my-scene.ts`). The file must export a default async function that receives a manim-web `Scene`:
 
 > Prefer `.diffbook/assets/` (or `<docsRoot>/.assets/`) for scenes. `.diffbook/public/` is also scanned, but it doubles as Astro's `publicDir` — files there are copied verbatim into the build, so a scene placed there also ships as a raw `.ts`/`.js` file in `dist/`.
 

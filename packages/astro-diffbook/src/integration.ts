@@ -164,7 +164,7 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
         if (!resolveThemeNames(cwd).includes(options.theme)) {
           logger.warn(`diffbook: unknown theme "${options.theme}" — falling back to "default".`);
         }
-        logger.info(`diffbook: "${options.title}" (theme: ${options.theme}, docs: ${options.docs}).`);
+        logger.info(`diffbook: "${options.title}" (theme: ${options.theme}, contentPath: ${options.contentPath}).`);
       },
     },
   };

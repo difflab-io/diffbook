@@ -7,7 +7,7 @@ it.effect('decodes minimal config with defaults', () =>
   Effect.gen(function* () {
     const config = yield* parseOptions({ title: 'My Docs' });
     expect(config.title).toBe('My Docs');
-    expect(config.docs).toBe('docs');
+    expect(config.contentPath).toBe('./book');
     expect(config.theme).toBe('default');
     expect(config.sidebar).toBe('auto');
     expect(config.home).toEqual({});
@@ -29,7 +29,7 @@ it.effect('decodes explicit sidebar array', () =>
 
 it.effect('fails with ConfigError when title is missing', () =>
   Effect.gen(function* () {
-    const exit = yield* Effect.exit(parseOptions({ docs: 'content' }));
+    const exit = yield* Effect.exit(parseOptions({ contentPath: 'content' }));
     expect(Exit.isFailure(exit)).toBe(true);
   }),
 );

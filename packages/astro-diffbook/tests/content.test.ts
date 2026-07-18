@@ -15,7 +15,7 @@ vit('slugFromPath strips extension and index', () => {
 
 const config = Schema.decodeUnknownSync(DiffbookConfigSchema)({
   title: 'Test Docs',
-  docs: 'docs',
+  contentPath: 'docs',
 });
 
 // Mock FileSystem: one markdown file (docs/index.md), no SUMMARY.md.

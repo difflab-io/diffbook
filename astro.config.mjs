@@ -18,7 +18,7 @@ export default defineConfig({
       tagline: "An Astro integration for writing git-based books, notes and docs.",
       description: "An Astro integration for writing git-based books, notes and docs.",
       favicon: "favicon.svg",
-      docs: "docs",
+      contentPath: "./book",
       github: "https://github.com/cloudvoyant/diffbook",
       badge: "alpha",
       theme: "default",

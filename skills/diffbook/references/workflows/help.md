@@ -8,7 +8,7 @@ The `diffbook` skill teaches an agent to drive **diffbook**: the `astro-diffbook
 | ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `init`      | `/diffbook init`      | Scaffold a new diffbook site with `diffbook init`, or add the `astro-diffbook` integration to an existing Astro project, then run it.                                                |
 | `customize` | `/diffbook customize` | Change config options in `astro.config.mjs`, switch or override themes, override slot components (`.diffbook/components/<Name>.tsx`), and export routes/layout with `diffbook export`. |
-| `author`    | `/diffbook author`    | Write pages and chapters under `docs/`: page frontmatter, sidebar order, and every MDX content component with real usage.                                                            |
+| `author`    | `/diffbook author`    | Write pages and chapters under `book/`: page frontmatter, sidebar order, and every MDX content component with real usage.                                                            |
 | `help`      | `/diffbook help`      | This reference.                                                                                                                                                                      |
 
 ## Aliases
@@ -26,13 +26,13 @@ diffbook ships two npm packages:
 - **`astro-diffbook`** — an Astro integration you add to `astro.config.mjs`. It injects the routes, the React-island theme (navbar, sidebar, search, TOC), single-file OKLCH themes, and the markdown/Shiki pipeline. `astro` is a peer dependency.
 - **`diffbook`** — a small CLI that scaffolds a pre-wired Astro project and proxies `astro dev` / `astro build`, plus an `export` command.
 
-The `diffbook-ui` package provides the React components (both the layout slot components and the MDX content components). Your repository stays content-only: write markdown in `docs/`, pick a theme, ship.
+The `diffbook-ui` package provides the React components (both the layout slot components and the MDX content components). Your repository stays content-only: write markdown in `book/`, pick a theme, ship.
 
 ## CLI verbs (exactly four)
 
 | Command                    | Description                                                                                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `diffbook init`            | Scaffold a pre-wired Astro project (`astro.config.mjs`, `docs/`, `.diffbook/`, `.gitignore`). Flags: `--title`, `--theme`, `--yes`/`-y`. |
+| `diffbook init`            | Scaffold a pre-wired Astro project (`astro.config.mjs`, `book/`, `.diffbook/`, `.gitignore`). Flags: `--title`, `--theme`, `--yes`/`-y`. |
 | `diffbook export [targets]` | Copy shipped routes/layout (`app`) and/or slot components (`components`) into `.diffbook/` for editing. Flag: `--force`/`-f`.            |
 | `diffbook dev [args]`      | Proxy to the project's local `astro dev` (live-reload preview).                                                                          |
 | `diffbook build [args]`    | Proxy to the project's local `astro build` (+ Pagefind search index).                                                                    |
@@ -44,4 +44,4 @@ There is no other CLI verb. When unsure of a fact, read the source of truth rath
 - MDX content components: `packages/diffbook-ui/src/mdx-components.ts`
 - Slot components / export targets: `packages/diffbook/src/commands/export.ts`
 - Themes: `packages/astro-diffbook/src/themes/`
-- Prose docs: `docs/getting-started.md`, `docs/api/{configuration,components,theming}.md`
+- Prose docs: `book/getting-started.md`, `book/api/{configuration,components,theming}.md`

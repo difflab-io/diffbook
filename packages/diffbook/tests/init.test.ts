@@ -25,7 +25,7 @@ describe('init template', () => {
     expect(filled).toContain('title: "Acme Docs"');
     expect(filled).toContain('theme: "anthropic"');
     expect(filled).not.toContain('__TITLE__');
-    expect(existsSync(join(dir, 'docs', 'index.md'))).toBe(true);
+    expect(existsSync(join(dir, 'book', 'index.md'))).toBe(true);
     expect(existsSync(join(dir, 'package.json'))).toBe(true);
   });
 

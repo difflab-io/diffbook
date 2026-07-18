@@ -340,22 +340,22 @@ export function loadSiteData({
 }: LoadSiteDataOptions): Effect.Effect<SiteData, ContentError, FileSystem.FileSystem> {
   return Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const docsDir = resolve(cwd, config.docs);
+    const contentDir = resolve(cwd, config.contentPath);
 
     const exists = yield* fs
-      .exists(docsDir)
-      .pipe(Effect.mapError((cause) => new ContentError({ message: `Cannot stat ${docsDir}`, cause })));
+      .exists(contentDir)
+      .pipe(Effect.mapError((cause) => new ContentError({ message: `Cannot stat ${contentDir}`, cause })));
     if (!exists) {
-      return yield* Effect.fail(new ContentError({ message: `Docs directory not found: ${docsDir}` }));
+      return yield* Effect.fail(new ContentError({ message: `Content directory not found: ${contentDir}` }));
     }
 
-    const files = yield* collectMarkdown(fs, docsDir);
+    const files = yield* collectMarkdown(fs, contentDir);
     const excluded = config.srcExclude ?? [];
 
     const routes: Route[] = [];
     const bodies: string[] = [];
     for (const abs of files) {
-      const rel = relative(docsDir, abs);
+      const rel = relative(contentDir, abs);
       if (matchesAny(rel, excluded)) continue;
 
       const source = yield* fs.readFileString(abs, 'utf8').pipe(
@@ -396,7 +396,7 @@ export function loadSiteData({
       catch: () => new ContentError({ message: 'Failed to resolve OG cards' }),
     });
 
-    const summaryPath = resolve(docsDir, 'SUMMARY.md');
+    const summaryPath = resolve(contentDir, 'SUMMARY.md');
     const hasSummary = yield* fs.exists(summaryPath).pipe(Effect.orElseSucceed(() => false));
     let nav: NavNode[];
     if (hasSummary) {

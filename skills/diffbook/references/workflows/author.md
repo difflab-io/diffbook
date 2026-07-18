@@ -1,13 +1,13 @@
 # diffbook — author
 
-Write pages and chapters, and use every MDX content component. Facts below are from `packages/diffbook-ui/src/mdx-components.ts`, the component sources under `packages/diffbook-ui/src/components/`, and `docs/api/{configuration,components}.md`.
+Write pages and chapters, and use every MDX content component. Facts below are from `packages/diffbook-ui/src/mdx-components.ts`, the component sources under `packages/diffbook-ui/src/components/`, and `book/api/{configuration,components}.md`.
 
 ## Pages and chapters
 
-Content lives under the `docs` root (default `docs/`, set by the `docs` option). diffbook mirrors the folder structure into routes:
+Content lives under the content root (default `book/`, set by the `contentPath` option). diffbook mirrors the folder structure into routes:
 
-- `docs/index.md` → the landing page (`/`).
-- `docs/getting-started.md` → `/getting-started`.
+- `book/index.md` → the landing page (`/`).
+- `book/getting-started.md` → `/getting-started`.
 - A nested folder becomes a **chapter** in the sidebar; its `index.md` is the chapter landing page. Set the chapter's `label` and `order` in that `index.md`'s frontmatter.
 
 Both `.md` and `.mdx` are supported. Use `.mdx` when a page uses any component tag below.
@@ -43,7 +43,7 @@ draft: false
 
 ## Navigation order
 
-Sidebar order comes from each page's `order` frontmatter under the default `sidebar: "auto"`. For an explicit order, add a `docs/SUMMARY.md` (mdBook/GitBook syntax) or set an explicit `sidebar` tree in `astro.config.mjs` — see `customize.md`. There is no TOC-depth option; the on-this-page TOC follows the page's headings.
+Sidebar order comes from each page's `order` frontmatter under the default `sidebar: "auto"`. For an explicit order, add a `book/SUMMARY.md` (mdBook/GitBook syntax) or set an explicit `sidebar` tree in `astro.config.mjs` — see `customize.md`. There is no TOC-depth option; the on-this-page TOC follows the page's headings.
 
 ## MDX content components
 
@@ -161,7 +161,7 @@ graph TD
 
 ### Manim
 
-Renders a Manim animation from a scene script under `<docsDir>/_animations/`.
+Renders a Manim animation from a scene script under `<contentRoot>/_animations/`.
 
 - `scene`: string (required) — scene script basename (no extension)
 - `width?`: number (default 800)
@@ -269,10 +269,10 @@ A grouped, progress-tracking quiz. Each question is a discriminated union by `ty
 
 ## Multi-page authoring
 
-1. Create one file per page under the `docs` root; use folders for chapters (each folder needs an `index.md`).
-2. Set `order` in frontmatter (or a `docs/SUMMARY.md`) to control sidebar order.
+1. Create one file per page under the content root; use folders for chapters (each folder needs an `index.md`).
+2. Set `order` in frontmatter (or a `book/SUMMARY.md`) to control sidebar order.
 3. Use `.mdx` for any page with component tags; keep plain `.md` for prose-only pages.
-4. Reference images/assets by bare filename after dropping them in `.diffbook/assets/`, `.diffbook/public/`, or `<docsRoot>/.assets/` (see `customize.md`).
+4. Reference images/assets by bare filename after dropping them in `.diffbook/assets/`, `.diffbook/public/`, or `<contentRoot>/.assets/` (see `customize.md`).
 5. Preview with `npx diffbook dev`.
 
 ## Verify
