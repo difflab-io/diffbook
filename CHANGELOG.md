@@ -1,3 +1,9 @@
+## [0.6.0](https://github.com/cloudvoyant/diffbook/compare/v0.5.0...v0.6.0) (2026-07-18)
+
+### Features
+
+* **themes:** expand built-in theme library to 52 presets ([f8d1317](https://github.com/cloudvoyant/diffbook/commit/f8d1317d6afaa324668213475c1e76ada5f11081)), closes [#10](https://github.com/cloudvoyant/diffbook/issues/10)
+
 ## [0.5.0](https://github.com/cloudvoyant/diffbook/compare/v0.4.0...v0.5.0) (2026-07-18)
 
 ### Features
