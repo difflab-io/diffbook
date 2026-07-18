@@ -102,7 +102,7 @@ export interface DiffbookVitePluginOptions {
 }
 
 export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): Plugin {
-  const docsDir = resolve(cwd, config.docs);
+  const contentDir = resolve(cwd, config.contentPath);
   const yamlPath = resolve(cwd, 'diffbook.yaml');
   const diffbookDir = resolve(cwd, '.diffbook');
   const cacheDir = resolve(diffbookDir, '.cache');
@@ -123,9 +123,9 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
   const loadSite = () => Effect.runPromise(loadSiteData({ config, cwd }).pipe(Effect.provide(NodeContext.layer)));
 
   // `.diffbook/public` is Astro's publicDir (handled natively); the extra dirs
-  // (`.diffbook/assets`, `<docsRoot>/.assets`) are served/copied by this plugin so a
+  // (`.diffbook/assets`, `<contentRoot>/.assets`) are served/copied by this plugin so a
   // bare filename resolves from any of the conventional asset locations.
-  const extraAssetDirs = [resolve(diffbookDir, 'assets'), resolve(docsDir, '.assets')];
+  const extraAssetDirs = [resolve(diffbookDir, 'assets'), resolve(contentDir, '.assets')];
 
   return {
     name: 'diffbook:vite',
@@ -149,7 +149,7 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
       }
     },
     configureServer(server) {
-      server.watcher.add([docsDir, yamlPath, diffbookDir]);
+      server.watcher.add([contentDir, yamlPath, diffbookDir]);
       // Serve bare-filename assets from the extra dirs (publicDir is served natively).
       server.middlewares.use((req, res, next) => {
         const url = req.url?.split('?')[0];
@@ -164,8 +164,8 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
       const derivedIds = [`${RESOLVED}content`, `${RESOLVED}config`, `${RESOLVED}themes`];
       const isWatched = (f: string): boolean =>
         f === yamlPath ||
-        f === docsDir ||
-        f.startsWith(docsDir + sep) ||
+        f === contentDir ||
+        f.startsWith(contentDir + sep) ||
         (f.startsWith(diffbookDir + sep) && !f.startsWith(cacheDir + sep));
       const onChange = (file: string): void => {
         if (!isWatched(file)) return;
@@ -226,29 +226,29 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
         return `export default ${JSON.stringify(site)};`;
       }
       if (id === `${RESOLVED}collection`) {
-        // Real markdown modules via import.meta.glob over the user's docs dir. Astro's
+        // Real markdown modules via import.meta.glob over the user's content dir. Astro's
         // Vite pipeline compiles each .md/.mdx into a component with getHeadings()/Content.
         // eager:false → dynamic import per slug (matches the route's per-page render).
         // IMPORTANT: import.meta.glob treats a leading `/` as VITE-ROOT-relative, not a
-        // filesystem path — an absolute `${docsDir}` matches nothing (empty collection →
-        // "Content not found"). Emit a root-relative pattern (docs dir relative to cwd,
-        // the Astro project root). Keys then look like `/docs/<slug>.md`.
-        const relDocs = relative(cwd, docsDir).split(sep).join('/');
-        const pattern = `/${relDocs}/**/*.{md,mdx}`;
+        // filesystem path — an absolute `${contentDir}` matches nothing (empty collection →
+        // "Content not found"). Emit a root-relative pattern (content dir relative to cwd,
+        // the Astro project root). Keys then look like `/book/<slug>.md`.
+        const relContent = relative(cwd, contentDir).split(sep).join('/');
+        const pattern = `/${relContent}/**/*.{md,mdx}`;
         return [
           `const modules = import.meta.glob(${JSON.stringify(pattern)});`,
-          `export const docsDir = ${JSON.stringify(docsDir)};`,
+          `export const docsDir = ${JSON.stringify(contentDir)};`,
           `export default modules;`,
         ].join('\n');
       }
       if (id === `${RESOLVED}animations`) {
         // Discover manim scene scripts from the conventional asset dirs (.diffbook/assets,
-        // .diffbook/public, <docsRoot>/.assets) via import.meta.glob. The glob is processed
+        // .diffbook/public, <contentRoot>/.assets) via import.meta.glob. The glob is processed
         // by Vite (this is a virtual module in the user's pipeline), so lazy dynamic imports
         // work — unlike a glob inside prebuilt diffbook-ui/dist. Keys are plain basenames;
         // earlier dirs win on a name clash. Patterns are Vite-root-relative.
         //
-        // Preferred scene dir: `.diffbook/assets` (or `<docsRoot>/.assets`). `.diffbook/public`
+        // Preferred scene dir: `.diffbook/assets` (or `<contentRoot>/.assets`). `.diffbook/public`
         // is ALSO Astro's `publicDir` (set in integration.ts), which Astro copies verbatim into
         // the build output — so a scene script placed there is emitted as a raw `.ts`/`.js`
         // asset in `dist/` in addition to being globbed here. It's still discovered (harmless),
@@ -257,7 +257,7 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
         const patterns = [
           `/${rel(resolve(diffbookDir, 'assets'))}/*.{ts,js}`,
           `/${rel(resolve(diffbookDir, 'public'))}/*.{ts,js}`,
-          `/${rel(resolve(docsDir, '.assets'))}/*.{ts,js}`,
+          `/${rel(resolve(contentDir, '.assets'))}/*.{ts,js}`,
         ];
         return [
           `const groups = [${patterns.map((p) => `import.meta.glob(${JSON.stringify(p)})`).join(', ')}];`,

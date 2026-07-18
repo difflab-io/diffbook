@@ -21,7 +21,7 @@ A large content release that turns diffbook into a richer "online textbook."
   - `Quiz`, plus standalone `SingleChoiceQuestion`, `MultipleChoiceQuestion`, and `NumericQuestion` — scored, keyboard-accessible, with progress persisted across reloads.
   - `YouTube` — a lazy facade embed with a description and clickable timestamp chapters.
   - `Bookmark` — Open Graph link cards, fetched and cached at build time (no client requests).
-  - `Manim` — WebGL animations authored as [manim-web](https://github.com/maloyan/manim-web) scene scripts in an asset dir (e.g. `docs/.assets/`).
+  - `Manim` — WebGL animations authored as [manim-web](https://github.com/maloyan/manim-web) scene scripts in an asset dir (e.g. `book/.assets/`).
   - `QA` — a revealable question/answer, and `Figure` — a captioned image.
 - **Previous / next** links at the foot of every documentation page.
 - **Nested documentation directories** with per-chapter metadata (a directory `index.md`'s frontmatter `label` and `order`).

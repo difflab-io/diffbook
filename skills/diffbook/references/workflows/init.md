@@ -26,7 +26,7 @@ npx diffbook init --title "My Docs" --theme anthropic --yes
 
 - writes `astro.config.mjs` with `diffbook({ title, theme, ... })` (substituting your answers);
 - pins the matching `astro-diffbook` version into `package.json` (the CLI, `astro-diffbook`, and `diffbook-ui` are lockstep-versioned);
-- writes a starter `docs/` tree (with `docs/index.md`);
+- writes a starter `book/` tree (with `book/index.md`);
 - drops the brand favicon under `.diffbook/assets/`;
 - appends diffbook entries to `.gitignore` (`dist/`, `.astro/`, `.diffbook/.cache/`).
 
@@ -48,7 +48,7 @@ import { defineConfig } from 'astro/config';
 import diffbook from 'astro-diffbook';
 
 export default defineConfig({
-  integrations: [diffbook({ title: 'My Docs', docs: 'docs', theme: 'anthropic' })],
+  integrations: [diffbook({ title: 'My Docs', contentPath: './book', theme: 'anthropic' })],
 });
 ```
 
@@ -68,7 +68,7 @@ If you scaffolded via `diffbook init`, the generated `package.json` also wires `
 ## Verify
 
 - `astro.config.mjs` exists and imports `diffbook` from `astro-diffbook`.
-- `docs/` (or the `docs` value you set) contains at least `index.md`.
+- `book/` (or the `contentPath` value you set) contains at least `index.md`.
 - `npx diffbook dev` boots without a config error. A `ConfigError` here almost always means an unknown/misspelled option key — the schema rejects unknown keys (see `customize.md` for the exact option surface).
 
 ## Next

@@ -48,7 +48,7 @@ export const DiffbookConfigSchema = Schema.Struct({
   description: Schema.optional(Schema.String),
   favicon: Schema.optional(Schema.String),
   logo: Schema.optional(Schema.String),
-  docs: Schema.optionalWith(Schema.String, { default: () => 'docs' }),
+  contentPath: Schema.optionalWith(Schema.String, { default: () => './book' }),
   base: Schema.optional(Schema.String),
   srcExclude: Schema.optional(Schema.Array(Schema.String)),
   home: Schema.optionalWith(HomeSchema, { default: () => ({}) }),

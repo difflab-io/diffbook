@@ -12,7 +12,7 @@ order: 1
 npx diffbook init
 ```
 
-`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with `diffbook({...})`, a `package.json`, a sample `docs/` tree, the brand favicon under `.diffbook/assets/`, and `.gitignore` entries. To customize a component or theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css` override, or run `diffbook export` to copy the shipped routes/layout and slot components into `.diffbook/` (see [Components](/api/components) and [Theming](/api/theming)).
+`init` scaffolds a pre-wired Astro project: an `astro.config.mjs` with `diffbook({...})`, a `package.json`, a sample `book/` tree, the brand favicon under `.diffbook/assets/`, and `.gitignore` entries. To customize a component or theme, drop a `.diffbook/components/<Name>.tsx` or `.diffbook/themes/<name>.css` override, or run `diffbook export` to copy the shipped routes/layout and slot components into `.diffbook/` (see [Components](/api/components) and [Theming](/api/theming)).
 
 Pass flags to skip the prompts (useful in scripts / CI, where there's no TTY):
 
@@ -38,7 +38,7 @@ import { defineConfig } from 'astro/config';
 import diffbook from 'astro-diffbook';
 
 export default defineConfig({
-  integrations: [diffbook({ title: 'My Docs', docs: 'docs', theme: 'anthropic' })],
+  integrations: [diffbook({ title: 'My Docs', contentPath: './book', theme: 'anthropic' })],
 });
 ```
 
@@ -50,7 +50,7 @@ export default defineConfig({
 npx diffbook dev      # live-reload preview at http://localhost:4321
 ```
 
-Runs `astro dev` against your `docs/` with live reload.
+Runs `astro dev` against your `book/` with live reload.
 
 ## Build
 
@@ -76,7 +76,7 @@ diffbook threads Astro's resolved base path through every emitted URL and asset 
 
 ## Author content
 
-Write Markdown or MDX in your docs directory (default `docs/`, configurable via the `docs` option). Per-page frontmatter controls the sidebar and metadata:
+Write Markdown or MDX in your content directory (default `book/`, configurable via the `contentPath` option). Per-page frontmatter controls the sidebar and metadata:
 
 ```markdown
 ---

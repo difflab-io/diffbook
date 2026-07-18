@@ -17,9 +17,9 @@ Configuration is the typed options object you pass to `diffbook({...})` in `astr
 | `description` | string | -- | `<meta name="description">`. |
 | `favicon` | string | -- | URL or a bare filename in an asset dir. |
 | `logo` | string | -- | URL or `.diffbook/`-relative path (Navbar). |
-| `docs` | string | `"docs"` | Content root (relative to cwd; `"."` = root). |
+| `contentPath` | string | `"./book"` | Content root (relative to cwd; `"."` = root). |
 | `base` | string | -- | Deploy sub-path, e.g. `"/my-project/"`. |
-| `srcExclude` | string[] | -- | Glob patterns for files to exclude from the docs tree. |
+| `srcExclude` | string[] | -- | Glob patterns for files to exclude from the content tree. |
 | `home` | object | `{}` | Landing page settings (see below). |
 | `theme` | string | `"default"` | Theme registry name. |
 | `themePicker` | boolean | `false` | Show the theme-picker palette button in the navbar. |
@@ -45,7 +45,7 @@ rest of the landing:
 
 `favicon`, `logo`, and `home.cover` accept either a URL (`https://...`, `//...`, or `/abs`)
 used verbatim, or a bare filename resolved from the conventional asset directories:
-`.diffbook/assets/`, `.diffbook/public/`, or `<docsRoot>/.assets/`. You never need to put
+`.diffbook/assets/`, `.diffbook/public/`, or `<contentRoot>/.assets/`. You never need to put
 `public`, `assets`, or `.assets` in the value (an older `public/<file>` value still resolves
 for back-compat). Drop the file in any of those dirs and reference it by name:
 
@@ -87,10 +87,10 @@ draft: false
 
 ## Nested Directories
 
-diffbook mirrors your `docs/` folder structure into routes:
+diffbook mirrors your `book/` folder structure into routes:
 
 ```
-docs/
+book/
   getting-started.md        ->  /getting-started
   features/index.mdx        ->  /features
   api/index.md              ->  /api
@@ -102,7 +102,7 @@ A nested folder becomes a chapter in the sidebar, grouping the pages inside it. 
 
 ## Navigation Order
 
-The sidebar is auto-derived from the `docs/` tree and each page's `order` frontmatter. Add a `docs/SUMMARY.md` (mdBook/GitBook syntax) to define an explicit order:
+The sidebar is auto-derived from the `book/` tree and each page's `order` frontmatter. Add a `book/SUMMARY.md` (mdBook/GitBook syntax) to define an explicit order:
 
 ```markdown
 # Summary

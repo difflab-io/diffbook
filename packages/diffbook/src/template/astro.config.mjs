@@ -8,7 +8,7 @@ export default defineConfig({
     diffbook({
       title: "__TITLE__",
       tagline: "Docs that ship.",
-      docs: "docs",
+      contentPath: "./book",
       theme: "__THEME__",
       // themePicker: true, // uncomment to show the navbar theme switcher (off by default)
     }),
