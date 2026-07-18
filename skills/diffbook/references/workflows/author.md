@@ -47,7 +47,7 @@ Sidebar order comes from each page's `order` frontmatter under the default `side
 
 ## MDX content components
 
-These twelve components are auto-available in any `.mdx` file — **no import needed**. They are exactly the components exported from `packages/diffbook-ui/src/mdx-components.ts`: `Bookmark`, `Chart`, `Figure`, `Manim`, `Mermaid`, `MultipleChoiceQuestion`, `Notice`, `NumericQuestion`, `QA`, `Quiz`, `SingleChoiceQuestion`, `YouTube`.
+These fifteen components are auto-available in any `.mdx` file — **no import needed**. They are exactly the components exported from `packages/diffbook-ui/src/mdx-components.ts`: `Bookmark`, `Chart`, `CodeBlockCopy`, `Figure`, `LanguageTabsCodeBlock`, `Manim`, `Mermaid`, `MultiFileCodeBlock`, `MultipleChoiceQuestion`, `Notice`, `NumericQuestion`, `QA`, `Quiz`, `SingleChoiceQuestion`, `YouTube`.
 
 > **Two gotchas:**
 >
@@ -143,6 +143,65 @@ Data chart (Recharts). Props must be JSON-serializable.
     { month: 'Feb', users: 210 },
   ]}
   series={[{ key: 'users', label: 'Active users' }]}
+/>
+```
+
+### CodeBlockCopy
+
+> **Plain fenced ` ``` ` blocks already render as `CodeBlockCopy` automatically** (copy button + filename header, theme-aware) in both `.md` and `.mdx`. A fence's `title=`/`filename=` meta becomes the header, e.g. ` ```ts title="config.ts" `. Use the explicit `<CodeBlockCopy />` tag only when you need `showLineNumbers`, `highlightLines`, or `scrollable`, which fence syntax can't express. (` ```mermaid ` fences are the exception — they still render as diagrams.)
+
+Single code block with a filename header and a copy button (Shiki-highlighted, theme-aware). Props are JSON-serializable.
+
+- `code`: string (required) — the source to render
+- `language?`: string (default `"tsx"`) — Shiki language id
+- `filename?`: string — shown in the header (falls back to `language`)
+- `showLineNumbers?`: boolean (default false)
+- `scrollable?`: boolean (default false) — constrain height and scroll
+- `maxHeight?`: number (default 400) — px cap when `scrollable`
+- `highlightLines?`: number[] — 1-based lines to highlight
+
+```mdx
+<CodeBlockCopy
+  filename="config.ts"
+  language="typescript"
+  showLineNumbers
+  code={`export const answer = 42;`}
+/>
+```
+
+### MultiFileCodeBlock
+
+Tabbed code block with one tab per file (each tab has its own copy button). Props are JSON-serializable.
+
+- `files`: `FileEntry[]` (required), where `FileEntry` is `{ filename: string; code: string; language?: string }`
+- `showLineNumbers?`, `scrollable?`: boolean (default false)
+- `maxHeight?`: number (default 400)
+
+```mdx
+<MultiFileCodeBlock
+  files={[
+    { filename: 'button.tsx', language: 'tsx', code: `export const Button = () => null;` },
+    { filename: 'button.css', language: 'css', code: `.btn { padding: 0.5rem; }` },
+  ]}
+/>
+```
+
+### LanguageTabsCodeBlock
+
+Tabbed code block with one tab per language — the same snippet across `curl`, JavaScript, Python, etc. Each tab shows a filename header and copy button. Props are JSON-serializable.
+
+- `tabs`: `LanguageTab[]` (required), where `LanguageTab` is `{ label: string; filename: string; code: string; language?: string }`
+- `showLineNumbers?`, `scrollable?`: boolean (default false)
+- `maxHeight?`: number (default 400)
+
+```mdx
+<LanguageTabsCodeBlock
+  scrollable
+  maxHeight={280}
+  tabs={[
+    { label: 'cURL', filename: 'req.sh', language: 'bash', code: `curl https://api.example.com` },
+    { label: 'Python', filename: 'req.py', language: 'python', code: `import requests` },
+  ]}
 />
 ```
 
@@ -277,6 +336,6 @@ A grouped, progress-tracking quiz. Each question is a discriminated union by `ty
 
 ## Verify
 
-- Every component tag used is one of the twelve above (Mermaid via fenced block, never `<Card>` as content).
+- Every component tag used is one of the fifteen above (Mermaid via fenced block, never `<Card>` as content).
 - Required props are present (e.g. `SingleChoiceQuestion` needs `id`, `prompt`, `choices`, `correct`).
 - Component-heavy pages use the `.mdx` extension.

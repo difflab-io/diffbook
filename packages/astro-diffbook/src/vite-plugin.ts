@@ -64,6 +64,28 @@ function findAsset(name: string, dirs: string[], existsFn: (p: string) => boolea
   return undefined;
 }
 
+// Script/style extensions Vite compiles into ES modules. The dev middleware must
+// NOT intercept these — a manim scene `<contentRoot>/.assets/foo.ts` is BOTH a bare
+// asset (favicon-style) and a source module dynamically imported by the
+// `virtual:diffbook/animations` glob (`import("/book/.assets/foo.ts")`). Piping the
+// raw file would answer that import with untransformed TypeScript and no JS MIME
+// type, so the browser rejects it ("Failed to fetch dynamically imported module").
+// Letting these fall through to Vite yields transformed, MIME-correct JS with the
+// scene's `manim-web` imports resolved.
+const MODULE_EXTS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']);
+
+/**
+ * True when the dev middleware may serve this request as a raw bare-filename asset
+ * (favicon/logo/cover images, fonts, etc.). Requests for source modules — by
+ * extension, or carrying a Vite module query such as `?import`/`?url`/`?raw`/`?worker`
+ * — are left for Vite's transform pipeline so dynamic `import()`s resolve correctly.
+ */
+export function isServableAsset(pathname: string, search: string): boolean {
+  // Any Vite module query means "give me the transformed module", not a raw file.
+  if (/[?&](import|url|raw|worker|sharedworker|inline)\b/.test(search)) return false;
+  return !MODULE_EXTS.has(extname(pathname).toLowerCase());
+}
+
 /**
  * Dev-only Vite plugin that resolves `/pagefind/pagefind.js` to a no-op stub. Pagefind's
  * runtime bundle is produced by the post-build indexing step and does not exist during
@@ -141,6 +163,10 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
         for (const name of readdirSync(dir)) {
           const src = join(dir, name);
           if (!existsSync(src) || !statSync(src).isFile()) continue; // assets are flat files
+          // Skip source modules (manim scene .ts/.js): Vite already bundles them into
+          // hashed chunks via the virtual:diffbook/animations glob. Copying the raw
+          // source would leave an unused, unminified .ts/.js file in the output.
+          if (MODULE_EXTS.has(extname(name).toLowerCase())) continue;
           const dest = join(outDir, name);
           if (existsSync(dest)) continue; // publicDir output wins (back-compat)
           mkdirSync(dirname(dest), { recursive: true });
@@ -152,9 +178,14 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
       server.watcher.add([contentDir, yamlPath, diffbookDir]);
       // Serve bare-filename assets from the extra dirs (publicDir is served natively).
       server.middlewares.use((req, res, next) => {
-        const url = req.url?.split('?')[0];
-        if (!url || url === '/') return next();
-        const name = basename(decodeURIComponent(url));
+        if (!req.url || req.url === '/') return next();
+        const qIndex = req.url.indexOf('?');
+        const pathname = qIndex === -1 ? req.url : req.url.slice(0, qIndex);
+        const search = qIndex === -1 ? '' : req.url.slice(qIndex);
+        // Source modules (scene .ts/.js, `?import`/`?url` requests) belong to Vite's
+        // transform pipeline — never shadow them with the raw file (see isServableAsset).
+        if (!isServableAsset(pathname, search)) return next();
+        const name = basename(decodeURIComponent(pathname));
         const file = findAsset(name, extraAssetDirs);
         if (!file) return next();
         const type = CONTENT_TYPES[extname(file).toLowerCase()];
@@ -194,7 +225,7 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
         return resolveComponent(name, cwd);
       }
       // Resolve `manim-web` and `manim-web/*` bare specifiers through diffbook-ui's
-      // dependency tree. Scene scripts in the user's docs dir import from manim-web
+      // dependency tree. Scene scripts in the user's content dir import from manim-web
       // but it's only a dep of diffbook-ui — pnpm strict isolation prevents direct
       // resolution from the project root. This alias makes it resolvable.
       if (id === 'manim-web' || id.startsWith('manim-web/')) {

@@ -18,4 +18,6 @@ export type {
   OnThisPageProps,
   CodeBlockProps,
   SearchProps,
+  FileEntry,
+  LanguageTab,
 } from 'diffbook-ui';

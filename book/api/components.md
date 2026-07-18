@@ -57,6 +57,75 @@ Semantic `<figure>` with `<figcaption>` for captioned images.
   caption="Figure 1. The request lifecycle." credit="Author" />
 ```
 
+### CodeBlockCopy
+
+Single code block with a filename header and a copy-to-clipboard button (shadcn `code-block-02`). Shiki-highlighted, theme-aware, and lazy-loaded only on pages that use it.
+
+**Default for plain fences.** A remark plugin rewrites every plain fenced ` ``` ` block (in both `.md` and `.mdx`) into a `CodeBlockCopy` island automatically, so you rarely write the tag by hand. The fence's `title=`/`filename=` meta becomes the header (` ```ts title="config.ts" `). Use the explicit tag below only for `showLineNumbers`, `highlightLines`, or `scrollable`. (` ```mermaid ` fences are the exception -- they render as diagrams.)
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | string | -- (required) | The source code to render. |
+| `language` | string | `"tsx"` | Shiki language id. |
+| `filename` | string | -- | Filename shown in the header (falls back to `language`). |
+| `showLineNumbers` | boolean | `false` | Show a line-number gutter. |
+| `scrollable` | boolean | `false` | Constrain height and scroll vertically. |
+| `maxHeight` | number | `400` | Max height in px when `scrollable`. |
+| `highlightLines` | number[] | -- | 1-based line numbers to highlight. |
+
+```mdx
+<CodeBlockCopy
+  filename="config.ts"
+  language="typescript"
+  showLineNumbers
+  code={`export const answer = 42;`}
+/>
+```
+
+### MultiFileCodeBlock
+
+Tabbed code block with one tab per file (shadcn `code-block-05`). Each tab has its own copy button. Lazy-loaded.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `files` | `FileEntry[]` | -- (required) | One tab per file. |
+| `showLineNumbers` | boolean | `false` | Show a line-number gutter. |
+| `scrollable` | boolean | `false` | Constrain height and scroll vertically. |
+| `maxHeight` | number | `400` | Max height in px when `scrollable`. |
+
+`FileEntry` is `{ filename: string, code: string, language?: string }`.
+
+```mdx
+<MultiFileCodeBlock
+  files={[
+    { filename: "button.tsx", language: "tsx", code: `export const Button = () => null;` },
+    { filename: "button.css", language: "css", code: `.btn { padding: 0.5rem; }` },
+  ]}
+/>
+```
+
+### LanguageTabsCodeBlock
+
+Tabbed code block with one tab per language (shadcn `code-block-06`) -- the same snippet in `curl`, JavaScript, Python, etc. Each tab shows a filename header and copy button. Lazy-loaded.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tabs` | `LanguageTab[]` | -- (required) | One tab per language. |
+| `showLineNumbers` | boolean | `false` | Show a line-number gutter. |
+| `scrollable` | boolean | `false` | Constrain height and scroll vertically. |
+| `maxHeight` | number | `400` | Max height in px when `scrollable`. |
+
+`LanguageTab` is `{ label: string, filename: string, code: string, language?: string }`.
+
+```mdx
+<LanguageTabsCodeBlock
+  tabs={[
+    { label: "cURL", filename: "req.sh", language: "bash", code: `curl https://api.example.com` },
+    { label: "Python", filename: "req.py", language: "python", code: `import requests` },
+  ]}
+/>
+```
+
 ### Chart
 
 Interactive, theme-aware chart powered by Recharts. Lazy-loaded only on pages that use it. Colors default to `var(--chart-1)` through `var(--chart-5)`.

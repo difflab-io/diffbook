@@ -1,5 +1,8 @@
 import { Bookmark } from './components/Bookmark.js';
 import { Chart } from './components/Chart.js';
+import { CodeBlockCopy } from './components/CodeBlockCopy.js';
+import { LanguageTabsCodeBlock } from './components/LanguageTabsCodeBlock.js';
+import { MultiFileCodeBlock } from './components/MultiFileCodeBlock.js';
 import { Manim } from './components/Manim.js';
 import { Figure } from './components/Figure.js';
 import { Mermaid } from './components/Mermaid.js';
@@ -14,9 +17,12 @@ import { YouTube } from './components/YouTube.js';
 export const mdxComponents = {
   Bookmark,
   Chart,
+  CodeBlockCopy,
   Figure,
+  LanguageTabsCodeBlock,
   Manim,
   Mermaid,
+  MultiFileCodeBlock,
   MultipleChoiceQuestion,
   Notice,
   NumericQuestion,

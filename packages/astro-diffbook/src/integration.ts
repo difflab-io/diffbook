@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveOptionsSync, type DiffbookOptions, type DiffbookUserOptions } from './options.js';
+import remarkCodeBlock from './remark-code-block.js';
 import rehypeMermaidBlock from './rehype-mermaid-block.js';
 import { resolveThemeNames } from './theme.js';
 import { diffbookVitePlugin, pagefindDevStub } from './vite-plugin.js';
@@ -60,6 +61,12 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
               themes: { light: 'github-light', dark: 'github-dark' },
               wrap: true,
             },
+            // remarkCodeBlock (mdast, pre-Shiki) turns generic ```lang fences
+            // into <CodeBlockCopy> islands, preserving the fence's title/meta as
+            // the filename (the meta is discarded by the time Shiki runs). It
+            // skips ```mermaid fences, which rehypeMermaidBlock then consumes
+            // post-Shiki into <Mermaid>.
+            remarkPlugins: [remarkCodeBlock],
             rehypePlugins: [rehypeMermaidBlock],
           },
           vite: {

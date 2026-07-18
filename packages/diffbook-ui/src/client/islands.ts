@@ -46,6 +46,10 @@ const ISLAND_LOADERS: Record<string, () => Promise<{ default: React.ComponentTyp
   MultipleChoiceQuestion: () =>
     import('../components/Quiz.impl.js').then((m) => ({ default: m.StandaloneMultipleChoice })),
   NumericQuestion: () => import('../components/Quiz.impl.js').then((m) => ({ default: m.StandaloneNumericQuestion })),
+  CodeBlockCopy: () => import('../components/CodeBlocks.impl.js').then((m) => ({ default: m.CodeBlockCopy })),
+  MultiFileCodeBlock: () => import('../components/CodeBlocks.impl.js').then((m) => ({ default: m.MultiFileCodeBlock })),
+  LanguageTabsCodeBlock: () =>
+    import('../components/CodeBlocks.impl.js').then((m) => ({ default: m.LanguageTabsCodeBlock })),
 };
 
 async function boot(): Promise<void> {
