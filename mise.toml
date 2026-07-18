@@ -42,11 +42,15 @@ description = "Run the diffbook CLI"
 depends     = ["build"]
 run         = "node packages/diffbook/bin/diffbook.js"
 
+[tasks.test-skill]
+description = "Validate the in-repo diffbook agent skill structure (bats)"
+run         = "bats test/skill-structure.bats"
+
 [tasks.test]
 description = "Run every package's test suite"
 # Build first: astro-diffbook consumes the diffbook-ui workspace package, whose
 # emitted types/dist must exist before its tests and typecheck resolve them.
-depends     = ["build"]
+depends     = ["build", "test-skill"]
 run         = "pnpm -r test"
 
 [tasks.lint]

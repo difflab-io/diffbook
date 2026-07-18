@@ -9,7 +9,7 @@
 @source '../**/*.{astro,svelte,ts,tsx,js,jsx,md,mdx,html}';
 /* NOTE: diffbook-ui's src is scanned via an ABSOLUTE @source injected into the
    composed cache stylesheet (vite-plugin.ts writeThemeCss → theme.ts). It is NOT a
-   relative @source here on purpose: after `diffbook eject app` this file lives at
+   relative @source here on purpose: after `diffbook export app` this file lives at
    .diffbook/app/styles/, from where a relative path to diffbook-ui/src can't resolve. */
 
 /* Typography for rendered markdown content (the `prose` classes on the doc article).

@@ -6,7 +6,7 @@ import { FileSystem } from '@effect/platform';
 import { NodeContext } from '@effect/platform-node';
 import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
-import { runEject, SLOT_COMPONENTS } from '../src/commands/eject.js';
+import { runExport, SLOT_COMPONENTS } from '../src/commands/export.js';
 
 // The real shipped app dir (../astro-diffbook/src/app relative to this package).
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -14,7 +14,7 @@ const SHIPPED_APP = resolve(HERE, '..', '..', 'astro-diffbook', 'src', 'app');
 
 // Build a fake astro-diffbook + diffbook-ui package layout under a temp dir.
 function makeFixture() {
-  const root = mkdtempSync(join(tmpdir(), 'diffbook-eject-'));
+  const root = mkdtempSync(join(tmpdir(), 'diffbook-export-'));
   const astroRoot = join(root, 'astro-diffbook');
   const uiRoot = join(root, 'diffbook-ui');
   const cwd = join(root, 'project');
@@ -39,13 +39,13 @@ function makeFixture() {
 const run = (eff: Effect.Effect<string[], unknown, NodeContext.NodeContext>) =>
   Effect.runPromise(eff.pipe(Effect.provide(NodeContext.layer)) as Effect.Effect<string[]>);
 
-describe('runEject', () => {
+describe('runExport', () => {
   it('copies app routes + layout into .diffbook/app', async () => {
     const { cwd, roots } = makeFixture();
     const copied = await run(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        return yield* runEject(fs, cwd, roots, ['app'], false);
+        return yield* runExport(fs, cwd, roots, ['app'], false);
       }),
     );
     expect(existsSync(join(cwd, '.diffbook', 'app', 'routes', 'index.astro'))).toBe(true);
@@ -59,7 +59,7 @@ describe('runEject', () => {
     const copied = await run(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        return yield* runEject(fs, cwd, roots, ['components'], false);
+        return yield* runExport(fs, cwd, roots, ['components'], false);
       }),
     );
     for (const name of SLOT_COMPONENTS) {
@@ -77,7 +77,7 @@ describe('runEject', () => {
     const first = await run(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        return yield* runEject(fs, cwd, roots, ['components'], false);
+        return yield* runExport(fs, cwd, roots, ['components'], false);
       }),
     );
     // Navbar was skipped, so it was not among the copied files and keeps its content.
@@ -87,7 +87,7 @@ describe('runEject', () => {
     const forced = await run(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        return yield* runEject(fs, cwd, roots, ['components'], true);
+        return yield* runExport(fs, cwd, roots, ['components'], true);
       }),
     );
     // With --force, Navbar is overwritten with the shipped default.
@@ -116,12 +116,12 @@ function importSpecifiers(source: string): string[] {
   return specs;
 }
 
-// Guards the BLOCKING eject regression: a shipped app file that imports via a
-// deep-relative path OUT of `src/app` (e.g. `../../assets.js`) breaks after eject,
-// because eject copies only `src/app` → `.diffbook/app`, so `../../` then points at
-// `.diffbook/*` where the module doesn't exist. The ejected app must build, so every
-// relative import in the ejected files must resolve to a path that still exists post-eject.
-describe('ejected app imports resolve post-eject', () => {
+// Guards the BLOCKING export regression: a shipped app file that imports via a
+// deep-relative path OUT of `src/app` (e.g. `../../assets.js`) breaks after export,
+// because export copies only `src/app` → `.diffbook/app`, so `../../` then points at
+// `.diffbook/*` where the module doesn't exist. The exported app must build, so every
+// relative import in the exported files must resolve to a path that still exists post-export.
+describe('exported app imports resolve post-export', () => {
   it('no shipped app file escapes app/ via a relative import', () => {
     // Runs against the REAL shipped app dir, not the fixture — that's where the bug lives.
     const files = walkSync(SHIPPED_APP).filter((f) => /\.(astro|ts|tsx)$/.test(f));
@@ -135,13 +135,13 @@ describe('ejected app imports resolve post-eject', () => {
         if (!target.startsWith(SHIPPED_APP)) escapes.push(`${file}: ${spec}`);
       }
     }
-    expect(escapes, `relative imports leaving src/app break after eject:\n${escapes.join('\n')}`).toEqual([]);
+    expect(escapes, `relative imports leaving src/app break after export:\n${escapes.join('\n')}`).toEqual([]);
   });
 
-  it('ejected files keep the same import specifiers as the source (copy is verbatim)', async () => {
+  it('exported files keep the same import specifiers as the source (copy is verbatim)', async () => {
     const { cwd, roots } = makeFixture();
     // Seed the fixture app files with realistic imports: a bare runtime specifier
-    // (stable post-eject) plus an intra-app relative import (copied alongside).
+    // (stable post-export) plus an intra-app relative import (copied alongside).
     const srcApp = join(roots.astroDiffbookRoot, 'src', 'app');
     writeFileSync(
       join(srcApp, 'routes', 'index.astro'),
@@ -150,15 +150,15 @@ describe('ejected app imports resolve post-eject', () => {
     await run(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        return yield* runEject(fs, cwd, roots, ['app'], false);
+        return yield* runExport(fs, cwd, roots, ['app'], false);
       }),
     );
-    const ejected = readFileSync(join(cwd, '.diffbook', 'app', 'routes', 'index.astro'), 'utf8');
-    const specs = importSpecifiers(ejected);
+    const exported = readFileSync(join(cwd, '.diffbook', 'app', 'routes', 'index.astro'), 'utf8');
+    const specs = importSpecifiers(exported);
     // Bare specifier survives; intra-app relative still points at a copied sibling.
     expect(specs).toContain('astro-diffbook/runtime');
     expect(existsSync(join(cwd, '.diffbook', 'app', 'layouts', 'DocsLayout.astro'))).toBe(true);
-    // No relative import escapes the ejected app tree.
+    // No relative import escapes the exported app tree.
     const appRoot = join(cwd, '.diffbook', 'app');
     for (const spec of specs) {
       if (!spec.startsWith('.')) continue;

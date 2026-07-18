@@ -3,7 +3,7 @@ import { Args, Command } from '@effect/cli';
 import { NodeContext, NodeRuntime } from '@effect/platform-node';
 import { Console, Effect } from 'effect';
 import { init } from './commands/init.js';
-import { eject } from './commands/eject.js';
+import { exportCmd } from './commands/export.js';
 
 const VERSION = '0.1.0';
 
@@ -34,7 +34,7 @@ const build = Command.make('build', { args: passthrough }, ({ args }) =>
   }),
 );
 
-const cli = Command.make('diffbook').pipe(Command.withSubcommands([init, eject, dev, build]));
+const cli = Command.make('diffbook').pipe(Command.withSubcommands([init, exportCmd, dev, build]));
 
 const run = Command.run(cli, { name: 'diffbook', version: VERSION });
 
