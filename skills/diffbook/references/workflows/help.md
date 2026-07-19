@@ -28,6 +28,8 @@ diffbook ships two npm packages:
 
 The `diffbook-ui` package provides the React components (both the layout slot components and the MDX content components). Your repository stays content-only: write markdown in `book/`, pick a theme, ship.
 
+- The content-root option is `contentPath` (default `./book`). The old `0.7.0` name `docs` is a deprecated alias that still resolves to `contentPath` with a one-time warning.
+
 ## CLI verbs (exactly four)
 
 | Command                    | Description                                                                                                                              |

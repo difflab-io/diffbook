@@ -10,7 +10,8 @@
  *
  * ## Scene authoring
  *
- * Scene scripts live in `<docsDir>/_animations/*.{ts,js}` and export a default
+ * Scene scripts are discovered from `.diffbook/assets`, `<contentRoot>/.assets`,
+ * or (legacy) `<contentRoot>/_animations` (`*.{ts,js}`) and export a default
  * async function that receives a `Scene`:
  *
  * ```ts
@@ -59,7 +60,9 @@ export default function ManimImpl({ scene, width = 800, height = 450, caption }:
       const loader = registry[scene] as SceneLoader | undefined;
       if (!loader) {
         const available = Object.keys(registry).join(', ') || '(none)';
-        return fail(`Animation "${scene}" not found in the _animations directory. Available: ${available}`);
+        return fail(
+          `Animation "${scene}" not found in the scene directories (.diffbook/assets, <contentRoot>/.assets, or legacy <contentRoot>/_animations). Available: ${available}`,
+        );
       }
 
       try {

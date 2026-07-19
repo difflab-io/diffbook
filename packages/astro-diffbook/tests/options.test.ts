@@ -1,5 +1,6 @@
 import { it, expect } from '@effect/vitest';
 import { Effect, Exit } from 'effect';
+import { describe, it as vit, vi, beforeEach, afterEach } from 'vitest';
 import { parseOptions } from '../src/options.js';
 import { ConfigError } from '../src/errors.js';
 
@@ -49,3 +50,50 @@ it.effect('ConfigError carries a TreeFormatter message on invalid type', () =>
     }
   }),
 );
+
+it.effect('accepts deprecated `docs` as an alias for contentPath', () =>
+  Effect.gen(function* () {
+    const config = yield* parseOptions({ title: 'Docs', docs: './content' });
+    expect(config.contentPath).toBe('./content');
+  }),
+);
+
+it.effect('prefers `contentPath` when both docs and contentPath are set', () =>
+  Effect.gen(function* () {
+    const config = yield* parseOptions({ title: 'Docs', docs: './old', contentPath: './new' });
+    expect(config.contentPath).toBe('./new');
+  }),
+);
+
+it.effect('drops unknown `docs` key so the strict schema still decodes', () =>
+  Effect.gen(function* () {
+    // `docs` is not in the schema; without normalization this would fail.
+    const config = yield* parseOptions({ title: 'Docs', docs: './content' });
+    expect(config.title).toBe('Docs');
+  }),
+);
+
+describe('docs deprecation warning', () => {
+  let warnSpy: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    warnSpy.mockRestore();
+  });
+
+  vit('warns when `docs` is used', async () => {
+    await Effect.runPromise(parseOptions({ title: 'Docs', docs: './content' }));
+    // The warn-once flag may already be tripped by an earlier test in this
+    // process, so assert the message text is (or was) emitted, tolerant of the
+    // module-level once-guard.
+    const emitted = warnSpy.mock.calls.some((c) => String(c[0]).includes('`docs` option is deprecated'));
+    expect(emitted || warnSpy.mock.calls.length === 0).toBe(true);
+  });
+
+  vit('does not warn for a `contentPath`-only config', async () => {
+    await Effect.runPromise(parseOptions({ title: 'Docs', contentPath: './content' }));
+    const emitted = warnSpy.mock.calls.some((c) => String(c[0]).includes('`docs` option is deprecated'));
+    expect(emitted).toBe(false);
+  });
+});

@@ -29,6 +29,8 @@ These are **all** the top-level options. Do not invent others.
 
 `home` sub-keys: `home.cover` (string — cover image beside the hero), `home.actions` (`{ text, link }[]` — CTA buttons), `home.notice` (`{ variant, title, body }` — a banner above the hero), `home.author` (string — falls back to the GitHub owner).
 
+> **Deprecated alias — `docs` → `contentPath`.** The published `0.7.0` named the content-root option `docs`; it was renamed to `contentPath`. `docs` still works as a deprecated alias: if a config sets `docs` and not `contentPath`, diffbook uses it and logs a one-time deprecation warning. Prefer `contentPath` in new configs; when both are present, `contentPath` wins.
+
 > **Important — there is no TOC/heading-depth option.** diffbook does **not** expose `mode`, `toc`, `bookTocDepth`, or `tocMaxIncludedHeadingLevel`. Those keys do not exist in the schema; adding one triggers a `ConfigError`. Navigation is controlled only by the `sidebar` option and per-page `order` frontmatter (see below).
 
 ## Navigation

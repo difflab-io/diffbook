@@ -1,3 +1,6 @@
+/* KaTeX stylesheet for rendered math (\(…\) / \[…\]). Bare specifier so it
+   resolves via Vite's dep graph under pnpm and survives `diffbook export app`. */
+@import 'katex/dist/katex.min.css';
 @import 'tailwindcss';
 
 /* Scan the injected app (components/layouts/routes) for utility classes. This MUST

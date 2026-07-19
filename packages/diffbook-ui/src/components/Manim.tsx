@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Island } from '../lib/island.js';
 
 export interface ManimProps {
-  /** Name of the scene script (basename without extension) from `<docsDir>/_animations/`. */
+  /** Name of the scene script (basename, no extension) from `.diffbook/assets`, `<contentRoot>/.assets`, or (legacy) `<contentRoot>/_animations`. */
   scene: string;
   /** Canvas width in pixels. Default 800. */
   width?: number;
