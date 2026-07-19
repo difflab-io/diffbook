@@ -1,3 +1,9 @@
+## [0.9.1](https://github.com/cloudvoyant/diffbook/compare/v0.9.0...v0.9.1) (2026-07-19)
+
+### Bug Fixes
+
+* run project-local astro in dev/build instead of npx ([f972328](https://github.com/cloudvoyant/diffbook/commit/f9723283dd2164fa729cc6a61c3836d9557cb590))
+
 ## [0.9.0](https://github.com/cloudvoyant/diffbook/compare/v0.8.0...v0.9.0) (2026-07-18)
 
 ### Features
