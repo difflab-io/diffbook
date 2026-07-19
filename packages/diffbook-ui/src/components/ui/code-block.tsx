@@ -1,7 +1,7 @@
 'use client';
 
-import { codeToHtml } from 'shiki/bundle/web';
-import type { BundledLanguage } from 'shiki/bundle/web';
+import { codeToHtml } from 'shiki/bundle/full';
+import type { BundledLanguage } from 'shiki/bundle/full';
 import { Check, Copy, FileCode2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -70,29 +70,52 @@ export interface LanguageTab {
 
 // -- Shiki renderer --
 
+// Escape a string for safe injection into the plaintext fallback markup below.
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Fallback for a language Shiki does not know (or any highlight failure): render
+// the raw code as escaped plaintext, preserving the `.shiki`/`.line` hooks so the
+// wrapper's line-number and highlight CSS still applies. Never throws — this
+// replaces the uncaught client-side `ShikiError` that otherwise cascades into a
+// PAGEERROR and breaks other page scripts.
+function plaintextFallback(code: string): string {
+  const lines = code
+    .split('\n')
+    .map((l) => `<span class="line">${escapeHtml(l)}</span>`)
+    .join('\n');
+  return `<pre class="shiki" tabindex="-1"><code>${lines}</code></pre>`;
+}
+
 async function renderCode(code: string, language: string, highlightLines?: number[]): Promise<string> {
-  return codeToHtml(code, {
-    lang: language as BundledLanguage,
-    themes: { light: 'github-light', dark: 'github-dark' },
-    tabindex: false,
-    transformers: [
-      {
-        pre(node) {
-          // Strip shiki's inline background-color so the wrapper's bodyClassName shows through
-          if (node.properties?.['style']) {
-            node.properties['style'] = (node.properties['style'] as string)
-              .replace(/background-color:\s*[^;]+;?\s*/gi, '')
-              .replace(/--shiki-dark-bg:\s*[^;]+;?\s*/gi, '');
-          }
+  try {
+    return await codeToHtml(code, {
+      lang: language as BundledLanguage,
+      themes: { light: 'github-light', dark: 'github-dark' },
+      tabindex: false,
+      transformers: [
+        {
+          pre(node) {
+            // Strip shiki's inline background-color so the wrapper's bodyClassName shows through
+            if (node.properties?.['style']) {
+              node.properties['style'] = (node.properties['style'] as string)
+                .replace(/background-color:\s*[^;]+;?\s*/gi, '')
+                .replace(/--shiki-dark-bg:\s*[^;]+;?\s*/gi, '');
+            }
+          },
+          line(node, line) {
+            if (highlightLines?.includes(line)) {
+              this.addClassToHast(node, 'line-highlighted');
+            }
+          },
         },
-        line(node, line) {
-          if (highlightLines?.includes(line)) {
-            this.addClassToHast(node, 'line-highlighted');
-          }
-        },
-      },
-    ],
-  });
+      ],
+    });
+  } catch {
+    // Unknown language or any Shiki error → escaped-plaintext <pre>, never throw.
+    return plaintextFallback(code);
+  }
 }
 
 // -- Copy button --

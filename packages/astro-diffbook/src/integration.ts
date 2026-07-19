@@ -106,14 +106,70 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
               //     `/with-selector`; without this it would rely solely on the dev
               //     optimizer discovering it). React has no native selector variant, so
               //     the shim implements the canonical reference impl.
-              // Because these aliases cover the whole chain, no optimizeDeps.include is
-              // needed — Vite discovers the rest of the graph (recharts, react-redux, …)
-              // through the diffbook-ui import graph and pre-bundles it on demand.
+              // These aliases cover the whole use-sync-external-store chain. The
+              // rest of the client graph (recharts, react-redux, react-dom/client,
+              // mermaid, …) is NOT reliably auto-discovered in a real consumer —
+              // it is reached only via lazy import() or through the noExternal
+              // diffbook-ui package — so it is pinned explicitly in
+              // optimizeDeps.include below (see CLO-16).
               alias: [
                 { find: /^use-sync-external-store\/shim\/with-selector(\.js)?$/, replacement: usseShim },
                 { find: /^use-sync-external-store\/shim(\.js)?$/, replacement: usseShim },
                 { find: /^use-sync-external-store\/with-selector(\.js)?$/, replacement: usseShim },
                 { find: /^use-sync-external-store(\.js)?$/, replacement: usseShim },
+              ],
+            },
+            // Pre-bundle diffbook's own client runtime + island CJS deps. In the
+            // monorepo Vite auto-discovers most of these through the source graph,
+            // but a REAL (published, non-workspace) consumer reaches them only via
+            // lazy `import()` (mermaid/culori in mermaid-init) or through the
+            // `ssr.noExternal: ['diffbook-ui']` package, which Vite does NOT crawl
+            // for client-optimizer entry points. Un-pre-bundled, their CJS form is
+            // served raw to the browser → `ReferenceError: module is not defined`
+            // (react-dom/client, recharts' CJS subtree) and mermaid stays raw text.
+            // This list is proven in a consumer to make Chart/Quiz/Manim hydrate and
+            // mermaid render. use-sync-external-store is intentionally absent — the
+            // resolve.alias above rewrites it to the native-ESM shim, so its CJS
+            // package never reaches the optimizer.
+            //
+            // BARE vs NESTED entries — package-manager-robust resolution. Vite
+            // resolves a BARE optimizeDeps include from the CONSUMER project root, so
+            // a bare entry only resolves when the package sits in the consumer's
+            // top-level node_modules. Under npm's flat/hoisted store that happens to
+            // hold for astro-diffbook's transitive deps too, but under pnpm's isolated
+            // store the consumer root contains ONLY its direct dep (astro-diffbook) —
+            // mermaid, culori, diffbook-ui, recharts and its CJS subtree all live in
+            // the .pnpm virtual store, unreachable from the root. A bare 'recharts' (or
+            // even 'mermaid'/'culori') then fails and Vite SILENTLY skips it ("Failed
+            // to resolve dependency"), regressing CLO-16 with no error. Even the
+            // reviewer-suggested 'diffbook-ui > recharts' fails, because 'diffbook-ui'
+            // is likewise not at the consumer root under pnpm.
+            //
+            // Fix: root every NESTED chain ('a > b > c') at 'astro-diffbook' — the one
+            // package guaranteed present at the consumer root under BOTH npm and pnpm
+            // (it is the consumer's direct dependency). Vite walks each segment from
+            // the previous segment's install location, mirroring Node resolution, so
+            // the whole chain resolves under npm's flat store and pnpm's isolated store
+            // alike. Verified via a real strict-pnpm consumer: with bare entries every
+            // include (mermaid/culori/recharts/…) failed to resolve; rooted at
+            // astro-diffbook, all resolve. Nesting mirrors the real dep tree: recharts
+            // declares react-redux, eventemitter3, decimal.js-light directly, and is a
+            // direct dep of diffbook-ui, which is a direct dep of astro-diffbook.
+            //
+            // react/react-dom (+ subpaths) stay flat: React is the consumer's own
+            // runtime, deduped above, and reliably at the top level under both PMs.
+            optimizeDeps: {
+              include: [
+                'react',
+                'react-dom',
+                'react-dom/client',
+                'react/jsx-runtime',
+                'astro-diffbook > mermaid',
+                'astro-diffbook > culori',
+                'astro-diffbook > diffbook-ui > recharts',
+                'astro-diffbook > diffbook-ui > recharts > react-redux',
+                'astro-diffbook > diffbook-ui > recharts > eventemitter3',
+                'astro-diffbook > diffbook-ui > recharts > decimal.js-light',
               ],
             },
             // diffbook-ui is a plain ESM React lib whose transitive deps

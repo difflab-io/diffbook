@@ -93,11 +93,24 @@ export async function fetchOg(url: string, cwd: string): Promise<OgCard> {
         favicon = undefined;
       }
     }
+    // open-graph-scraper can return a page-relative og:image (e.g. `lengyel.jpg`).
+    // Bookmark renders it verbatim as `<img src>`, so absolutize it against the
+    // page URL — otherwise it 404s on the docs origin (same as favicon above).
+    // Guard against a malformed value throwing; this module must never fail the build.
+    let image: string | undefined;
+    const rawImage = result.ogImage?.[0]?.url;
+    if (rawImage) {
+      try {
+        image = new URL(rawImage, url).href;
+      } catch {
+        image = undefined;
+      }
+    }
     const card: OgCard = {
       url,
       title: result.ogTitle,
       description: result.ogDescription,
-      image: result.ogImage?.[0]?.url,
+      image,
       siteName: result.ogSiteName,
       favicon,
     };
