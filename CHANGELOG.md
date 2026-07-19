@@ -1,3 +1,9 @@
+## [0.9.2](https://github.com/cloudvoyant/diffbook/compare/v0.9.1...v0.9.2) (2026-07-19)
+
+### Bug Fixes
+
+* math/KaTeX rendering + docs/_animations backward-compat for ed books ([bfd99b7](https://github.com/cloudvoyant/diffbook/commit/bfd99b7ac952de8a8eeaa30a6c28b2abf3d76ed9))
+
 ## [0.9.1](https://github.com/cloudvoyant/diffbook/compare/v0.9.0...v0.9.1) (2026-07-19)
 
 ### Bug Fixes
