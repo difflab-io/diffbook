@@ -33,6 +33,7 @@
     "globals": "^15.0.0",
     "manim-web": "^0.3.24",
     "pagefind": "^1.1.0",
+    "playwright": "^1.48.0",
     "prettier": "^3.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -43,6 +43,12 @@ jobs:
       - name: Run linting
         run: mise run lint
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Dev-smoke (island hydration + mermaid)
+        run: mise run dev-smoke
+
   publish-rc:
     needs: build-and-test
     runs-on: ubuntu-latest
