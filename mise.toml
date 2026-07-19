@@ -42,6 +42,11 @@ description = "Headless-browser hydration smoke test (Quiz + Chart + mermaid; CL
 depends     = ["build"]
 run         = "node scripts/dev-smoke.mjs"
 
+[tasks.consumer-smoke]
+description = "REAL-consumer hydration + highlighter smoke (installs RC, drives astro dev; CLO-16/CLO-17 gate). Run `mise run publish-rc` first (or set CONSUMER_SMOKE_RC)."
+depends     = ["build"]
+run         = "node scripts/consumer-smoke.mjs"
+
 [tasks.run]
 description = "Run the diffbook CLI"
 depends     = ["build"]

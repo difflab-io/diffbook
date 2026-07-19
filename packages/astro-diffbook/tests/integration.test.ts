@@ -74,9 +74,31 @@ describe('diffbook integration', () => {
 
     const cfg = updateConfig.mock.calls[0]![0];
 
-    // No optimizeDeps.include: the symmetric aliasing below fully covers the CJS
-    // chain, so the (unresolvable-from-root) include list was dropped as noise.
-    expect(cfg.vite.optimizeDeps).toBeUndefined();
+    // optimizeDeps.include pins the client-runtime + island CJS deps so a real
+    // (non-workspace) consumer pre-bundles them (CLO-16). use-sync-external-store
+    // is intentionally absent — the resolve.alias below rewrites it to the shim.
+    const include = cfg.vite.optimizeDeps.include as string[];
+    // React runtime stays flat — it is the consumer's own dep, top-level under any PM.
+    for (const dep of ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime']) {
+      expect(include, `expected optimizeDeps.include to contain ${dep}`).toContain(dep);
+    }
+    // Transitive-only deps are rooted at astro-diffbook so Vite resolves them under
+    // pnpm's isolated store (bare / diffbook-ui-rooted entries fail there — CLO-16).
+    for (const dep of [
+      'astro-diffbook > mermaid',
+      'astro-diffbook > culori',
+      'astro-diffbook > diffbook-ui > recharts',
+      'astro-diffbook > diffbook-ui > recharts > react-redux',
+      'astro-diffbook > diffbook-ui > recharts > eventemitter3',
+      'astro-diffbook > diffbook-ui > recharts > decimal.js-light',
+    ]) {
+      expect(include, `expected optimizeDeps.include to contain ${dep}`).toContain(dep);
+    }
+    // No BARE transitive-only entry (would silently fail to resolve under pnpm).
+    for (const bare of ['recharts', 'react-redux', 'eventemitter3', 'decimal.js-light', 'mermaid', 'culori']) {
+      expect(include, `bare '${bare}' must be nested under astro-diffbook`).not.toContain(bare);
+    }
+    expect(include.some((d) => d.startsWith('use-sync-external-store'))).toBe(false);
 
     // ssr.noExternal for diffbook-ui is preserved.
     expect(cfg.vite.ssr.noExternal).toContain('diffbook-ui');
