@@ -54,6 +54,17 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
         injectRoute({ pattern: '/', entrypoint: routeEntry('index.astro'), prerender: true });
         injectRoute({ pattern: '/[...slug]', entrypoint: routeEntry('[...slug].astro'), prerender: true });
 
+        // Absolute path to the built native-ESM shim for use-sync-external-store
+        // (see src/shims). Module builds to dist/integration.js, so the shim sits
+        // at dist/shims/use-sync-external-store-shim.js.
+        //
+        // This aliasing is a DEV-SERVER concern only. The production build has no
+        // equivalent because Rollup (@rollup/plugin-commonjs, run by Astro/Vite at
+        // build time) converts the CJS use-sync-external-store package to ESM up
+        // front, so prod islands never receive the un-pre-bundled CJS module that
+        // breaks hydration in `astro dev`.
+        const usseShim = resolve(HERE, 'shims', 'use-sync-external-store-shim.js');
+
         updateConfig({
           // Serve the user's committed brand assets (.diffbook/public/{favicon,logo}.svg)
           // at `<base>/<name>` — resolveAsset() maps `public/favicon.svg` → `<base>/favicon.svg`.
@@ -83,6 +94,27 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
             // view-transition navigation.
             resolve: {
               dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+              // React 19 has native useSyncExternalStore, so the CJS package
+              // (use-sync-external-store@1.x, `module.exports = require(...)`) is
+              // unnecessary and — served un-pre-bundled to the browser — throws
+              // "module is not defined" / missing `useSyncExternalStore` export.
+              // Alias ALL FOUR CJS entrypoints to the native-ESM shim so no
+              // use-sync-external-store CJS subpath can reach the browser:
+              //   - `.` and `/shim` re-export React 19's native useSyncExternalStore.
+              //   - `/with-selector` and `/shim/with-selector` re-export the selector
+              //     variant (react-redux, bundled in recharts v3, imports the NON-shim
+              //     `/with-selector`; without this it would rely solely on the dev
+              //     optimizer discovering it). React has no native selector variant, so
+              //     the shim implements the canonical reference impl.
+              // Because these aliases cover the whole chain, no optimizeDeps.include is
+              // needed — Vite discovers the rest of the graph (recharts, react-redux, …)
+              // through the diffbook-ui import graph and pre-bundles it on demand.
+              alias: [
+                { find: /^use-sync-external-store\/shim\/with-selector(\.js)?$/, replacement: usseShim },
+                { find: /^use-sync-external-store\/shim(\.js)?$/, replacement: usseShim },
+                { find: /^use-sync-external-store\/with-selector(\.js)?$/, replacement: usseShim },
+                { find: /^use-sync-external-store(\.js)?$/, replacement: usseShim },
+              ],
             },
             // diffbook-ui is a plain ESM React lib whose transitive deps
             // (@radix-ui/*, lucide-react, @nanostores/react, cva, …) aren't

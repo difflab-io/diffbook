@@ -54,4 +54,46 @@ describe('diffbook integration', () => {
     expect(isExternal('/some/other/module.js')).toBe(false);
     expect(addWatchFile).toHaveBeenCalled();
   });
+
+  it('aliases every CJS use-sync-external-store subpath to the native-ESM shim (CLO-14)', () => {
+    const core = getCore();
+    const injectRoute = vi.fn();
+    const injectScript = vi.fn();
+    const updateConfig = vi.fn();
+    const addWatchFile = vi.fn();
+    const setup = core.hooks['astro:config:setup']!;
+    setup({
+      command: 'dev',
+      injectRoute,
+      injectScript,
+      updateConfig,
+      addWatchFile,
+      config: { root: pathToFileURL(process.cwd() + '/') },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    const cfg = updateConfig.mock.calls[0]![0];
+
+    // No optimizeDeps.include: the symmetric aliasing below fully covers the CJS
+    // chain, so the (unresolvable-from-root) include list was dropped as noise.
+    expect(cfg.vite.optimizeDeps).toBeUndefined();
+
+    // ssr.noExternal for diffbook-ui is preserved.
+    expect(cfg.vite.ssr.noExternal).toContain('diffbook-ui');
+
+    // resolve.alias points ALL FOUR use-sync-external-store subpaths — `.`,
+    // `/shim`, `/with-selector`, `/shim/with-selector` — at the native-ESM shim,
+    // so no CJS subpath can reach the browser un-pre-bundled.
+    const alias = cfg.vite.resolve.alias as { find: RegExp; replacement: string }[];
+    for (const subpath of [
+      'use-sync-external-store',
+      'use-sync-external-store/shim',
+      'use-sync-external-store/with-selector',
+      'use-sync-external-store/shim/with-selector',
+    ]) {
+      const match = alias.find((a) => a.find.test(subpath));
+      expect(match, `expected an alias matching ${subpath}`).toBeDefined();
+      expect(match!.replacement).toMatch(/use-sync-external-store-shim/);
+    }
+  });
 });

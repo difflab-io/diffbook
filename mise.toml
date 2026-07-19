@@ -37,6 +37,11 @@ description = "Serve this repo's docs with live reload (astro dev + diffbook())"
 depends     = ["build"]
 run         = "pnpm run docs:dev"
 
+[tasks.dev-smoke]
+description = "Headless-browser hydration smoke test (Quiz + Chart + mermaid; CLO-14/CLO-15 gate)"
+depends     = ["build"]
+run         = "node scripts/dev-smoke.mjs"
+
 [tasks.run]
 description = "Run the diffbook CLI"
 depends     = ["build"]
