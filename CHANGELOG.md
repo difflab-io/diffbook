@@ -1,3 +1,9 @@
+## [0.9.3](https://github.com/cloudvoyant/diffbook/compare/v0.9.2...v0.9.3) (2026-07-19)
+
+### Bug Fixes
+
+* pre-bundle CJS deps so React islands hydrate in dev (CLO-14/15) ([987eaf7](https://github.com/cloudvoyant/diffbook/commit/987eaf798eb2ff736de83e86e67b79ab54fb68de))
+
 ## [0.9.2](https://github.com/cloudvoyant/diffbook/compare/v0.9.1...v0.9.2) (2026-07-19)
 
 ### Bug Fixes
