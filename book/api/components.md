@@ -276,7 +276,7 @@ Build-time Open Graph link card. Metadata is fetched and cached at build time --
 
 ### Manim
 
-WebGL animation powered by manim-web. Scene scripts live in one of the asset directories -- `.diffbook/assets/`, `.diffbook/public/`, or `<docsRoot>/.assets/` (`*.{ts,js}`) -- and export a default async function receiving a `Scene`. Lazy-loaded (three.js, katex, and MathJax are code-split).
+WebGL animation powered by manim-web. Scene scripts live in one of the asset directories -- `.diffbook/assets/`, `.diffbook/public/`, `<docsRoot>/.assets/`, or (legacy-supported) `<docsRoot>/_animations/` (top-level or per-module) -- as `*.{ts,js}` and export a default async function receiving a `Scene`. Lazy-loaded (three.js, katex, and MathJax are code-split).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -305,6 +305,19 @@ flowchart TD
   B -->|No| D[End]
 ```
 ````
+
+### Math (KaTeX)
+
+Inline and display LaTeX math is rendered with KaTeX — no component tag or import needed.
+Use `\( … \)` for inline math and `\[ … \]` for display math (do not use `$…$`). Braces
+inside math (`\sqrt{…}`, `\frac{a}{b}`) are supported; delimiters inside code blocks and
+inline code spans are left literal.
+
+```mdx
+Inline \( \sqrt{x^2 + y^2} \) and display:
+
+\[ \frac{n(n+1)}{2} \]
+```
 
 ## Layout Components
 

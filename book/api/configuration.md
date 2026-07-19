@@ -28,6 +28,17 @@ Configuration is the typed options object you pass to `diffbook({...})` in `astr
 | `nav` | array | -- | Top navigation links (`{ text, link }`). |
 | `sidebar` | `"auto"` or array | `"auto"` | Auto-derived tree or explicit `NavNode[]`. |
 
+> **Deprecated alias:** `docs` is a deprecated alias for `contentPath` (the `0.7.0`
+> option name). A config that sets `docs` and not `contentPath` still works and logs a
+> one-time deprecation warning; `contentPath` is canonical and wins when both are set.
+
+## Math (KaTeX)
+
+Pages may include LaTeX math rendered with KaTeX. Use `\( … \)` for inline and
+`\[ … \]` for display math (the `$…$` delimiter is intentionally not used). Braces such
+as `\sqrt{…}` and `\frac{a}{b}` are supported. No configuration is required — the KaTeX
+stylesheet ships with the theme.
+
 ## Home Options
 
 The landing page heading and tagline come from the top-level `title` and `tagline`

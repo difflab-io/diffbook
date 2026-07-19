@@ -68,9 +68,40 @@ export type DiffbookOptions = Schema.Schema.Type<typeof DiffbookConfigSchema>;
 /** The un-decoded (encoded) shape a user writes in astro.config — all defaults optional. */
 export type DiffbookUserOptions = Schema.Schema.Encoded<typeof DiffbookConfigSchema>;
 
+/** Emit the `docs`→`contentPath` deprecation warning at most once per process. */
+let warnedDocsDeprecation = false;
+
+/**
+ * Back-compat shim: the published `0.7.0` named the content-root option `docs`;
+ * it was renamed to `contentPath`. Accept `docs` as a DEPRECATED ALIAS — if a raw
+ * config carries `docs` and no `contentPath`, copy it over so old (and old
+ * `ed`-generated) configs keep working; a one-time warning points to `contentPath`.
+ * The strict schema rejects unknown keys, so `docs` is always removed here.
+ * `contentPath` stays canonical and wins when both are present.
+ */
+function normalizeDeprecatedKeys(raw: unknown): unknown {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const obj = raw as Record<string, unknown>;
+  if (!('docs' in obj)) return raw;
+
+  const { docs, ...rest } = obj;
+  if (!warnedDocsDeprecation) {
+    warnedDocsDeprecation = true;
+    console.warn(
+      'diffbook: the `docs` option is deprecated — rename it to `contentPath`. ' +
+        'Support for `docs` will be removed in a future release.',
+    );
+  }
+  // Only adopt `docs` when `contentPath` is absent and `docs` is a string.
+  if (rest['contentPath'] === undefined && typeof docs === 'string') {
+    return { ...rest, contentPath: docs };
+  }
+  return rest;
+}
+
 /** Decode an already-parsed object (inline options or parsed YAML) into DiffbookOptions. */
 export const parseOptions = (raw: unknown): Effect.Effect<DiffbookOptions, ConfigError> =>
-  Schema.decodeUnknown(DiffbookConfigSchema)(raw).pipe(
+  Schema.decodeUnknown(DiffbookConfigSchema)(normalizeDeprecatedKeys(raw)).pipe(
     Effect.mapError(
       (parseError) =>
         new ConfigError({

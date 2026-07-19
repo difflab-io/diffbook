@@ -9,6 +9,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveOptionsSync, type DiffbookOptions, type DiffbookUserOptions } from './options.js';
 import remarkCodeBlock from './remark-code-block.js';
 import rehypeMermaidBlock from './rehype-mermaid-block.js';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import { resolveThemeNames } from './theme.js';
 import { diffbookVitePlugin, pagefindDevStub } from './vite-plugin.js';
 
@@ -66,8 +68,10 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
             // the filename (the meta is discarded by the time Shiki runs). It
             // skips ```mermaid fences, which rehypeMermaidBlock then consumes
             // post-Shiki into <Mermaid>.
-            remarkPlugins: [remarkCodeBlock],
-            rehypePlugins: [rehypeMermaidBlock],
+            // remarkMath tokenizes the `$`/`$$` math that the Vite pre-transform
+            // produced from `\(…\)`/`\[…\]`; rehypeKatex renders it to KaTeX HTML.
+            remarkPlugins: [remarkCodeBlock, remarkMath],
+            rehypePlugins: [rehypeMermaidBlock, rehypeKatex],
           },
           vite: {
             // Force a SINGLE React instance across the app, diffbook-ui, and its

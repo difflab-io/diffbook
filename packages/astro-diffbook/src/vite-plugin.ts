@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { loadSiteData } from './content.js';
 import type { DiffbookOptions } from './options.js';
+import { preprocessMath } from './preprocess-math.js';
 import { buildThemeStylesCss, resolveThemeNames } from './theme.js';
 import type { SlotName } from './types/index.js';
 
@@ -151,6 +152,16 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
 
   return {
     name: 'diffbook:vite',
+    // Run BEFORE @astrojs/mdx: convert `\(…\)`/`\[…\]` math delimiters in the raw
+    // source to `$`/`$$` so remark-math claims the braces as math and acorn never
+    // sees them (MDX tokenizes `{` as JS at parse time — a remark plugin is too late).
+    enforce: 'pre',
+    transform(code, id) {
+      const path = id.split('?')[0] ?? id;
+      if (!/\.mdx?$/.test(path)) return undefined;
+      const next = preprocessMath(code);
+      return next === code ? undefined : { code: next, map: null };
+    },
     buildStart() {
       writeThemeCss();
     },
@@ -284,11 +295,22 @@ export function diffbookVitePlugin({ config, cwd }: DiffbookVitePluginOptions): 
         // the build output — so a scene script placed there is emitted as a raw `.ts`/`.js`
         // asset in `dist/` in addition to being globbed here. It's still discovered (harmless),
         // but to avoid the stray raw file, put scenes in `.diffbook/assets`, not `.diffbook/public`.
+        //
+        // Legacy-supported dir: `<contentRoot>/_animations` (both top-level and per-module
+        // nested, e.g. `<contentRoot>/03-vectors/_animations/scene.ts`). Older diffbook and
+        // ed-generated books place scenes here, so we keep globbing it for backward-compat.
+        // A single `**/_animations/*.{ts,js}` covers BOTH: picomatch / import.meta.glob `**`
+        // matches zero path segments too, so it already matches the top-level
+        // `<contentRoot>/_animations/*` as well as any nested `<contentRoot>/…/_animations/*`.
+        // This `_animations` pattern comes AFTER the preferred dirs, so on a name clash the
+        // preferred `.assets`/`.diffbook/assets` scene wins (earlier-in-list wins below).
         const rel = (dir: string): string => relative(cwd, dir).split(sep).join('/');
+        const relContentRoot = rel(contentDir);
         const patterns = [
           `/${rel(resolve(diffbookDir, 'assets'))}/*.{ts,js}`,
           `/${rel(resolve(diffbookDir, 'public'))}/*.{ts,js}`,
           `/${rel(resolve(contentDir, '.assets'))}/*.{ts,js}`,
+          `/${relContentRoot}/**/_animations/*.{ts,js}`,
         ];
         return [
           `const groups = [${patterns.map((p) => `import.meta.glob(${JSON.stringify(p)})`).join(', ')}];`,

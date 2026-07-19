@@ -220,7 +220,7 @@ graph TD
 
 ### Manim
 
-Renders a Manim animation from a scene script under `<contentRoot>/_animations/`.
+Renders a Manim animation from a scene script. Scenes are discovered from `.diffbook/assets/`, `<contentRoot>/.assets/`, or (legacy-supported) `<contentRoot>/_animations/` — top-level or per-module (e.g. `<contentRoot>/03-vectors/_animations/scene.ts`).
 
 - `scene`: string (required) — scene script basename (no extension)
 - `width?`: number (default 800)
@@ -326,12 +326,26 @@ A grouped, progress-tracking quiz. Each question is a discriminated union by `ty
 />
 ```
 
+## Math (LaTeX/KaTeX)
+
+diffbook renders LaTeX math with KaTeX. Use the backslash delimiters — **inline** `\( … \)` and **display** `\[ … \]`. **Do not use `$…$`** (the diffbook/`ed` convention forbids it). Braces inside math (`\sqrt{…}`, `\frac{a}{b}`, `\sum_{i=1}^{n}`) work: the source is preprocessed before MDX parses it, so the braces never reach the JSX/acorn parser. Delimiters inside fenced code blocks and inline code spans are left literal.
+
+```mdx
+Inline: the norm is \( \sqrt{x^2 + y^2} \).
+
+Display:
+
+\[ \sum_{i=1}^{n} i = \frac{n(n+1)}{2} \]
+```
+
+No import or config is needed — math works in any `.md`/`.mdx` page and the KaTeX stylesheet ships with the theme.
+
 ## Multi-page authoring
 
 1. Create one file per page under the content root; use folders for chapters (each folder needs an `index.md`).
 2. Set `order` in frontmatter (or a `book/SUMMARY.md`) to control sidebar order.
 3. Use `.mdx` for any page with component tags; keep plain `.md` for prose-only pages.
-4. Reference images/assets by bare filename after dropping them in `.diffbook/assets/`, `.diffbook/public/`, or `<contentRoot>/.assets/` (see `customize.md`).
+4. Reference images/assets by bare filename after dropping them in `.diffbook/assets/`, `.diffbook/public/`, or `<contentRoot>/.assets/` (see `customize.md`). Manim scene scripts additionally support a legacy `<contentRoot>/_animations/` dir (top-level or per-module).
 5. Preview with `npx diffbook dev`.
 
 ## Verify
