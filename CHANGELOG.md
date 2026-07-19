@@ -1,3 +1,9 @@
+## [0.9.4](https://github.com/cloudvoyant/diffbook/compare/v0.9.3...v0.9.4) (2026-07-19)
+
+### Bug Fixes
+
+* pre-bundle consumer CJS deps + wide shiki langs + og image ([a8d074f](https://github.com/cloudvoyant/diffbook/commit/a8d074fb5341b5c10885707f7a766a736ebe759a))
+
 ## [0.9.3](https://github.com/cloudvoyant/diffbook/compare/v0.9.2...v0.9.3) (2026-07-19)
 
 ### Bug Fixes
