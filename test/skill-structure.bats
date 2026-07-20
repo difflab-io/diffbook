@@ -16,10 +16,11 @@ setup() {
   [ -f "$SKILL_DIR/SKILL.md" ]
 }
 
-@test "all four workflow files exist" {
+@test "all workflow files exist" {
   [ -f "$WF_DIR/init.md" ]
   [ -f "$WF_DIR/customize.md" ]
-  [ -f "$WF_DIR/author.md" ]
+  [ -f "$WF_DIR/create-page.md" ]
+  [ -f "$WF_DIR/components.md" ]
   [ -f "$WF_DIR/help.md" ]
 }
 
@@ -37,16 +38,16 @@ setup() {
 }
 
 @test "SKILL.md workflow index references every workflow file" {
-  for wf in init customize author help; do
+  for wf in init customize create-page components help; do
     grep -q "references/workflows/$wf.md" "$SKILL_DIR/SKILL.md" || { echo "SKILL.md does not reference $wf.md"; return 1; }
   done
 }
 
-# Drift guard: author.md claims its component list is "exactly the components
+# Drift guard: components.md claims its component list is "exactly the components
 # exported from packages/diffbook-ui/src/mdx-components.ts". Assert that every
 # name in the `export const mdxComponents = { ... }` object literal is mentioned
-# in author.md, so a component added/removed at the source is caught here.
-@test "author.md mentions every exported MDX component" {
+# in components.md, so a component added/removed at the source is caught here.
+@test "components.md mentions every exported MDX component" {
   [ -f "$MDX_SOURCE" ] || { echo "missing $MDX_SOURCE"; return 1; }
   # Extract the object-literal body between `export const mdxComponents = {` and `}`,
   # then pull the leading identifier from each entry line.
@@ -57,6 +58,6 @@ setup() {
   ' "$MDX_SOURCE" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' )"
   [ -n "$components" ] || { echo "no components parsed from $MDX_SOURCE"; return 1; }
   for c in $components; do
-    grep -q "$c" "$WF_DIR/author.md" || { echo "author.md does not mention MDX component: $c"; return 1; }
+    grep -q "$c" "$WF_DIR/components.md" || { echo "components.md does not mention MDX component: $c"; return 1; }
   done
 }

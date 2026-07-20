@@ -8,14 +8,16 @@ The `diffbook` skill teaches an agent to drive **diffbook**: the `astro-diffbook
 | ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `init`      | `/diffbook init`      | Scaffold a new diffbook site with `diffbook init`, or add the `astro-diffbook` integration to an existing Astro project, then run it.                                                |
 | `customize` | `/diffbook customize` | Change config options in `astro.config.mjs`, switch or override themes, override slot components (`.diffbook/components/<Name>.tsx`), and export routes/layout with `diffbook export`. |
-| `author`    | `/diffbook author`    | Write pages and chapters under `book/`: page frontmatter, sidebar order, and every MDX content component with real usage.                                                            |
-| `help`      | `/diffbook help`      | This reference.                                                                                                                                                                      |
+| `create-page` | `/diffbook create-page` | Create one page under `book/`: pick `.md` (prose) or `.mdx` (interactive), frontmatter, sidebar order, standard markdown, and math. Components optional.                            |
+| `components`  | `/diffbook components`  | Codified prop API + a worked example for each MDX content component. Manim scene authoring has its own deep guide (`references/components/manim.md`).                               |
+| `help`        | `/diffbook help`        | This reference.                                                                                                                                                                      |
 
 ## Aliases
 
 - `scaffold`, `new`, `create` → `init`
 - `config`, `configure`, `theme`, `export`, `override` → `customize`
-- `write`, `page`, `content` → `author`
+- `write`, `page`, `content`, `author` → `create-page`
+- `component`, `components` → `components`
 
 Any unknown verb falls back to this help.
 
