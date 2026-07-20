@@ -1,3 +1,9 @@
+## [0.9.5](https://github.com/cloudvoyant/diffbook/compare/v0.9.4...v0.9.5) (2026-07-20)
+
+### Bug Fixes
+
+* eliminate cold-start duplicate React in diffbook dev ([f79c92e](https://github.com/cloudvoyant/diffbook/commit/f79c92e273aa5518a98b545a29b7ca1916171d6b))
+
 ## [0.9.4](https://github.com/cloudvoyant/diffbook/compare/v0.9.3...v0.9.4) (2026-07-19)
 
 ### Bug Fixes
