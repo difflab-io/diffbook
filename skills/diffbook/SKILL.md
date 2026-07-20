@@ -1,6 +1,6 @@
 ---
 name: diffbook
-description: "Scaffold, customize, and author diffbook documentation sites (the astro-diffbook integration + diffbook CLI + diffbook-ui MDX components). Triggers on: 'diffbook init', 'diffbook customize', 'diffbook author', 'diffbook help', 'scaffold a diffbook site', 'add a diffbook page', 'change diffbook theme', 'override a diffbook component', 'add an MDX component to docs'."
+description: "Scaffold, customize, and author diffbook documentation sites (the astro-diffbook integration + diffbook CLI + diffbook-ui MDX components). Triggers on: 'diffbook init', 'diffbook customize', 'diffbook create-page', 'diffbook components', 'diffbook help', 'scaffold a diffbook site', 'add a diffbook page', 'author a diffbook page', 'write a manim animation', 'change diffbook theme', 'override a diffbook component', 'add an MDX component to docs'."
 license: MIT
 compatibility: Works on Claude Code. Content-only skill (markdown workflow files).
 ---
@@ -34,9 +34,12 @@ case "$VERB" in
   "theme")      VERB="customize" ;;  # /diffbook theme → customize
   "export")     VERB="customize" ;;  # /diffbook export → customize
   "override")   VERB="customize" ;;
-  "write")      VERB="author" ;;     # /diffbook write → author
-  "page")       VERB="author" ;;     # /diffbook page → author
-  "content")    VERB="author" ;;
+  "write")      VERB="create-page" ;;   # /diffbook write → create-page
+  "page")       VERB="create-page" ;;   # /diffbook page → create-page
+  "content")    VERB="create-page" ;;
+  "author")     VERB="create-page" ;;   # back-compat: old verb → create-page
+  "component")  VERB="components" ;;     # /diffbook component → components
+  "components") VERB="components" ;;
 esac
 ```
 
@@ -52,5 +55,6 @@ If `references/workflows/{VERB}.md` does not exist, fall back to `references/wor
 | --------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | init      | `references/workflows/init.md`      | Scaffold a new diffbook site (or add the integration to an existing Astro project) and run it.               |
 | customize | `references/workflows/customize.md` | Tune the config surface, switch/override themes, override slot components, and export routes/layout.          |
-| author    | `references/workflows/author.md`    | Write pages and chapters: frontmatter, navigation order, and every MDX content component with real examples. |
-| help      | `references/workflows/help.md`      | Print the verb reference.                                                                                    |
+| create-page | `references/workflows/create-page.md` | Create one page: choose `.md` (prose) or `.mdx` (interactive), frontmatter, ordering, sidebar, standard markdown, math. |
+| components  | `references/workflows/components.md`   | Codified API + one worked example for each MDX content component; delegates Manim scene authoring to `references/components/manim.md`. |
+| help        | `references/workflows/help.md`        | Print the verb reference.                                                                                    |

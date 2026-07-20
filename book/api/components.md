@@ -289,6 +289,8 @@ WebGL animation powered by manim-web. Scene scripts live in one of the asset dir
 <Manim scene="square-to-circle" caption="Square morphs to a circle" />
 ```
 
+Scene scripts export a default `async function (scene: Scene)` and use only real `manim-web` exports (`new Circle(...)`, `scene.play(new Create(...))`, ...). See the [Authoring](/authoring) page for the full scene contract and the verified API -- do not invent `Scene` methods.
+
 ### Mermaid
 
 Mermaid diagrams are authored as fenced code blocks with the `mermaid` language. A rehype plugin rewrites them into the `Mermaid` component automatically -- you never use the `<Mermaid>` tag directly.

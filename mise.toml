@@ -47,6 +47,11 @@ description = "REAL-consumer hydration + highlighter smoke (installs RC, drives 
 depends     = ["build"]
 run         = "node scripts/consumer-smoke.mjs"
 
+[tasks.e2e]
+description = "End-to-end: both install paths (CLI scaffold + add-to-existing-Astro) render every MDX component + a real manim animation, headless. Requires `pnpm exec playwright install chromium`."
+depends     = ["build"]
+run         = "node scripts/e2e.mjs"
+
 [tasks.run]
 description = "Run the diffbook CLI"
 depends     = ["build"]

@@ -49,6 +49,9 @@ jobs:
       - name: Dev-smoke (island hydration + mermaid)
         run: mise run dev-smoke
 
+      - name: E2E (both install paths + all components + manim)
+        run: mise run e2e
+
   publish-rc:
     needs: build-and-test
     runs-on: ubuntu-latest
