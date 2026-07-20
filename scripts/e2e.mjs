@@ -17,7 +17,7 @@ import { packLocalPackages } from './e2e-lib.mjs';
 function runScenario(script, tarballs) {
   const r = spawnSync(
     process.execPath,
-    [join('scripts', script), tarballs['diffbook-ui'], tarballs['astro-diffbook']],
+    [join('scripts', script), tarballs['diffbook-ui'], tarballs['astro-diffbook'], tarballs['diffbook']],
     {
       stdio: 'inherit',
     },

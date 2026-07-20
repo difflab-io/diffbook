@@ -91,6 +91,17 @@ describe('diffbook integration', () => {
       'astro-diffbook > diffbook-ui > recharts > react-redux',
       'astro-diffbook > diffbook-ui > recharts > eventemitter3',
       'astro-diffbook > diffbook-ui > recharts > decimal.js-light',
+      // Every React/store-consuming client dep of diffbook-ui must be pre-bundled in
+      // the single initial optimize pass, else the first island to hydrate discovers a
+      // new React consumer and Vite re-optimizes mid-session, briefly duplicating React
+      // (the cold-start "Invalid hook call" flicker). Rooted at astro-diffbook per CLO-16.
+      'astro-diffbook > diffbook-ui > lucide-react',
+      'astro-diffbook > diffbook-ui > @base-ui/react',
+      'astro-diffbook > diffbook-ui > @nanostores/react',
+      'astro-diffbook > diffbook-ui > @nanostores/persistent',
+      'astro-diffbook > diffbook-ui > nanostores',
+      'astro-diffbook > diffbook-ui > shiki',
+      'astro-diffbook > diffbook-ui > shiki/bundle/full',
     ]) {
       expect(include, `expected optimizeDeps.include to contain ${dep}`).toContain(dep);
     }
@@ -98,7 +109,15 @@ describe('diffbook integration', () => {
     for (const bare of ['recharts', 'react-redux', 'eventemitter3', 'decimal.js-light', 'mermaid', 'culori']) {
       expect(include, `bare '${bare}' must be nested under astro-diffbook`).not.toContain(bare);
     }
-    expect(include.some((d) => d.startsWith('use-sync-external-store'))).toBe(false);
+    // The aliased use-sync-external-store shim specifiers ARE pinned (bare, since they
+    // are resolve.alias FINDS rewritten to an absolute shim path, not package chains):
+    // @nanostores/react + recharts' react-redux import them, and without pre-including
+    // them Vite discovers them on first island hydration and re-optimizes mid-session
+    // ("✨ new dependencies optimized: use-sync-external-store/shim…" → reload), which is
+    // the cold-start duplicate-React trigger.
+    for (const dep of ['use-sync-external-store/shim', 'use-sync-external-store/shim/with-selector']) {
+      expect(include, `expected optimizeDeps.include to contain ${dep}`).toContain(dep);
+    }
 
     // ssr.noExternal for diffbook-ui is preserved.
     expect(cfg.vite.ssr.noExternal).toContain('diffbook-ui');

@@ -122,15 +122,27 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
             // Pre-bundle diffbook's own client runtime + island CJS deps. In the
             // monorepo Vite auto-discovers most of these through the source graph,
             // but a REAL (published, non-workspace) consumer reaches them only via
-            // lazy `import()` (mermaid/culori in mermaid-init) or through the
+            // lazy `import()` (mermaid/culori in mermaid-init, manim-web in
+            // Manim.impl) or through the
             // `ssr.noExternal: ['diffbook-ui']` package, which Vite does NOT crawl
             // for client-optimizer entry points. Un-pre-bundled, their CJS form is
             // served raw to the browser → `ReferenceError: module is not defined`
             // (react-dom/client, recharts' CJS subtree) and mermaid stays raw text.
             // This list is proven in a consumer to make Chart/Quiz/Manim hydrate and
-            // mermaid render. use-sync-external-store is intentionally absent — the
-            // resolve.alias above rewrites it to the native-ESM shim, so its CJS
-            // package never reaches the optimizer.
+            // mermaid render. The `use-sync-external-store/shim` +
+            // `/shim/with-selector` specifiers ARE pinned below: recharts' bundled
+            // react-redux imports them (NOT @nanostores/react — @nanostores/react@0.8.4
+            // calls native useSyncExternalStore on React 19 and imports no shim), and
+            // although resolve.alias
+            // rewrites each to the native-ESM shim, Vite's optimizer scanner still sees
+            // the bare specifier when an island hydrates and, if it is not pre-included,
+            // does a mid-session re-optimize ("✨ new dependencies optimized:
+            // use-sync-external-store/shim…" → full reload) that briefly duplicates
+            // React → the cold-start "Invalid hook call / null useSyncExternalStore"
+            // flicker. Including them forces the alias target into the single initial
+            // pass so no re-optimize fires. The bare (non-nested) form is correct here:
+            // these are alias FINDS, resolved by resolve.alias to an absolute shim path,
+            // not package specifiers walked from a node_modules location.
             //
             // BARE vs NESTED entries — package-manager-robust resolution. Vite
             // resolves a BARE optimizeDeps include from the CONSUMER project root, so
@@ -159,6 +171,35 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
             // react/react-dom (+ subpaths) stay flat: React is the consumer's own
             // runtime, deduped above, and reliably at the top level under both PMs.
             optimizeDeps: {
+              // EVERY React- or store-consuming client dep of diffbook-ui must appear
+              // here. In a real (published, non-workspace) consumer these are reached
+              // ONLY through the `ssr.noExternal: ['diffbook-ui']` package or an island's
+              // lazy `import()` — neither of which Vite crawls for client-optimizer entry
+              // points. If any React consumer is missing, Vite optimizes an initial set,
+              // then the FIRST island to hydrate (Quiz → lucide-react/@base-ui/react/
+              // @nanostores/react, CodeBlocks → shiki) pulls in a not-yet-optimized React
+              // consumer, so Vite RE-OPTIMIZES mid-session and briefly serves a SECOND copy
+              // of React → "Invalid hook call / more than one copy of React" + a null
+              // useSyncExternalStore on the user's first cold `diffbook dev` load (it
+              // self-heals on Vite's automatic reload, but the first paint flickers a broken
+              // page). Pinning them all forces a SINGLE optimize pass so no new React
+              // consumer is discovered mid-session (CLO-16/CLO-17 follow-up). manim-web
+              // (ESM, store/React-agnostic) is pinned too: it is reached only via a lazy
+              // `import('manim-web')` in Manim.impl, so an unpinned manim-web would be
+              // discovered when the Manim island hydrates and trigger a mid-session
+              // re-optimize + full reload on manim pages. It does NOT duplicate React, so
+              // the cold-console gate stays green, but the reload flickers the page and
+              // breaks the single-pass guarantee — hence it is included alongside the rest.
+              //
+              // Nesting rule (CLO-16): root every chain at 'astro-diffbook' (the consumer's
+              // direct dep) so each segment resolves from the previous segment's install
+              // location under BOTH npm's flat store and pnpm's isolated .pnpm store. A bare
+              // include (e.g. 'lucide-react') resolves from the consumer root and SILENTLY
+              // fails under pnpm, regressing the fix with no error. react/react-dom stay flat
+              // — React is the consumer's own deduped runtime, reliably at the top level.
+              // '@base-ui/react' is listed at its package root; Vite optimizes the used
+              // subpaths (/checkbox, /radio, /radio-group, /button, /dialog, /field, /input,
+              // /scroll-area, /separator, /merge-props) of an included package.
               include: [
                 'react',
                 'react-dom',
@@ -166,10 +207,20 @@ function diffbookCore(userOptions?: DiffbookUserOptions): AstroIntegration {
                 'react/jsx-runtime',
                 'astro-diffbook > mermaid',
                 'astro-diffbook > culori',
+                'astro-diffbook > diffbook-ui > manim-web',
                 'astro-diffbook > diffbook-ui > recharts',
                 'astro-diffbook > diffbook-ui > recharts > react-redux',
                 'astro-diffbook > diffbook-ui > recharts > eventemitter3',
                 'astro-diffbook > diffbook-ui > recharts > decimal.js-light',
+                'astro-diffbook > diffbook-ui > lucide-react',
+                'astro-diffbook > diffbook-ui > @base-ui/react',
+                'astro-diffbook > diffbook-ui > @nanostores/react',
+                'astro-diffbook > diffbook-ui > @nanostores/persistent',
+                'astro-diffbook > diffbook-ui > nanostores',
+                'astro-diffbook > diffbook-ui > shiki',
+                'astro-diffbook > diffbook-ui > shiki/bundle/full',
+                'use-sync-external-store/shim',
+                'use-sync-external-store/shim/with-selector',
               ],
             },
             // diffbook-ui is a plain ESM React lib whose transitive deps

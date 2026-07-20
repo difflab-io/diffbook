@@ -21,8 +21,8 @@ const PORT = 4341;
 
 /** Use tarballs passed by the runner, else pack once into a persistent temp dir. */
 function resolveTarballs() {
-  if (process.argv[2] && process.argv[3]) {
-    return { 'diffbook-ui': process.argv[2], 'astro-diffbook': process.argv[3] };
+  if (process.argv[2] && process.argv[3] && process.argv[4]) {
+    return { 'diffbook-ui': process.argv[2], 'astro-diffbook': process.argv[3], diffbook: process.argv[4] };
   }
   const packDir = mkdtempSync(join(tmpdir(), 'diffbook-e2e-pack-'));
   return packLocalPackages(packDir);
@@ -38,12 +38,15 @@ async function main() {
       cwd: consumerDir,
     });
 
-    // Point astro-diffbook at the packed tarball; force packed diffbook-ui via overrides
-    // (same mechanism as consumer-smoke.mjs's CONSUMER_SMOKE_UI path).
+    // Point astro-diffbook + the diffbook CLI at the packed tarballs; force packed
+    // diffbook-ui via overrides (same mechanism as consumer-smoke.mjs's CONSUMER_SMOKE_UI
+    // path). Pinning `diffbook` to the local tarball means the e2e boots via the WORKING-TREE
+    // CLI (`diffbook dev`/`build`), not the published one that `diffbook init` writes.
     const pkgPath = join(consumerDir, 'package.json');
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
     pkg.dependencies['astro-diffbook'] = tarballs['astro-diffbook'];
-    pkg.overrides = { ...pkg.overrides, 'diffbook-ui': tarballs['diffbook-ui'] };
+    pkg.dependencies['diffbook'] = tarballs['diffbook'];
+    pkg.overrides = { ...pkg.overrides, 'diffbook-ui': tarballs['diffbook-ui'], diffbook: tarballs['diffbook'] };
     writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
     installFixtures(consumerDir);

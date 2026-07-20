@@ -21,8 +21,8 @@ const PORT = 4342;
 
 /** Use tarballs passed by the runner, else pack once into a persistent temp dir. */
 function resolveTarballs() {
-  if (process.argv[2] && process.argv[3]) {
-    return { 'diffbook-ui': process.argv[2], 'astro-diffbook': process.argv[3] };
+  if (process.argv[2] && process.argv[3] && process.argv[4]) {
+    return { 'diffbook-ui': process.argv[2], 'astro-diffbook': process.argv[3], diffbook: process.argv[4] };
   }
   const packDir = mkdtempSync(join(tmpdir(), 'diffbook-e2e-pack-'));
   return packLocalPackages(packDir);
@@ -31,7 +31,7 @@ function resolveTarballs() {
 // A minimal, valid Astro consumer that adds the diffbook integration. astro-diffbook
 // bundles @astrojs/mdx + @astrojs/react, so the consumer only needs astro + react(+dom)
 // + pagefind. `astro-diffbook` and `diffbook-ui` are injected as packed tarballs by main().
-function consumerPackageJson(astroDiffbookTarball) {
+function consumerPackageJson(astroDiffbookTarball, diffbookTarball) {
   return {
     name: 'e2e-existing-astro',
     version: '0.0.0',
@@ -41,6 +41,9 @@ function consumerPackageJson(astroDiffbookTarball) {
     dependencies: {
       astro: '^5.0.0',
       'astro-diffbook': astroDiffbookTarball,
+      // The diffbook CLI is installed so the e2e can boot via the REAL `diffbook dev`
+      // command (and smoke `diffbook build`), matching the `npx diffbook dev` user path.
+      diffbook: diffbookTarball,
       pagefind: '^1.1.0',
       react: '^19.0.0',
       'react-dom': '^19.0.0',
@@ -74,7 +77,7 @@ async function main() {
       join(consumerDir, 'package.json'),
       JSON.stringify(
         {
-          ...consumerPackageJson(tarballs['astro-diffbook']),
+          ...consumerPackageJson(tarballs['astro-diffbook'], tarballs['diffbook']),
           overrides: { 'diffbook-ui': tarballs['diffbook-ui'] },
         },
         null,
