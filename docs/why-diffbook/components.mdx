@@ -1,0 +1,190 @@
+---
+title: Rich Interactive Components
+order: 4
+---
+
+# Rich Interactive Components
+
+MDX pages unlock a library of interactive components — all available without imports. Here they are in action.
+
+## Callouts
+
+<Notice variant="info" title="Information">Use Notice to highlight key points without breaking the reading flow.</Notice>
+
+<Notice variant="warning" title="Warning">Yellow treatment for caveats and things to watch out for.</Notice>
+
+<Notice variant="success" title="Done">Green treatment for confirmations and completions.</Notice>
+
+<Notice variant="error" title="Error">Red treatment for errors and destructive actions.</Notice>
+
+## Media
+
+`Figure` gives images an accessible caption and attribution:
+
+<Figure
+  src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80"
+  alt="A team working together at a desk"
+  caption="Figures pair an image with a caption and optional credit."
+  credit="Photo from Unsplash"
+/>
+
+`YoutubeVideo` lazy-loads an embed with optional chapter markers:
+
+<YoutubeVideo
+  id="dQw4w9WgXcQ"
+  description="A click-to-play embed that stays out of the way until needed."
+  chapters={[{ t: 0, label: "Intro" }, { t: 43, label: "Chorus" }]}
+/>
+
+`Bookmark` turns a URL into a rich link-preview card — its title, description, and image are scraped from the page's Open Graph tags at render time:
+
+<Bookmark url="https://tanstack.com/start" />
+
+## Diagrams
+
+Mermaid diagrams work in both `.md` (fenced block) and `.mdx` (component):
+
+```mermaid
+flowchart LR
+  Markdown --> Diffbook --> Site[Beautiful Docs]
+```
+
+## Code blocks
+
+Tabbed, syntax-highlighted code with one tab per language:
+
+<LanguageTabsCodeBlock
+  tabs={[
+    {
+      label: "TypeScript",
+      filename: "book.ts",
+      language: "ts",
+      code: `import { buildBookTree } from 'diffbook-core';\n\nconst tree = await buildBookTree(root, 'docs');`,
+    },
+    {
+      label: "Python",
+      filename: "example.py",
+      language: "py",
+      code: `# diffbook is a Node.js tool\n# Use subprocess to call it from Python\nimport subprocess\nsubprocess.run(["diffbook", "export", "--project", "."])`,
+    },
+  ]}
+/>
+
+## Math
+
+KaTeX renders inline math like \( e^{i\pi} + 1 = 0 \) and display equations:
+
+\[ \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} \]
+
+## Charts
+
+`Chart` renders line, area, bar, and pie visualizations from the same data shape:
+
+<Chart
+  type="line"
+  xKey="month"
+  height={220}
+  data={[
+    { month: "Jan", readers: 24 },
+    { month: "Feb", readers: 38 },
+    { month: "Mar", readers: 52 },
+    { month: "Apr", readers: 61 },
+  ]}
+  series={[{ key: "readers", label: "Readers" }]}
+/>
+
+<Chart
+  type="bar"
+  xKey="month"
+  height={220}
+  data={[
+    { month: "Jan", pages: 12 },
+    { month: "Feb", pages: 18 },
+    { month: "Mar", pages: 31 },
+    { month: "Apr", pages: 27 },
+  ]}
+  series={[{ key: "pages", label: "Pages written" }]}
+/>
+
+<Chart
+  type="pie"
+  xKey="kind"
+  height={240}
+  data={[
+    { kind: "Guides", count: 12 },
+    { kind: "Reference", count: 8 },
+    { kind: "Tutorials", count: 5 },
+  ]}
+  series={[{ key: "count", label: "Pages" }]}
+/>
+
+## Questions & answers
+
+`QA` hides an answer behind a prompt — click to reveal:
+
+<QA question="Do I need to import components in my MDX file?">
+  No. Every Diffbook component is available globally in all `.mdx` files — no import statements needed.
+</QA>
+
+## Standalone questions
+
+Drop a single self-grading question inline — single-choice, multiple-choice, or numeric:
+
+<SingleChoiceQuestion
+  id="sc-demo"
+  prompt="Which file extension enables Diffbook components?"
+  choices={[".mdx", ".md", ".txt"]}
+  correct={0}
+  explanation="Components are only available in .mdx files."
+/>
+
+<MultipleChoiceQuestion
+  id="mc-demo"
+  prompt="Which of these work in plain .md files?"
+  choices={["Mermaid diagrams", "Notice callouts", "KaTeX math", "Quiz"]}
+  correct={[0, 2]}
+  explanation="Fenced Mermaid blocks and KaTeX math work in .md. Components like Notice and Quiz require .mdx."
+/>
+
+<NumericQuestion
+  id="num-demo"
+  prompt="How many chart types does the Chart component support?"
+  answer={4}
+  unit="types"
+  explanation="line, area, bar, and pie — four types."
+/>
+
+## Assessments
+
+`Quiz` groups several questions into one graded set:
+
+<Quiz
+  id="why-quiz"
+  title="Quick check"
+  questions={[
+    {
+      id: "q1",
+      type: "single",
+      prompt: "Which file extension enables Diffbook components?",
+      choices: [".mdx", ".md", ".txt"],
+      correct: 0,
+      explanation: "Components are only available in .mdx files.",
+    },
+    {
+      id: "q2",
+      type: "multiple",
+      prompt: "Which of these work in plain .md files?",
+      choices: ["Mermaid diagrams", "Notice callouts", "KaTeX math", "Quiz"],
+      correct: [0, 2],
+      explanation: "Fenced Mermaid blocks and KaTeX math work in .md. Components like Notice and Quiz require .mdx.",
+    },
+  ]}
+/>
+
+## Animations
+
+`Manim` renders interactive mathematical animations from a scene file in your assets directory:
+
+<Manim scene="square-to-circle" width={640} height={360} caption="A square morphs into a circle." />
+
+→ Full API reference, prop tables, and all component options are documented in the [Components API](../api/components) reference.

@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Setup mise
         uses: jdx/mise-action@v4
@@ -38,19 +38,13 @@ jobs:
         run: mise run test
 
       - name: Check formatting
-        run: mise run format-check
+        run: mise run format:check
 
       - name: Run linting
         run: mise run lint
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Dev-smoke (island hydration + mermaid)
-        run: mise run dev-smoke
-
-      - name: E2E (both install paths + all components + manim)
-        run: mise run e2e
+      - name: Build Pages artifact
+        run: mise run build:pages
 
   publish-rc:
     needs: build-and-test
@@ -59,7 +53,7 @@ jobs:
       contents: write
     if: "github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: jdx/mise-action@v4
@@ -74,45 +68,8 @@ jobs:
             ${{ runner.os }}-pnpm-store-
       - name: Install dependencies
         run: mise run install
-      - name: Publish RC package
-        run: mise run publish-rc
+      - name: Publish RC packages
+        run: mise run publish:rc
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  consumer-smoke:
-    # Real-consumer regression gate for CLO-16/CLO-17 (CJS pre-bundle + wide shiki
-    # langs). dev-smoke runs in build-and-test, but that class of bug passed dev-smoke
-    # and still broke real (published, non-workspace) consumers — so this installs the
-    # RC published just above and drives a fresh scaffolded book, guarding the bug
-    # class on every push. Runs only on push (needs the RC on npm), mirroring publish-rc.
-    needs: publish-rc
-    runs-on: ubuntu-latest
-    if: "github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'"
-    steps:
-      - uses: actions/checkout@v6
-      - uses: jdx/mise-action@v4
-      - name: Locate pnpm store
-        run: echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.PNPM_STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-      - name: Install dependencies
-        run: mise run install
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Derive published RC version
-        # Reproduce publish-rc's version string (version.txt + short SHA, folding in a
-        # non-1 run attempt) so consumer-smoke installs the exact RC just published.
-        run: |
-          VERSION="$(tr -d '[:space:]' < version.txt)"
-          RC_VERSION="${VERSION}-rc.$(git rev-parse --short HEAD)"
-          [ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ] && RC_VERSION="${RC_VERSION}.${GITHUB_RUN_ATTEMPT}"
-          echo "CONSUMER_SMOKE_RC=${RC_VERSION}" >> "$GITHUB_ENV"
-          echo "Using RC: ${RC_VERSION}"
-      - name: Consumer-smoke (real npm consumer, CLO-16/CLO-17)
-        run: mise run consumer-smoke

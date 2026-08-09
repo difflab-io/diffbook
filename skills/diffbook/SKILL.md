@@ -1,60 +1,39 @@
 ---
 name: diffbook
-description: "Scaffold, customize, and author diffbook documentation sites (the astro-diffbook integration + diffbook CLI + diffbook-ui MDX components). Triggers on: 'diffbook init', 'diffbook customize', 'diffbook create-page', 'diffbook components', 'diffbook help', 'scaffold a diffbook site', 'add a diffbook page', 'author a diffbook page', 'write a manim animation', 'change diffbook theme', 'override a diffbook component', 'add an MDX component to docs'."
+description: Create, configure, author, register, preview, and export Diffbook documentation books. Triggers on "diffbook init", "diffbook create-page", "diffbook components", "diffbook help", "scaffold a diffbook book", "add a Diffbook page", "register a documentation book", "publish a Diffbook book", or "change Diffbook mode".
 license: MIT
-compatibility: Works on Claude Code. Content-only skill (markdown workflow files).
+compatibility: Works with skills-compatible coding agents. Content-only workflow guidance.
 ---
 
 # diffbook
 
-diffbook dispatcher. Parse the verb from the user's command and route to the matching workflow file. This file **only** parses args and dispatches — never execute workflow logic here.
+Diffbook dispatcher. Parse the requested verb and read the matching workflow. This file only dispatches; the workflow files contain the operating details.
 
-## Critical Rules
+## Rules
 
-- **Never execute workflow logic here** — this file only parses args and dispatches.
-- **Unknown verb → run `help.md`** — never error silently.
-- **Pass all remaining args through** — the workflow receives `$REMAINING_ARGS` unchanged.
-- **Workflow files are authoritative** — do not duplicate their content here.
-- **Match the current source** — every diffbook fact lives in the workflow files and reflects the current release. Do not invent config keys, CLI verbs, or components.
+- Do not duplicate workflow instructions here.
+- Pass all remaining arguments to the selected workflow unchanged.
+- Unknown verbs use `references/workflows/help.md`.
+- Use the active `diffbook` CLI and `diffbook.yaml` contract only. Do not introduce integration, override-slot, clone, checkout, or registry-content behavior.
 
-## Step 0: Parse Arguments
+## Dispatch
 
-```bash
-VERB="[first non-flag argument, or empty]"
-REMAINING_ARGS="[everything after VERB, preserving order and flags]"
+Normalize the first non-flag argument:
 
-# Normalise aliases
-case "$VERB" in
-  "")           VERB="help" ;;
-  "scaffold")   VERB="init" ;;       # /diffbook scaffold → init
-  "new")        VERB="init" ;;       # /diffbook new → init
-  "create")     VERB="init" ;;       # /diffbook create → init
-  "config")     VERB="customize" ;;  # /diffbook config → customize
-  "configure")  VERB="customize" ;;
-  "theme")      VERB="customize" ;;  # /diffbook theme → customize
-  "export")     VERB="customize" ;;  # /diffbook export → customize
-  "override")   VERB="customize" ;;
-  "write")      VERB="create-page" ;;   # /diffbook write → create-page
-  "page")       VERB="create-page" ;;   # /diffbook page → create-page
-  "content")    VERB="create-page" ;;
-  "author")     VERB="create-page" ;;   # back-compat: old verb → create-page
-  "component")  VERB="components" ;;     # /diffbook component → components
-  "components") VERB="components" ;;
-esac
-```
+| Input | Workflow |
+| --- | --- |
+| `init`, `scaffold`, `new`, `create` | `init.md` |
+| `page`, `write`, `author`, `content`, `create-page` | `create-page.md` |
+| `component`, `components` | `components.md` |
+| `config`, `configure`, `mode`, `theme`, `catalog`, `preview`, `export`, `help`, or empty | `help.md` |
 
-## Step 1: Dispatch to Workflow
-
-Read and execute `references/workflows/{VERB}.md`, passing `$REMAINING_ARGS` as the argument string.
-
-If `references/workflows/{VERB}.md` does not exist, fall back to `references/workflows/help.md` and note the unknown verb.
+Read `references/workflows/<workflow>` and follow it. If the requested workflow is absent, read `references/workflows/help.md` and state that the verb is unsupported.
 
 ## Workflow Index
 
-| Verb      | File                                | Purpose                                                                                                      |
-| --------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| init      | `references/workflows/init.md`      | Scaffold a new diffbook site (or add the integration to an existing Astro project) and run it.               |
-| customize | `references/workflows/customize.md` | Tune the config surface, switch/override themes, override slot components, and export routes/layout.          |
-| create-page | `references/workflows/create-page.md` | Create one page: choose `.md` (prose) or `.mdx` (interactive), frontmatter, ordering, sidebar, standard markdown, math. |
-| components  | `references/workflows/components.md`   | Codified API + one worked example for each MDX content component; delegates Manim scene authoring to `references/components/manim.md`. |
-| help        | `references/workflows/help.md`        | Print the verb reference.                                                                                    |
+| Workflow | Purpose |
+| --- | --- |
+| `init.md` | Initialize a local book, configure its home mode, and choose `dev` or catalog use. |
+| `create-page.md` | Author a Markdown or MDX document in the configured docs directory. |
+| `components.md` | Use the retained MDX components without inventing integration behavior. |
+| `help.md` | Explain lifecycle commands, route topology, source limits, and publishing. |

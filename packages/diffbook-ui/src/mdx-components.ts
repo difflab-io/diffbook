@@ -12,7 +12,7 @@ import { NumericQuestion } from './components/NumericQuestion.js';
 import { QA } from './components/QA.js';
 import { Quiz } from './components/Quiz.js';
 import { SingleChoiceQuestion } from './components/SingleChoiceQuestion.js';
-import { YouTube } from './components/YouTube.js';
+import { YoutubeVideo } from './components/YouTube.js';
 
 export const mdxComponents = {
   Bookmark,
@@ -29,7 +29,8 @@ export const mdxComponents = {
   QA,
   Quiz,
   SingleChoiceQuestion,
-  YouTube,
+  YoutubeVideo,
+  YouTube: YoutubeVideo, // back-compat alias
 } as const;
 
 export type MdxComponents = typeof mdxComponents;

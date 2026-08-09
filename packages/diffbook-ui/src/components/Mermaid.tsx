@@ -7,15 +7,15 @@ export interface MermaidProps {
 /**
  * Mermaid diagram component. Renders a placeholder `<div>` with the mermaid source
  * stored in a `data-mermaid-code` attribute. The actual diagram rendering happens
- * client-side via a script injected by the astro-diffbook integration, which finds
- * these markers and calls the mermaid library.
+ * client-side after the Diffbook application hydrates, which finds these markers
+ * and calls the mermaid library.
  *
- * This pattern is necessary because MDX Content in Astro is SSR-only (no `client:*`
- * directive on the Content tree), so React `useEffect` never fires for components
- * rendered within MDX. The data-attribute marker + injected script bridges the gap.
+ * The data-attribute marker lets server-rendered and client-rendered MDX use the
+ * same component contract.
  */
 function Mermaid({ code }: MermaidProps) {
-  return <div data-mermaid-code={code} className="not-prose my-4" />;
+  // Keep newlines and quotes intact across React's HTML attribute serialization.
+  return <div data-mermaid-code={JSON.stringify(code)} className="not-prose my-4" />;
 }
 
 export { Mermaid };

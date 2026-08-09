@@ -1,14 +1,16 @@
 // packages/diffbook-ui/src/components/ThemePicker.tsx
 import { useEffect, useRef, useState } from 'react';
-import themesData from 'virtual:diffbook/themes';
 import { applyThemeClass } from '../lib/theme-manager.js';
 import { Palette, Check } from 'lucide-react';
 
 const THEME_KEY = 'diffbook:theme';
 
-export type ThemePickerProps = Record<string, never>;
+export interface ThemePickerProps {
+  activeTheme?: string;
+  themes?: string[];
+}
 
-function readInitial(): string {
+function readInitial(activeTheme: string): string {
   if (typeof window !== 'undefined') {
     try {
       const saved = window.localStorage.getItem(THEME_KEY);
@@ -17,19 +19,18 @@ function readInitial(): string {
       /* storage unavailable */
     }
   }
-  return themesData.active ?? 'default';
+  return activeTheme;
 }
 
 function capitalize(name: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-export default function ThemePicker() {
-  // Available theme names (`default` first) come from the virtual module.
-  const names = themesData.names ?? [];
+export default function ThemePicker({ activeTheme = 'default', themes = ['default'] }: ThemePickerProps) {
+  const names = themes;
 
   // Current selection: persisted pick (if any) wins over the config-set active theme.
-  const [active, setActive] = useState<string>(readInitial);
+  const [active, setActive] = useState<string>(() => readInitial(activeTheme));
   const [open, setOpen] = useState(false);
   const menuRootRef = useRef<HTMLDivElement>(null);
 

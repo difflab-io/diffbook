@@ -1,0 +1,14 @@
+title: diffbook
+description: beautiful books and docs with md/mdx files
+docs: docs
+mode: book
+theme: default
+repo: https://github.com/cloudvoyant/diffbook
+copyright:
+  text: "Copyright © 2025 Cloudvoyant"
+  url: https://github.com/cloudvoyant
+home:
+  tagline: beautiful books and docs with md/mdx files
+  actions:
+    - text: Start reading
+      link: /getting-started

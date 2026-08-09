@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Install npm dependencies"
+set -euo pipefail
+cd "${MISE_PROJECT_ROOT:-$PWD}"
+# In CI, install exactly what the lockfile pins (`--frozen-lockfile`) so a
+# cache-miss can't re-resolve a `^`-ranged transitive dep to a just-published
+# version npm's CDN hasn't propagated yet (this flaked `publish-rc` on a
+# transient `@tanstack/router-cli` version). Local runs stay non-frozen so the
+# lockfile can still be updated during development.
+pnpm install ${CI:+--frozen-lockfile}

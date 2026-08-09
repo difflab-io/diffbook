@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Build documentation through the Pages export"
+set -euo pipefail
+
+source "${MISE_PROJECT_ROOT:-$PWD}/mise-tasks/utils"
+cd "${MISE_PROJECT_ROOT:-$PWD}"
+
+mise run build:pages "$@"

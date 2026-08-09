@@ -46,12 +46,12 @@ function extractId(raw: string): string {
  * SSR time with a poster-thumbnail skeleton (no-JS fallback); the client entry
  * lazy-loads the real lite-youtube implementation and hydrates it.
  */
-export function YouTube(props: YouTubeProps) {
+export function YoutubeVideo(props: YouTubeProps) {
   const videoId = extractId(props.id);
   const posterUrl = props.poster ?? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
   return (
-    <Island name="YouTube" props={props}>
+    <Island name="YoutubeVideo" props={props}>
       {/* SSR skeleton — shows poster + title so there is no-JS content */}
       <div className="not-prose my-4">
         {props.title && <h3 className="mb-2 text-lg font-semibold text-foreground">{props.title}</h3>}
@@ -83,4 +83,7 @@ export function YouTube(props: YouTubeProps) {
   );
 }
 
-export default YouTube;
+/** @deprecated Use `YoutubeVideo`. Kept as an alias so existing MDX keeps working. */
+export const YouTube = YoutubeVideo;
+
+export default YoutubeVideo;

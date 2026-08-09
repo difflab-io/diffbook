@@ -9,7 +9,7 @@ export interface FigureProps {
 
 /**
  * Presentational `<figure>` + `<figcaption>` component. Takes a resolved `src`
- * string (Astro image optimization is out of scope for the pure-React lib).
+ * string (image optimization is out of scope for the pure-React library).
  * Renders centered with subtle chrome matching the reui style.
  */
 function Figure({ src, alt, caption, credit }: FigureProps) {

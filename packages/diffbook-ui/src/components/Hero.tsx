@@ -1,4 +1,5 @@
 // packages/diffbook-ui/src/components/Hero.tsx
+import type { ReactNode } from 'react';
 import { Button } from './ui/button.js';
 
 export interface HeroProps {
@@ -7,6 +8,8 @@ export interface HeroProps {
   cover?: string;
   actions?: { text: string; link: string }[];
   layout?: 'full' | 'meta';
+  /** Rendered beneath the title/tagline/actions in the meta column (full layout). */
+  children?: ReactNode;
 }
 
 function MetaBlock({ title, tagline, actions = [] }: Omit<HeroProps, 'cover' | 'layout'>) {
@@ -33,7 +36,7 @@ function MetaBlock({ title, tagline, actions = [] }: Omit<HeroProps, 'cover' | '
   );
 }
 
-export default function Hero({ title, tagline, cover, actions = [], layout = 'full' }: HeroProps) {
+export default function Hero({ title, tagline, cover, actions = [], layout = 'full', children }: HeroProps) {
   if (layout === 'meta') {
     return (
       <section className="not-prose px-4 py-8">
@@ -42,27 +45,28 @@ export default function Hero({ title, tagline, cover, actions = [], layout = 'fu
     );
   }
 
-  // layout === 'full': optional cover image left, meta right
+  // layout === 'full': cover left, meta right. Without a cover image the slot
+  // falls back to a theme-tinted gradient panel (secondary → accent, top to
+  // bottom) carrying the book title.
   return (
     <section className="not-prose px-4 py-12 sm:py-16">
-      <div
-        className={[
-          'mx-auto grid max-w-4xl items-center gap-8 md:items-start md:text-left',
-          cover ? 'md:grid-cols-[auto_1fr]' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
-        {cover && (
-          <div className="mx-auto md:mx-0">
-            <img
-              src={cover}
-              alt=""
-              className="aspect-[2/3] w-full max-w-[15rem] rounded-lg object-cover shadow-xl ring-1 ring-black/10"
-            />
-          </div>
-        )}
-        <MetaBlock title={title} tagline={tagline} actions={actions} />
+      <div className="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-[auto_1fr] md:items-start md:text-left">
+        <div className="mx-auto md:mx-0">
+          {cover ? (
+            <img src={cover} alt="" className="aspect-[2/3] w-full max-w-[15rem] object-cover shadow-xl" />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex aspect-[2/3] w-60 flex-col items-center justify-center bg-gradient-to-b from-secondary to-accent p-6 text-center shadow-xl"
+            >
+              <span className="text-xl leading-snug font-bold tracking-tight text-secondary-foreground">{title}</span>
+            </div>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-10">
+          <MetaBlock title={title} tagline={tagline} actions={actions} />
+          {children}
+        </div>
       </div>
     </section>
   );

@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -41,6 +41,9 @@ jobs:
       - name: Run tests
         run: mise run test
 
+      - name: Build Pages artifact
+        run: mise run build:pages
+
       - name: Create new version
         id: upversion
         env:
@@ -56,9 +59,7 @@ jobs:
         if: steps.upversion.outputs.new_release_published == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        # Retry transient registry conflicts. The first publish after a full
-        # unpublish can return `E409 Failed to save packument` while npm settles
-        # the unpublished record; a short retry clears it.
+        # Retry transient registry conflicts (e.g. E409 while npm settles a record).
         run: |
           for attempt in 1 2 3; do
             if mise run publish; then

@@ -1,0 +1,34 @@
+import { expect, it } from 'vitest';
+import { renderMdx } from '../../src/lib/mdx';
+
+it('renders MDX components and preserves math outside inline code', async () => {
+  const { html } = await renderMdx(
+    '# Guide\n\n<Notice title="MDX notice">Island content</Notice>\n\n\\(x^2\\) and `\\(code\\)`',
+  );
+
+  expect(html).toContain('MDX notice');
+  expect(html).toContain('Island content');
+  expect(html).toContain('katex');
+  expect(html).toContain('\\(code\\)');
+});
+
+it('marks Mermaid fences and explicit Mermaid components for client rendering', async () => {
+  const { html } = await renderMdx(
+    '# Guide\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\n<Mermaid code="flowchart LR\\n  C --> D" />',
+  );
+
+  expect(html).toContain('<pre class="mermaid">flowchart LR\n  A --&gt; B\n</pre>');
+  expect(html).toContain('data-mermaid-code="&quot;');
+  expect(html).toContain('C --&gt; D');
+});
+
+it('anchors headings and collects them into a table of contents', async () => {
+  const { html, toc } = await renderMdx('# Guide\n\n## First Section\n\nText.\n\n### Nested Detail\n');
+
+  expect(html).toContain('id="first-section"');
+  expect(html).toContain('id="nested-detail"');
+  expect(toc).toEqual([
+    { slug: 'first-section', text: 'First Section', depth: 2 },
+    { slug: 'nested-detail', text: 'Nested Detail', depth: 3 },
+  ]);
+});

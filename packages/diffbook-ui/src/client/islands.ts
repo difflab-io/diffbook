@@ -1,8 +1,8 @@
 /**
  * Client entry point for diffbook interactive MDX islands.
  *
- * Injected by the astro-diffbook integration on every page via `injectScript`.
- * On DOM ready it detects which island names are present, lazily imports ONLY
+ * Loaded by Diffbook after an MDX document is mounted. It detects which island
+ * names are present, lazily imports ONLY
  * those implementation modules (so recharts/mermaid etc. never load on pages
  * that don't use the component), builds an IslandRegistry, and hydrates.
  *
@@ -41,7 +41,8 @@ const ISLAND_LOADERS: Record<string, () => Promise<{ default: React.ComponentTyp
   Chart: () => import('../components/Chart.impl.js'),
   Manim: () => import('../components/Manim.impl.js'),
   Quiz: () => import('../components/Quiz.impl.js'),
-  YouTube: () => import('../components/YouTube.impl.js'),
+  YoutubeVideo: () => import('../components/YouTube.impl.js'),
+  YouTube: () => import('../components/YouTube.impl.js'), // back-compat alias
   SingleChoiceQuestion: () => import('../components/Quiz.impl.js').then((m) => ({ default: m.StandaloneSingleChoice })),
   MultipleChoiceQuestion: () =>
     import('../components/Quiz.impl.js').then((m) => ({ default: m.StandaloneMultipleChoice })),
@@ -89,5 +90,5 @@ if (document.readyState === 'loading') {
   void boot();
 }
 
-// Support Astro view transitions (re-hydrate after page swap).
-document.addEventListener('astro:page-load', () => void boot());
+// TanStack navigation and scoped development invalidation re-mount document HTML.
+document.addEventListener('diffbook:page-load', () => void boot());

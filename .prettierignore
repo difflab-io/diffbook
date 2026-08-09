@@ -7,8 +7,3 @@ RELEASE_NOTES.md
 .worktrees/
 .tmp/
 templates/**/node_modules/
-# Astro files require prettier-plugin-astro (not yet installed)
-**/*.astro
-# Scaffold template files carry __TITLE__/__THEME__ placeholders that Prettier would
-# mangle (e.g. __TITLE__ → **TITLE** in markdown). The init CLI substitutes them.
-packages/diffbook/src/template/

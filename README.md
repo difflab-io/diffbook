@@ -1,132 +1,62 @@
 # diffbook
 
-> **⚠️ Experimental — work in progress.** diffbook is pre-1.0 and under active development. The API, themes, and package layout may change without notice, and it isn't recommended for production yet.
+Diffbook serves registered documentation books from local Markdown and MDX sources. A small descriptor registry at `~/.diffbook/registry.json` remembers known books; it never copies their documents.
 
-Themable documentation sites for Astro. diffbook ships as two npm packages:
-
-- **`astro-diffbook`** — an Astro integration you add to `astro.config`. It injects the routes, the React-island theme (navbar, sidebar, search, TOC), single-file OKLCH themes, and the markdown/Shiki pipeline. `astro` is a peer dependency.
-- **`diffbook`** — a small CLI that scaffolds a pre-wired Astro project and proxies `astro dev` / `astro build`.
-
-Your repository stays content-only: write markdown in `book/`, pick a theme, ship.
-
-## Quick start
-
-Scaffold a ready-to-run Astro project:
+## Quick Start
 
 ```bash
-npx diffbook init     # astro.config.mjs + book/ + .diffbook/public/ + .gitignore
-npx diffbook dev      # astro dev (live preview)
-npx diffbook build    # astro build -> dist/ (+ Pagefind search index)
+mise install
+mise run install
+mise run build
+
+# Develop this checked-out book at http://localhost:3000/
+mise run dev
 ```
 
-Already have an Astro project? Add the integration directly:
+`diffbook dev` serves only the current project: its home is `/` and its documents are `/$`. It enables live reload only for this project's configured `docs` directory.
+
+To browse registered books, run the persistent catalog application instead:
 
 ```bash
-npm install astro-diffbook astro
+mise run run -- up
+mise run run -- books
 ```
 
-```js
-// astro.config.mjs
-import { defineConfig } from 'astro/config';
-import diffbook from 'astro-diffbook';
+The catalog is `/`; each registered book has a home at `/:bookSlug` and documents at `/:bookSlug/$`.
 
-export default defineConfig({
-  integrations: [diffbook({ title: 'My Docs', contentPath: './book', theme: 'anthropic' })],
-});
+## Commands
+
+- `diffbook init [--title <title>]` creates `diffbook.yaml` and `docs/index.md` in the current project.
+- `diffbook up`, `down`, `status`, and `open` manage the persistent registry catalog.
+- `diffbook dev` serves the current project with scoped HMR at root routes.
+- `diffbook preview` exports the current project to a disposable directory and serves that static output at root routes.
+- `diffbook export --project [dir] --out <dir> --base <path>` publishes one explicit project as a static site.
+- `diffbook books` lists descriptors in the registry.
+- `diffbook add <path>` registers a local book; `diffbook add <url> --git` records Git metadata only.
+
+## Book Configuration
+
+Every book owns `diffbook.yaml`:
+
+```yaml
+title: My Team Handbook
+description: Procedures and product documentation
+docs: docs
+mode: docs
+theme: default
+repo: https://github.com/example/handbook
 ```
 
-`astro-diffbook` bundles `@astrojs/mdx` and `@astrojs/react`, so you don't install those separately.
+`mode: docs` renders the documentation home; `mode: book` renders the book-style landing page. The active mode's home is `/:bookSlug` in catalog mode and `/` in project, preview, and static-export modes.
 
-## CLI
-
-| Command                 | Description                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `diffbook init`         | Scaffold a pre-wired Astro project: `astro.config.mjs`, `book/`, `.diffbook/public/`, `.gitignore`. |
-| `diffbook dev [args]`   | Proxy to the project's local `astro dev` (live-reload preview).                                     |
-| `diffbook build [args]` | Proxy to the project's local `astro build` + Pagefind indexing.                                     |
-
-## Configuration
-
-Typed options passed to `diffbook({...})` in `astro.config.mjs` are canonical (fully typed and IDE-completed):
-
-```js
-diffbook({
-  title: 'My Docs',
-  contentPath: './book', // content root
-  theme: 'anthropic', // see Theming
-  themePicker: true, // navbar theme switcher (off by default — opt in here)
-  github: 'https://github.com/me/my-docs',
-  nav: [{ text: 'Guide', link: '/getting-started' }],
-  home: { title: 'My Docs', tagline: 'Docs that ship', actions: [/* ... */] },
-});
-```
-
-A `diffbook.yaml` at the project root is read only as a **fallback** when `diffbook()` is called with no inline options. Its keys mirror the inline options above.
-
-### Branding (favicon & logo)
-
-Set `favicon` / `logo` in the options (or `diffbook.yaml`). Each value is a URL (used verbatim) or a path resolved against `.diffbook/public/` and copied into the output. With no `logo`, the navbar shows the built-in diffbook mark. `.diffbook/public/` holds committed assets.
-
-## Theming
-
-Pick a theme by name — the primary customization:
-
-```js
-diffbook({ theme: 'anthropic' });
-// default | slate | rose | green | graphite | vitepress
-// anthropic | openai | lambda | anycloud | supabase
-```
-
-Themes use the canonical shadcn OKLCH token set, so they're easy to override. Override individual tokens with `styles`:
-
-```js
-diffbook({ theme: 'default', styles: { primary: 'oklch(0.6 0.2 250)', radius: '0.5rem' } });
-```
-
-To replace a theme's full CSS, drop a file at `.diffbook/themes/<name>.css` — the build resolves your copy first (no export step needed).
-
-## Overriding components
-
-Drop a `.diffbook/components/<Name>.tsx` file; the build prefers your copy over the packaged one. Keep the contract by typing the component's props with its exported interface:
-
-```tsx
-import type { SidebarProps } from 'astro-diffbook';
-
-export default function Sidebar({ nav, currentPath }: SidebarProps) {
-  // your markup — same inputs/outputs as the default Sidebar
-}
-```
-
-## Repository layout (monorepo)
-
-```
-packages/astro-diffbook  # "astro-diffbook" -- the Astro integration (routes, React
-                         #   components, single-file OKLCH themes, vite plugin)
-packages/diffbook        # "diffbook" -- the CLI (scaffold + astro dev/build proxy)
-book/                    # this repo's own docs (built by `mise run build-docs`)
-skills/diffbook/         # Claude Code agent skill for driving diffbook (SKILL.md + workflows)
-```
-
-An in-repo [Claude Code skill](skills/diffbook/SKILL.md) teaches a coding agent to scaffold, customize, and author a diffbook site against the current API. Point your agent at `skills/diffbook/SKILL.md` (verbs: `init`, `customize`, `author`, `help`).
-
-## Development
-
-This repo uses **mise** for all tasks:
+## Static Publishing
 
 ```bash
-mise run build         # pnpm -r build (all packages)
-mise run test          # pnpm -r test
-mise run lint
-mise run format-check
-mise run build-docs    # build THIS repo's docs site -> dist/ (Pages-ready)
+mise run build:pages
+# Equivalent explicit command after `mise run build`:
+# diffbook export --project . --out dist-site --base /diffbook/
 ```
 
-The repo dogfoods itself: `mise run build-docs` builds this repo's docs through the `astro-diffbook` integration using the inline typed options in `astro.config.mjs`, producing a GitHub-Pages-ready `dist/`. The Pages deploy runs in CI (`.github/workflows/deploy-pages.yml`).
+The Pages build reads this repository's checked-out `diffbook.yaml` and `docs/` only. It does not access the deployer's or a visitor's `~/.diffbook/registry.json`, and a static deployment is not a mutable multi-user catalog.
 
-## Publishing
-
-Both packages are versioned in lockstep (`version.txt` is the single source of truth, fanned into each `package.json` by `mise-tasks/set-version`). Stable releases publish on `main` via semantic-release; RC builds publish to the `next` dist-tag. diffbook stays on major version 0.
-
-## License
-
-MIT
+See [the documentation book](docs/index.md), [configuration](docs/api/configuration.md), and [the architecture](docs/architecture.md).

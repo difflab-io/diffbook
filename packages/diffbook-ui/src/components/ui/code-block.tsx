@@ -13,14 +13,14 @@ import { Button } from './button.js';
 // modifications to globals.css required.
 
 // The `.db-cb` wrapper scopes every rule to these islands so nothing leaks into
-// the fenced ```-block path (`.astro-code`) — and, crucially, so the prose
+// the fenced ```-block path — and, crucially, so the prose
 // `:where(pre)` rule in globals.css (border + border-radius) does NOT draw a
 // stray rounded box on the INNER <pre>; only the outer card is rounded.
 //
-// Theme-awareness mirrors the fenced `.astro-code` mechanism exactly: Shiki
+// Theme-awareness mirrors the fenced-code mechanism exactly: Shiki
 // emits the light colors/background inline plus `--shiki-dark*` CSS variables,
 // and the `:root.dark` rules below swap BOTH token color and background to the
-// dark palette (identical to globals.css `:root.dark .astro-code`).
+// dark palette.
 const CB_STYLES = `
 .db-cb pre.shiki{margin:0!important;border:0!important;border-radius:0!important;background:transparent!important}
 .db-cb pre.shiki code{border:0!important;border-radius:0!important;background:transparent!important;padding:0!important}
@@ -164,8 +164,14 @@ function CodeRenderer({
   // on every parent re-render.
   const highlightKey = highlightLines?.join(',');
   useEffect(() => {
+    let cancelled = false;
     injectStyles();
-    void renderCode(code, language, highlightLines).then(setHtml);
+    void renderCode(code, language, highlightLines).then((h) => {
+      if (!cancelled) setHtml(h);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [code, language, highlightKey]);
 
   return (

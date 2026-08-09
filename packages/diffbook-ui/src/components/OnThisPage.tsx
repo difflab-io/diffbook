@@ -23,7 +23,7 @@ export default function OnThisPage({ headings, activeSlug }: OnThisPageProps) {
   // headingsToToc helper lives in the package's content model, which also
   // exports the Node-only content loader — importing it into this client
   // island pulls node:url/@effect/platform into the browser bundle and breaks
-  // the client build. Server-side callers (e.g. [...slug].astro) use the helper.
+   // the client build. The application server uses the helper.
   const visible = useMemo(() => headings.filter((h) => h.depth >= 2 && h.depth <= 3), [headings]);
 
   useEffect(() => {
