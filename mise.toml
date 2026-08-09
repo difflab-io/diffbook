@@ -1,15 +1,14 @@
 # =============================================================================
-# mise.toml - diffbook pnpm workspace
-# Contract task NAMES are unchanged; internals delegate to `pnpm -r`.
+# mise.toml - pnpm (TypeScript) template
+# Overlays the base mise.toml during scaffold. Tasks are file tasks under
+# mise-tasks/ (this template overrides only the tasks that differ from base).
 # =============================================================================
 
 [env]
 _.path   = ['{{config_root}}/node_modules/.bin']
 PROJECT  = "diffbook"
-TEMPLATE = "mise-pnpm-template"
-# NOTE: VERSION is intentionally NOT a global env. Computing it via {{exec}} here
-# runs on every mise activation (in any shell/cwd) and fails when the cwd has no
-# version.txt or was removed. Tasks that need it derive it via utils `get_version`.
+TEMPLATE         = "mise-pnpm-template"
+VERSION  = "{{exec(command='node -p \"require(\\\"./package.json\\\").version\" 2>/dev/null || echo 0.1.0')}}"
 
 [tools]
 node       = "lts"
@@ -17,101 +16,12 @@ pnpm       = "10"
 bats       = "latest"
 shellcheck = "latest"
 shfmt      = "latest"
+ripgrep           = "latest"
+fzf               = "latest"
+"npm:@tobilu/qmd" = "2.5.3"
 
-[tasks.install]
-description = "Install workspace dependencies"
-run         = "pnpm install"
+[task_config]
+includes = ["mise-tasks"]
 
-[tasks.build]
-description = "Build every workspace package (topological)"
-depends     = ["install"]
-run         = "pnpm -r build"
-
-[tasks.build-docs]
-description = "Build this repo's own docs site via the diffbook() Astro integration"
-depends     = ["build"]
-run         = "pnpm run docs:build"
-
-[tasks.dev]
-description = "Serve this repo's docs with live reload (astro dev + diffbook())"
-depends     = ["build"]
-run         = "pnpm run docs:dev"
-
-[tasks.dev-smoke]
-description = "Headless-browser hydration smoke test (Quiz + Chart + mermaid; CLO-14/CLO-15 gate)"
-depends     = ["build"]
-run         = "node scripts/dev-smoke.mjs"
-
-[tasks.consumer-smoke]
-description = "REAL-consumer hydration + highlighter smoke (installs RC, drives astro dev; CLO-16/CLO-17 gate). Run `mise run publish-rc` first (or set CONSUMER_SMOKE_RC)."
-depends     = ["build"]
-run         = "node scripts/consumer-smoke.mjs"
-
-[tasks.e2e]
-description = "End-to-end: both install paths (CLI scaffold + add-to-existing-Astro) render every MDX component + a real manim animation, headless. Requires `pnpm exec playwright install chromium`."
-depends     = ["build"]
-run         = "node scripts/e2e.mjs"
-
-[tasks.run]
-description = "Run the diffbook CLI"
-depends     = ["build"]
-run         = "node packages/diffbook/bin/diffbook.js"
-
-[tasks.test-skill]
-description = "Validate the in-repo diffbook agent skill structure (bats)"
-run         = "bats test/skill-structure.bats"
-
-[tasks.test]
-description = "Run every package's test suite"
-# Build first: astro-diffbook consumes the diffbook-ui workspace package, whose
-# emitted types/dist must exist before its tests and typecheck resolve them.
-depends     = ["build", "test-skill"]
-run         = "pnpm -r test"
-
-[tasks.lint]
-description = "Lint + typecheck every package"
-# Build first: `tsc --noEmit` in astro-diffbook can't resolve the diffbook-ui
-# workspace dep's types until diffbook-ui is built (fresh CI checkout has no dist).
-depends     = ["build"]
-run         = "pnpm -r lint"
-
-[tasks.lint-fix]
-description = "Auto-fix ESLint issues across the workspace"
-depends     = ["install"]
-run         = "pnpm -r lint:fix"
-
-[tasks.format]
-description = "Format the workspace with Prettier"
-depends     = ["install"]
-run         = "pnpm run format"
-
-[tasks.format-check]
-description = "Check formatting across the workspace"
-depends     = ["install"]
-run         = "pnpm run format:check"
-
-[tasks.publish]
-description = "Publish publishable packages to npm"
-depends     = ["build"]
-run         = "pnpm -r --filter './packages/*' publish --access public --no-git-checks"
-
-[tasks.clean]
-description = "Remove build artifacts"
-run         = "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo dist .astro node_modules"
-
-[tasks.version]
-description = "Print current version"
-run         = "node -p \"require('./package.json').version\""
-
-[tasks.version-next]
-description = "Preview next semantic-release version"
-run         = "mise run upversion -- --dry-run"
-
-[tasks.upversion]
-description = "Run semantic-release to version and changelog"
-run         = "mise-tasks/upversion"
-
-[tasks.publish-rc]
-description = "Publish RC package to npm with 'next' tag"
-depends     = ["build"]
-run         = "mise-tasks/publish-rc"
+[settings]
+experimental = true

@@ -1,0 +1,368 @@
+---
+title: Components API
+order: 12
+---
+
+# Components API
+
+All components are available in `.mdx` files without imports. Components marked **MDX only** do not work in plain `.md` files. Mermaid diagrams and KaTeX math work in both `.md` and `.mdx`.
+
+Sections mirror the [Rich Interactive Components](../why-diffbook/components) demo.
+
+## Callouts
+
+### Notice
+
+**MDX only**
+
+```mdx
+<Notice variant="info" title="Heads up">
+  Your content here.
+</Notice>
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"info" \| "success" \| "warning" \| "error" \| "none"` | `"info"` | Color treatment |
+| `title` | `string` | — | Bold heading |
+| `children` | `ReactNode` | — | Body content |
+
+## Media
+
+### Figure
+
+**MDX only**
+
+```mdx
+<Figure
+  src="/images/diagram.png"
+  alt="Architecture overview"
+  caption="Three-tier architecture."
+  credit="Internal diagram"
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `src` | `string` | Image URL or path |
+| `alt` | `string` | Accessible alt text |
+| `caption` | `string` | Visible caption |
+| `credit` | `string` | Optional attribution |
+
+### YoutubeVideo
+
+**MDX only**
+
+```mdx
+<YoutubeVideo
+  id="dQw4w9WgXcQ"
+  description="Optional description below the embed."
+  chapters={[
+    { t: 0, label: "Intro" },
+    { t: 120, label: "Main content" },
+  ]}
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `id` | `string` | YouTube video ID or full URL |
+| `title` | `string` | Optional accessible title (rendered as a heading when set) |
+| `description` | `string` | Text below the embed |
+| `chapters` | `{ t: number; label: string }[]` | Jump-to timestamps |
+| `poster` | `string` | Custom poster image URL |
+
+### Bookmark
+
+**MDX only**
+
+Fetches Open Graph metadata (title, description, image, site name) at render time and renders a rich link-preview card. Falls back to a plain link when a site exposes no OG data.
+
+```mdx
+<Bookmark url="https://github.com/cloudvoyant/diffbook" />
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `url` | `string` | URL to fetch Open Graph data from |
+
+## Diagrams
+
+### Mermaid
+
+**Markdown (fenced block) and MDX (component)**
+
+````md
+```mermaid
+flowchart LR
+  A --> B --> C
+```
+````
+
+```mdx
+<Mermaid code={"flowchart LR\n  A --> B --> C"} />
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `code` | `string` | Mermaid diagram source |
+
+## Code blocks
+
+### LanguageTabsCodeBlock
+
+**MDX only**
+
+```mdx
+<LanguageTabsCodeBlock
+  tabs={[
+    { label: "TypeScript", filename: "example.ts", language: "ts", code: "const x: number = 1;" },
+    { label: "JavaScript", filename: "example.js", language: "js", code: "const x = 1;" },
+  ]}
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `tabs` | `{ label: string; filename: string; language: string; code: string }[]` | Tab entries |
+
+### CodeBlockCopy
+
+**MDX only**
+
+```mdx
+<CodeBlockCopy
+  code={"const x = 1;"}
+  language="ts"
+  filename="example.ts"
+  showLineNumbers
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `code` | `string` | Source code |
+| `language` | `string` | Shiki language identifier |
+| `filename` | `string` | Optional filename in header |
+| `showLineNumbers` | `boolean` | Show line numbers |
+
+### MultiFileCodeBlock
+
+**MDX only**
+
+```mdx
+<MultiFileCodeBlock
+  files={[
+    { filename: "a.ts", language: "ts", code: "// file A" },
+    { filename: "b.ts", language: "ts", code: "// file B" },
+  ]}
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `files` | `{ filename: string; language: string; code: string }[]` | Tab entries |
+
+## Math
+
+**Markdown and MDX** — no component needed. KaTeX renders inline math between `\( … \)` and display math between `\[ … \]`:
+
+```md
+Inline: \( e^{i\pi} + 1 = 0 \)
+
+\[ \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} \]
+```
+
+Math delimiters inside fenced code blocks are left as literal text.
+
+## Charts
+
+### Chart
+
+**MDX only**
+
+```mdx
+<Chart
+  type="line"
+  xKey="month"
+  height={220}
+  data={[
+    { month: "Jan", sales: 24 },
+    { month: "Feb", sales: 38 },
+  ]}
+  series={[{ key: "sales", label: "Sales" }]}
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `type` | `"line" \| "area" \| "bar" \| "pie"` | Chart type |
+| `data` | `object[]` | Data array |
+| `xKey` | `string` | Key used for the x-axis |
+| `series` | `{ key: string; label: string }[]` | Y-axis series |
+| `height` | `number` | Chart height in pixels |
+
+## Questions & answers
+
+### QA
+
+**MDX only**
+
+```mdx
+<QA question="Can I mix .md and .mdx?">
+  Yes — both formats live in the same docs directory.
+</QA>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `question` | `string` | Collapsed header text |
+| `children` | `ReactNode` | Revealed answer |
+
+## Standalone questions
+
+### SingleChoiceQuestion
+
+**MDX only**
+
+```mdx
+<SingleChoiceQuestion
+  id="q-unique"
+  prompt="Question text"
+  choices={["A", "B", "C"]}
+  correct={1}
+  explanation="B is correct."
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `id` | `string` | Unique ID |
+| `prompt` | `string` | Question text |
+| `choices` | `string[]` | Answer options |
+| `correct` | `number` | Index of correct answer |
+| `explanation` | `string` | Post-answer explanation |
+
+### MultipleChoiceQuestion
+
+**MDX only**
+
+```mdx
+<MultipleChoiceQuestion
+  id="q-unique"
+  prompt="Select all that apply"
+  choices={["A", "B", "C", "D"]}
+  correct={[0, 2]}
+  explanation="A and C are correct."
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `id` | `string` | Unique ID |
+| `prompt` | `string` | Question text |
+| `choices` | `string[]` | Answer options |
+| `correct` | `number[]` | Indices of correct answers |
+| `explanation` | `string` | Post-answer explanation |
+
+### NumericQuestion
+
+**MDX only**
+
+```mdx
+<NumericQuestion
+  id="q-unique"
+  prompt="What is 2 + 2?"
+  answer={4}
+  unit="items"
+  explanation="2 + 2 = 4."
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `id` | `string` | Unique ID |
+| `prompt` | `string` | Question text |
+| `answer` | `number` | Correct numeric value |
+| `unit` | `string` | Unit label shown next to input |
+| `explanation` | `string` | Post-answer explanation |
+
+## Assessments
+
+### Quiz
+
+**MDX only**
+
+```mdx
+<Quiz
+  id="unique-id"
+  title="Section quiz"
+  questions={[
+    {
+      id: "q1",
+      type: "single",
+      prompt: "Question text",
+      choices: ["Option A", "Option B"],
+      correct: 0,
+      explanation: "Why A is correct.",
+    },
+  ]}
+/>
+```
+
+**Question object fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `string` | Unique question ID |
+| `type` | `"single" \| "multiple" \| "numeric"` | Answer type |
+| `prompt` | `string` | Question text |
+| `choices` | `string[]` | Answer options |
+| `correct` | `number \| number[]` | Correct index/indices |
+| `answer` | `number` | Correct value (numeric type) |
+| `unit` | `string` | Unit label (numeric type) |
+| `explanation` | `string` | Shown after answering |
+
+## Animations
+
+### Manim
+
+**MDX only**
+
+Place scene files in `.diffbook/assets/`, `<docs>/.assets/`, or `<docs>/_animations/`. The filename (without extension) becomes the `scene` prop value. Each file must export a default function that receives a Manim `Scene` and returns it.
+
+**Scene file** — `.diffbook/assets/square-to-circle.ts`:
+
+```ts
+import { Circle, Create, ReplacementTransform, Square, type Scene } from 'manim-web';
+
+export default async function squareToCircle(scene: Scene): Promise<void> {
+  const square = new Square({ sideLength: 2, color: '#58c4dc' });
+  await scene.play(new Create(square));
+
+  const circle = new Circle({ radius: 1.2, color: '#f97316' });
+  await scene.play(new ReplacementTransform(square, circle));
+}
+```
+
+**MDX usage:**
+
+```mdx
+<Manim
+  scene="square-to-circle"
+  width={640}
+  height={360}
+  caption="A square morphs into a circle."
+/>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `scene` | `string` | Scene filename without extension |
+| `width` | `number` | Player width in pixels |
+| `height` | `number` | Player height in pixels |
+| `caption` | `string` | Optional caption |
+
+---
+
+All props must be JSON-serializable. Components work in project, catalog, preview, and static export modes.

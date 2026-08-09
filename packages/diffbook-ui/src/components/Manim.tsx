@@ -4,9 +4,9 @@ import { Island } from '../lib/island.js';
 export interface ManimProps {
   /** Name of the scene script (basename, no extension) from `.diffbook/assets`, `<contentRoot>/.assets`, or (legacy) `<contentRoot>/_animations`. */
   scene: string;
-  /** Canvas width in pixels. Default 800. */
+  /** Aspect-ratio width component. The player fills the content width. Default 800. */
   width?: number;
-  /** Canvas height in pixels. Default 450. */
+  /** Aspect-ratio height component. Default 450. */
   height?: number;
   /** Optional caption rendered below the animation. */
   caption?: string;
@@ -26,8 +26,8 @@ export function Manim(props: ManimProps) {
     <Island name="Manim" props={props}>
       <figure className="not-prose my-4">
         <div
-          className="flex items-center justify-center rounded-lg border border-border bg-muted/40"
-          style={{ width, height, maxWidth: '100%' }}
+          className="flex w-full items-center justify-center rounded-lg border border-border bg-muted/40"
+          style={{ aspectRatio: `${width} / ${height}` }}
         >
           <span className="text-sm text-muted-foreground">Loading animation...</span>
         </div>

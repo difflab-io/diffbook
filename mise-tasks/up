@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Start the Diffbook catalog server (registry mode)"
+#MISE depends=["build"]
+set -euo pipefail
+
+source "$(dirname "$0")/utils"
+cd "${MISE_PROJECT_ROOT:-$PWD}"
+
+node packages/diffbook/dist/bin.js up --port "${1:-4322}" "${@:2}"

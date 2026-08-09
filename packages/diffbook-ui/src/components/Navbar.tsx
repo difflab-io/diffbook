@@ -1,22 +1,27 @@
 // packages/diffbook-ui/src/components/Navbar.tsx
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useStore } from '@nanostores/react';
 import { mobileMenuOpen } from '../lib/stores.js';
-import Search from './Search.js';
 import ThemePicker from './ThemePicker.js';
 import { Button } from './ui/button.js';
 import DiffbookMark from './DiffbookMark.js';
-import { Menu, Sun, Moon } from 'lucide-react';
+import { Menu, Search, Sun, Moon } from 'lucide-react';
 
 export interface NavbarProps {
   title: string;
   logo?: string;
   nav: { text: string; link: string }[];
-  showSearch: boolean;
   homeLink?: string;
   github?: string;
+  /** Link to the book's search page; renders a search icon button. */
+  searchLink?: string;
   showMenu?: boolean;
+  showBrand?: boolean;
+  sidebarCollapsed?: boolean;
   showThemePicker?: boolean;
+  showThemeToggle?: boolean;
+  appearanceControl?: ReactNode;
+  breadcrumbs?: ReactNode;
   /** Small label shown next to the title (e.g. "alpha", "beta"). */
   badge?: string;
 }
@@ -29,14 +34,20 @@ export default function Navbar({
   title,
   logo,
   nav,
-  showSearch,
   homeLink = '/',
   github,
+  searchLink,
   showMenu = true,
+  showBrand = true,
+  sidebarCollapsed = false,
   showThemePicker = false,
+  showThemeToggle = true,
+  appearanceControl,
+  breadcrumbs,
   badge,
 }: NavbarProps) {
   const menuOpen = useStore(mobileMenuOpen);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   // VitePress-style navbar: its bottom border is transparent at the top of the page
   // (esp. over the landing hero) and fades in once scrolled. Toggle `.db-scrolled` on
@@ -48,6 +59,14 @@ export default function Navbar({
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => setIsDesktop(media.matches);
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
   }, []);
 
   // Sidebar trigger. On desktop (lg+) the sidebar is a persistent column, so toggle
@@ -62,6 +81,7 @@ export default function Navbar({
       } catch {
         /* storage unavailable */
       }
+      document.dispatchEvent(new CustomEvent<boolean>('diffbook:sidebar-change', { detail: collapsed }));
     } else {
       mobileMenuOpen.set(!mobileMenuOpen.get());
     }
@@ -83,35 +103,30 @@ export default function Navbar({
           type="button"
           className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent"
           aria-label="Toggle sidebar"
-          aria-expanded={menuOpen}
+          aria-expanded={isDesktop ? !sidebarCollapsed : menuOpen}
           onClick={toggleSidebar}
         >
           <Menu className="h-5 w-5" />
         </button>
       )}
 
-      <a href={homeLink} className="flex min-w-0 items-center gap-2 font-semibold">
-        {logo ? (
-          <img src={logo} alt={title} className="h-7 w-auto shrink-0" />
-        ) : (
-          // Default brand mark (diffbook book + git-branch) when no `logo` is configured.
-          // Monotone via currentColor. Distinct from the ☰ sidebar trigger. Users
-          // override via `logo:` in diffbook.yaml.
-          <DiffbookMark className="h-7 w-7 shrink-0 text-primary" />
-        )}
-        <span className="truncate">{title}</span>
-        {badge && (
-          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium uppercase leading-none tracking-wide text-primary">
-            {badge}
-          </span>
-        )}
-      </a>
-
-      {showSearch && (
-        <div className="ml-2 hidden w-56 sm:block lg:w-64">
-          <Search />
-        </div>
+      {showBrand && (
+        <a href={homeLink} className="flex min-w-0 items-center gap-2 font-semibold">
+          {logo ? (
+            <img src={logo} alt={title} className="h-7 w-auto shrink-0" />
+          ) : (
+            <DiffbookMark className="h-7 w-7 shrink-0 text-primary" />
+          )}
+          <span className="truncate">{title}</span>
+          {badge && (
+            <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium uppercase leading-none tracking-wide text-primary">
+              {badge}
+            </span>
+          )}
+        </a>
       )}
+
+      {breadcrumbs && <div className="hidden min-w-0 flex-1 md:block">{breadcrumbs}</div>}
 
       <nav className="ml-auto hidden items-center gap-5 text-sm font-medium md:flex">
         {nav.map((item) => (
@@ -124,12 +139,24 @@ export default function Navbar({
       {/* `ml-auto` right-aligns this group on mobile (where the nav above is hidden and
           can't do it); at md+ the nav's own `ml-auto` takes over, so drop to a small gap. */}
       <div className="ml-auto flex items-center gap-1 md:ml-2">
-        {showThemePicker && <ThemePicker />}
+        {searchLink && (
+          <a
+            href={searchLink}
+            aria-label="Search"
+            title="Search (⌘K)"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+          </a>
+        )}
+        {appearanceControl ?? (showThemePicker && <ThemePicker />)}
 
-        <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Toggle theme" onClick={toggleTheme}>
-          <Sun className="hidden h-[18px] w-[18px] dark:block" />
-          <Moon className="block h-[18px] w-[18px] dark:hidden" />
-        </Button>
+        {!appearanceControl && !showThemePicker && showThemeToggle && (
+          <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Toggle theme" onClick={toggleTheme}>
+            <Sun className="hidden h-[18px] w-[18px] dark:block" />
+            <Moon className="block h-[18px] w-[18px] dark:hidden" />
+          </Button>
+        )}
 
         {github && (
           <a

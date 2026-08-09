@@ -14,13 +14,7 @@ export interface BookmarkProps {
   url: string;
 }
 
-/**
- * Read the prefetched OG cards map. At SSR time in the Astro build, the route
- * sets `globalThis.__DIFFBOOK_OG__` to the `ogCards` map from `SiteData` before
- * rendering `<Content>`. This is the most robust way to pass build-time data
- * into MDX-mapped components without relying on React context crossing the
- * Astro/MDX boundary.
- */
+/** Read the optional build-time OG card map exposed to MDX-mapped components. */
 function getOgCard(url: string): OgCardData | undefined {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const map = (globalThis as any).__DIFFBOOK_OG__ as Record<string, OgCardData> | undefined;
@@ -41,7 +35,7 @@ function getDomain(url: string): string {
  * to a styled plain link when no OG data is available.
  *
  * This component is SSR-only (not an island) — the card data is baked into the
- * static HTML at build time. No client-side fetch occurs.
+ * static HTML at render time. No client-side fetch occurs.
  */
 export function Bookmark({ url }: BookmarkProps) {
   const card = getOgCard(url);

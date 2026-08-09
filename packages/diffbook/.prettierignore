@@ -1,6 +1,0 @@
-dist/
-# Scaffold template files carry __TITLE__/__THEME__ placeholders that Prettier
-# would mangle (e.g. __TITLE__ → **TITLE** in markdown). The init CLI substitutes them.
-src/template/
-# Astro files require prettier-plugin-astro (not installed).
-**/*.astro
