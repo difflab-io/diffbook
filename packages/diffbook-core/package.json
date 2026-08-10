@@ -1,6 +1,6 @@
 {
   "name": "diffbook-core",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Core configuration, registry, and book content management for Diffbook",
   "license": "MIT",
   "type": "module",
