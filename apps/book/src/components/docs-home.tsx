@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useRouter } from '@tanstack/react-router';
-import { Navbar, OnThisPage, Sidebar, type NavNode } from 'diffbook-ui';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
+import { Navbar, OnThisPage, Sidebar, type NavNode, type SidebarLinkComponent } from 'diffbook-ui';
 import type { BookConfig, BookTreeNode, TocItem } from 'diffbook-core';
 import type { ClientBookLinks } from '../lib/book-links';
 import { SettingsDialog } from './settings-dialog';
@@ -56,8 +56,21 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
   const [sidebarReady, setSidebarReady] = useState(false);
   const crumbs = currentBreadcrumb(tree, links, currentPath);
   const scrolled = useScrolled();
-  const router = useRouter();
-  const asideRef = useRef<HTMLElement>(null);
+
+  // <Link> re-adds the basepath, so hand it a base-relative `to`. Strip from BASE_URL,
+  // not router.basepath (unset during SSR/hydration), else the base double-renders.
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const renderSidebarLink = useCallback<SidebarLinkComponent>(
+    ({ href, children, ...rest }) => {
+      const to = base && (href === base || href.startsWith(`${base}/`)) ? href.slice(base.length) || '/' : href;
+      return (
+        <Link to={to} {...rest}>
+          {children}
+        </Link>
+      );
+    },
+    [base],
+  );
 
   useEffect(() => {
     setSidebarCollapsed(document.documentElement.classList.contains('db-sidebar-collapsed'));
@@ -81,24 +94,6 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [currentPath, links.search]);
 
-  useEffect(() => {
-    const aside = asideRef.current;
-    if (!aside) return;
-    const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const anchor = (event.target as HTMLElement | null)?.closest('a');
-      if (!anchor) return;
-      if (anchor.target || anchor.hasAttribute('download')) return;
-      const href = anchor.getAttribute('href');
-      if (!href || !href.startsWith('/') || href.startsWith('//')) return;
-      event.preventDefault();
-      void router.navigate({ to: href });
-    };
-    aside.addEventListener('click', onClick, true);
-    return () => aside.removeEventListener('click', onClick, true);
-  }, [router]);
-
   const borderClass = scrolled ? '' : ' border-transparent';
 
   return (
@@ -107,7 +102,6 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
       className={`db-docs-shell min-h-screen${sidebarCollapsed ? ' db-sidebar-collapsed' : ''}`}
     >
       <aside
-        ref={asideRef}
         data-testid="book-sidebar"
         aria-hidden={sidebarCollapsed}
         className="db-docs-sidebar fixed inset-y-0 left-0 z-50 hidden w-64 border-r bg-sidebar transition-transform duration-200 ease-linear lg:block"
@@ -116,6 +110,7 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
           nav={navigation(tree, links, config.mode === 'book')}
           currentPath={currentPath}
           homeLink={links.home}
+          linkComponent={renderSidebarLink}
           nested
         />
       </aside>
@@ -196,6 +191,7 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
           currentPath={currentPath}
           title={config.title}
           homeLink={links.home}
+          linkComponent={renderSidebarLink}
         />
       </div>
     </div>
