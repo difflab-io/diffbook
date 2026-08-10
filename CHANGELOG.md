@@ -1,3 +1,10 @@
+## [0.10.2](https://github.com/cloudvoyant/diffbook/compare/v0.10.1...v0.10.2) (2026-08-10)
+
+
+### Bug Fixes
+
+* **pages:** hard-navigate on the static export (no server for loaders) ([4bf0fd9](https://github.com/cloudvoyant/diffbook/commit/4bf0fd9ede53b5b4d08059475db3d59f8fbc37ab))
+
 ## [0.10.1](https://github.com/cloudvoyant/diffbook/compare/v0.10.0...v0.10.1) (2026-08-10)
 
 

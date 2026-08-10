@@ -1,6 +1,6 @@
 {
   "name": "diffbook",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "diffbook command-line interface",
   "license": "MIT",
   "type": "module",
