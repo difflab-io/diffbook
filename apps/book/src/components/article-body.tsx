@@ -9,10 +9,13 @@ import { useRouter } from '@tanstack/react-router';
  * `pre.mermaid` blocks (mermaid itself still uses eval, so diagrams are the one
  * piece that a strict CSP can block — code and prose are unaffected).
  *
- * The effect also intercepts internal in-content links and routes them through
- * the router for client-side, basepath-aware navigation;
- * same-page `#fragment` links scroll in place instead of navigating.
+ * Outside the static export it also intercepts internal in-content links and routes
+ * them through the router for client-side, basepath-aware navigation; same-page
+ * `#fragment` links scroll in place. On the static export there is no server for
+ * loaders, so links hard-navigate to the prerendered page instead (no interceptor).
  */
+const STATIC_EXPORT = import.meta.env.VITE_DIFFBOOK_STATIC === '1';
+
 export function ArticleBody({ html }: { html: string }) {
   const ref = useRef<HTMLElement>(null);
   const router = useRouter();
@@ -23,36 +26,38 @@ export function ArticleBody({ html }: { html: string }) {
 
     addCopyButtons(root);
 
-    const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      const anchor = target?.closest('a');
-      if (!anchor) return;
-      if (anchor.target || anchor.hasAttribute('download') || anchor.getAttribute('rel') === 'external') return;
-      const href = anchor.getAttribute('href');
-      if (!href || !href.startsWith('/') || href.startsWith('//')) return;
-      const [linkPath, linkHash] = href.split('#');
-      // Strip the basepath to compare against base-agnostic hrefs. From BASE_URL, not
-      // router.basepath (unset during SSR/hydration).
-      const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-      const rawPath = window.location.pathname;
-      const currentPath = base && rawPath.startsWith(base) ? rawPath.slice(base.length) || '/' : rawPath;
-      if (linkHash !== undefined && linkPath.split('?')[0] === currentPath) {
-        // Same-page #fragment: scroll in place, keeping the basepath in the URL bar.
-        event.preventDefault();
-        const el = linkHash ? document.getElementById(decodeURIComponent(linkHash)) : null;
-        if (el) el.scrollIntoView();
-        else window.scrollTo({ top: 0 });
-        history.replaceState(null, '', `${base}${href}`);
-        return;
-      }
-      event.preventDefault();
-      // navigate() re-adds the basepath; strip it so a base-ful href doesn't double.
-      const to = base && (href === base || href.startsWith(`${base}/`)) ? href.slice(base.length) || '/' : href;
-      void router.navigate({ to });
-    };
-    root.addEventListener('click', onClick, true);
+    const onClick = STATIC_EXPORT
+      ? null
+      : (event: MouseEvent) => {
+          if (event.defaultPrevented || event.button !== 0) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const target = event.target as HTMLElement | null;
+          const anchor = target?.closest('a');
+          if (!anchor) return;
+          if (anchor.target || anchor.hasAttribute('download') || anchor.getAttribute('rel') === 'external') return;
+          const href = anchor.getAttribute('href');
+          if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+          const [linkPath, linkHash] = href.split('#');
+          // Strip the basepath to compare against base-agnostic hrefs. From BASE_URL, not
+          // router.basepath (unset during SSR/hydration).
+          const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+          const rawPath = window.location.pathname;
+          const currentPath = base && rawPath.startsWith(base) ? rawPath.slice(base.length) || '/' : rawPath;
+          if (linkHash !== undefined && linkPath.split('?')[0] === currentPath) {
+            // Same-page #fragment: scroll in place, keeping the basepath in the URL bar.
+            event.preventDefault();
+            const el = linkHash ? document.getElementById(decodeURIComponent(linkHash)) : null;
+            if (el) el.scrollIntoView();
+            else window.scrollTo({ top: 0 });
+            history.replaceState(null, '', `${base}${href}`);
+            return;
+          }
+          event.preventDefault();
+          // navigate() re-adds the basepath; strip it so a base-ful href doesn't double.
+          const to = base && (href === base || href.startsWith(`${base}/`)) ? href.slice(base.length) || '/' : href;
+          void router.navigate({ to });
+        };
+    if (onClick) root.addEventListener('click', onClick, true);
 
     let cancelled = false;
     const isCancelled = () => cancelled;
@@ -67,7 +72,7 @@ export function ArticleBody({ html }: { html: string }) {
 
     return () => {
       cancelled = true;
-      root.removeEventListener('click', onClick, true);
+      if (onClick) root.removeEventListener('click', onClick, true);
       observer.disconnect();
     };
   }, [html, router]);

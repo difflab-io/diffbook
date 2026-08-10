@@ -21,7 +21,12 @@ export function currentSourceMode(): SourceMode {
 }
 
 function links(mode: SourceMode, bookSlug?: string): BookLinks {
-  const prefix = mode === 'registry' && bookSlug ? `/${bookSlug}` : '';
+  // In-content links are baked into server-rendered HTML and hard-navigated (no
+  // router on a static host), so they must be absolute from the deploy base. Prepend
+  // DIFFBOOK_BASE (set only for the static export; empty in dev, where a live server
+  // and client router handle navigation).
+  const base = (process.env.DIFFBOOK_BASE ?? '/').replace(/\/$/, '');
+  const prefix = `${base}${mode === 'registry' && bookSlug ? `/${bookSlug}` : ''}`;
   const document = (slug: string): string => {
     const normalized = slug.replace(/^\/+|\/+$/g, '');
     return normalized ? `${prefix}/${normalized}` : prefix || '/';

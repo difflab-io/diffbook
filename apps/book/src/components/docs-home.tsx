@@ -57,6 +57,10 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
   const crumbs = currentBreadcrumb(tree, links, currentPath);
   const scrolled = useScrolled();
 
+  // The static export has no server, so client-side loaders (server functions) 404 on
+  // navigation. There, links must hard-navigate to the prerendered page (plain <a>);
+  // client-side <Link> nav is used only where a live server exists (dev/registry).
+  const STATIC_EXPORT = import.meta.env.VITE_DIFFBOOK_STATIC === '1';
   // <Link> re-adds the basepath, so hand it a base-relative `to`. Strip from BASE_URL,
   // not router.basepath (unset during SSR/hydration), else the base double-renders.
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -110,7 +114,7 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
           nav={navigation(tree, links, config.mode === 'book')}
           currentPath={currentPath}
           homeLink={links.home}
-          linkComponent={renderSidebarLink}
+          linkComponent={STATIC_EXPORT ? undefined : renderSidebarLink}
           nested
         />
       </aside>
@@ -191,7 +195,7 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
           currentPath={currentPath}
           title={config.title}
           homeLink={links.home}
-          linkComponent={renderSidebarLink}
+          linkComponent={STATIC_EXPORT ? undefined : renderSidebarLink}
         />
       </div>
     </div>
