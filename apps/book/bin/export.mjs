@@ -109,3 +109,7 @@ try {
 } finally {
   shutdown();
 }
+
+// GitHub Pages serves 404.html for unmatched paths; ship the app shell so deep links
+// boot the SPA instead of GitHub's stock 404.
+await cp(path.join(output, 'index.html'), path.join(output, '404.html'));

@@ -1,5 +1,5 @@
 // packages/diffbook-ui/src/components/Sidebar.tsx
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useStore } from '@nanostores/react';
 import { mobileMenuOpen } from '../lib/stores.js';
 import { Sheet } from './ui/sheet.js';
@@ -13,6 +13,25 @@ export interface NavNode {
   order?: number;
 }
 
+/** Props a sidebar link receives; `href` is the fully-resolved, base-ful URL. */
+export interface SidebarLinkProps {
+  href: string;
+  className?: string;
+  style?: CSSProperties;
+  onClick?: () => void;
+  'aria-current'?: 'page';
+  children: ReactNode;
+}
+
+/** Host-injected link renderer so the router-agnostic sidebar can navigate client-side; defaults to a plain <a>. */
+export type SidebarLinkComponent = (props: SidebarLinkProps) => ReactNode;
+
+const DefaultSidebarLink: SidebarLinkComponent = ({ href, children, ...rest }) => (
+  <a href={href} {...rest}>
+    {children}
+  </a>
+);
+
 export interface SidebarProps {
   nav: NavNode[];
   currentPath: string;
@@ -20,6 +39,7 @@ export interface SidebarProps {
   homeLink?: string;
   footer?: ReactNode;
   github?: string;
+  linkComponent?: SidebarLinkComponent;
 }
 
 const BASE_INDENT_REM = 0.75;
@@ -44,12 +64,14 @@ function CollapsibleGroup({
   currentPath,
   isActive,
   closeDrawer,
+  Link,
 }: {
   node: NavNode;
   depth: number;
   currentPath: string;
   isActive: (link: string | undefined) => boolean;
   closeDrawer: () => void;
+  Link: SidebarLinkComponent;
 }) {
   const storageKey = `db-sidebar:${node.label}:${node.link ?? ''}`;
   const [open, setOpen] = useState(() => {
@@ -82,15 +104,15 @@ function CollapsibleGroup({
       >
         {hasLink ? (
           <>
-            <a
-              href={node.link}
+            <Link
+              href={node.link ?? ''}
               className={cn('flex min-h-6 min-w-0 flex-1 items-start py-2', active && 'font-semibold')}
               style={{ paddingLeft: `${BASE_INDENT_REM + depth * NESTED_INDENT_REM}rem` }}
               aria-current={active ? 'page' : undefined}
               onClick={closeDrawer}
             >
               <span className="min-w-0 leading-tight break-words">{node.label}</span>
-            </a>
+            </Link>
             <button
               type="button"
               onClick={() => toggle()}
@@ -118,7 +140,7 @@ function CollapsibleGroup({
       </div>
       {open && node.items && node.items.length > 0 && (
         <div>
-          <NavTree nodes={node.items} depth={depth + 1} currentPath={currentPath} isActive={isActive} closeDrawer={closeDrawer} />
+          <NavTree nodes={node.items} depth={depth + 1} currentPath={currentPath} isActive={isActive} closeDrawer={closeDrawer} Link={Link} />
         </div>
       )}
     </li>
@@ -131,12 +153,14 @@ function NavTree({
   currentPath,
   isActive,
   closeDrawer,
+  Link,
 }: {
   nodes: NavNode[];
   depth?: number;
   currentPath: string;
   isActive: (link: string | undefined) => boolean;
   closeDrawer: () => void;
+  Link: SidebarLinkComponent;
 }) {
   return (
     <nav className={depth === 0 ? 'pt-4' : undefined}>
@@ -150,11 +174,12 @@ function NavTree({
               currentPath={currentPath}
               isActive={isActive}
               closeDrawer={closeDrawer}
+              Link={Link}
             />
           ) : (
             <li key={node.label + (node.link ?? '')} className="text-sm text-foreground transition-colors hover:bg-accent/60 hover:text-accent-foreground">
               {node.link ? (
-                <a
+                <Link
                   href={node.link}
                   className={cn(
                     'flex min-h-6 min-w-0 items-start py-2 pr-2 leading-tight break-words',
@@ -165,7 +190,7 @@ function NavTree({
                   onClick={closeDrawer}
                 >
                   {node.label}
-                </a>
+                </Link>
               ) : (
                 <span
                   className="flex min-h-6 items-start py-2 pr-2 leading-tight break-words"
@@ -192,9 +217,11 @@ export default function Sidebar({
   homeLink = '/',
   footer,
   github,
+  linkComponent,
   nested = false,
 }: SidebarProps & { nested?: boolean }) {
   const open = useStore(mobileMenuOpen);
+  const Link = linkComponent ?? DefaultSidebarLink;
 
   function isActive(link: string | undefined): boolean {
     if (!link) return false;
@@ -213,14 +240,14 @@ export default function Sidebar({
     <div className="flex h-full min-h-0 flex-col">
       {title && (
         <div className="flex h-14 items-center border-b px-3">
-          <a href={homeLink} className="flex min-w-0 items-center gap-2 px-1 font-semibold text-foreground transition-colors hover:text-foreground/80">
+          <Link href={homeLink} className="flex min-w-0 items-center gap-2 px-1 font-semibold text-foreground transition-colors hover:text-foreground/80">
             <DiffbookMark className="h-6 w-6 shrink-0 text-primary" />
             <span className="truncate text-base font-bold tracking-tight">{title}</span>
-          </a>
+          </Link>
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <NavTree nodes={nav} currentPath={currentPath} isActive={isActive} closeDrawer={closeDrawer} />
+        <NavTree nodes={nav} currentPath={currentPath} isActive={isActive} closeDrawer={closeDrawer} Link={Link} />
       </div>
       {(footer || github) && (
         <footer className="flex items-center gap-1 border-t px-2 py-2">

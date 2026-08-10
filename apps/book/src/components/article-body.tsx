@@ -33,8 +33,9 @@ export function ArticleBody({ html }: { html: string }) {
       const href = anchor.getAttribute('href');
       if (!href || !href.startsWith('/') || href.startsWith('//')) return;
       const [linkPath, linkHash] = href.split('#');
-      // Rewritten hrefs are base-agnostic; location.pathname carries the basepath — strip it to compare.
-      const base = router.basepath?.replace(/\/$/, '') ?? '';
+      // Strip the basepath to compare against base-agnostic hrefs. From BASE_URL, not
+      // router.basepath (unset during SSR/hydration).
+      const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       const rawPath = window.location.pathname;
       const currentPath = base && rawPath.startsWith(base) ? rawPath.slice(base.length) || '/' : rawPath;
       if (linkHash !== undefined && linkPath.split('?')[0] === currentPath) {
@@ -47,7 +48,9 @@ export function ArticleBody({ html }: { html: string }) {
         return;
       }
       event.preventDefault();
-      void router.navigate({ to: href });
+      // navigate() re-adds the basepath; strip it so a base-ful href doesn't double.
+      const to = base && (href === base || href.startsWith(`${base}/`)) ? href.slice(base.length) || '/' : href;
+      void router.navigate({ to });
     };
     root.addEventListener('click', onClick, true);
 

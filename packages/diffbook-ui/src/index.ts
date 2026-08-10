@@ -38,7 +38,13 @@ export { mdxComponents, type MdxComponents } from './mdx-components.js';
 
 // Layout components, their prop contracts, and shared shapes.
 export { default as Navbar, type NavbarProps } from './components/Navbar.js';
-export { default as Sidebar, type SidebarProps, type NavNode } from './components/Sidebar.js';
+export {
+  default as Sidebar,
+  type SidebarProps,
+  type NavNode,
+  type SidebarLinkProps,
+  type SidebarLinkComponent,
+} from './components/Sidebar.js';
 export { default as OnThisPage, type OnThisPageProps, type Heading } from './components/OnThisPage.js';
 export { default as Hero, type HeroProps } from './components/Hero.js';
 export { default as Card, type CardProps } from './components/Card.js';

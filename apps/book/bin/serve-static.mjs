@@ -61,6 +61,17 @@ async function resolveFile(urlPath) {
 const server = http.createServer(async (req, res) => {
   const file = await resolveFile(req.url ?? '/');
   if (!file) {
+    // Mirror GitHub Pages: serve 404.html (app shell) for unmatched paths.
+    const fallback = path.join(root, '404.html');
+    try {
+      if ((await stat(fallback)).isFile()) {
+        res.writeHead(404, { 'content-type': MIME['.html'] });
+        createReadStream(fallback).pipe(res);
+        return;
+      }
+    } catch {
+      /* no 404.html — fall through to plain text */
+    }
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('Not found');
     return;
