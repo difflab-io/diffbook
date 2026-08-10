@@ -46,6 +46,11 @@ export const getRenderedPage = createServerFn({ method: 'GET' })
       return { page, html, toc };
     }
     const base = (process.env.DIFFBOOK_BASE ?? '/').replace(/\/$/, '');
-    const rendered = await renderArticle(page.body, { slug: page.slug, document: context.links.document, base });
+    const rendered = await renderArticle(page.body, {
+      slug: page.slug,
+      isIndex: page.isIndex,
+      document: context.links.document,
+      base,
+    });
     return { page, ...rendered };
   });

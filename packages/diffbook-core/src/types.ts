@@ -42,6 +42,8 @@ export interface BookPage {
   body: string;
   sourcePath: string;
   isMdx: boolean;
+  /** True when the source file is a directory index (`index`/`readme` basename); relative in-content links resolve against the page's own folder. */
+  isIndex: boolean;
 }
 
 export interface BookTreeNode {
