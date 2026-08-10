@@ -35,6 +35,7 @@ async function readPageFile(sourcePath: string, slug: string): Promise<BookPage>
     body,
     sourcePath,
     isMdx: path.extname(sourcePath).toLowerCase() === '.mdx',
+    isIndex: name.toLowerCase() === 'index' || name.toLowerCase() === 'readme',
   };
 }
 
