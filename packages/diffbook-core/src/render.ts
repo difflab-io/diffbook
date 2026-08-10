@@ -33,6 +33,12 @@ export interface RenderContext {
    * Builds a route for a book-relative document slug.
    */
   document(slug: string): string;
+  /**
+   * Deploy base path (e.g. `/diffbook`), no trailing slash. When set, root-absolute
+   * author links (`/api/x`) and assets are prefixed with it so they resolve under a
+   * based static host. Empty/undefined in dev, where the router owns the base.
+   */
+  base?: string;
 }
 
 /** True for hrefs that must pass through untouched: empty, root-absolute, pure
@@ -58,7 +64,24 @@ function rehypeRewriteLinks(ctx: RenderContext) {
     visit(tree, 'element', (node: Element) => {
       if (node.tagName !== 'a') return;
       const raw = node.properties?.href;
-      if (typeof raw !== 'string' || isNonRelativeHref(raw)) return;
+      if (typeof raw !== 'string') return;
+
+      // Root-absolute author links (`/api/x`) are real app routes that omit the deploy
+      // base; prefix it so they resolve on a based static host (skip protocol-relative
+      // `//`, and anything already under the base). Anchors/queries/scheme URLs fall
+      // through to isNonRelativeHref below untouched.
+      if (
+        ctx.base &&
+        raw.startsWith('/') &&
+        !raw.startsWith('//') &&
+        raw !== ctx.base &&
+        !raw.startsWith(`${ctx.base}/`)
+      ) {
+        node.properties = { ...node.properties, href: `${ctx.base}${raw}` };
+        return;
+      }
+
+      if (isNonRelativeHref(raw)) return;
 
       // Split off a trailing #hash/?query so it survives the rewrite.
       const suffixMatch = /[#?].*$/.exec(raw);
