@@ -1,3 +1,10 @@
+## [0.10.3](https://github.com/cloudvoyant/diffbook/compare/v0.10.2...v0.10.3) (2026-08-10)
+
+
+### Bug Fixes
+
+* **book:** resolve index-page relative links against the page folder ([edddf3e](https://github.com/cloudvoyant/diffbook/commit/edddf3e9c31e664c8a148a347645e36ba0b06d4e))
+
 ## [0.10.2](https://github.com/cloudvoyant/diffbook/compare/v0.10.1...v0.10.2) (2026-08-10)
 
 
