@@ -42,3 +42,85 @@ description = "Check formatting for diffbook-app"
 depends = ["install"]
 dir = "{{ config_root }}/../.."
 run = 'bunx prettier --check "apps/book/{src,tests}/**/*.{ts,tsx}"'
+
+[tasks."publish:rc"]
+description = "Publish a release candidate of diffbook-app to npm"
+depends = ["build"]
+run = '''
+set -eu
+if [ "${PREMISE_TEMPLATE_TEST:-}" = "1" ]; then
+  bun publish --dry-run --tag rc --access public
+  exit 0
+fi
+version="${PREMISE_PUBLISH_VERSION:?PREMISE_PUBLISH_VERSION is required}"
+version="${version#v}"
+backup="$(mktemp)"
+cp package.json "$backup"
+trap 'cp "$backup" package.json; rm -f "$backup"' EXIT
+bun -e '
+  const fs = require("node:fs");
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  pkg.version = process.argv[1];
+  if (pkg.dependencies?.["diffbook-core"] === "workspace:*") {
+    pkg.dependencies["diffbook-core"] = process.argv[1];
+  }
+  fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+' "$version"
+publish_log="$(mktemp)"
+if bun publish --tag rc --access public >"$publish_log" 2>&1; then
+  status=0
+else
+  status=$?
+fi
+cat "$publish_log"
+if [ "$status" -ne 0 ]; then
+  if grep -Eqi 'previously published versions|cannot publish over' "$publish_log"; then
+    echo "skip: diffbook-app@$version was already published"
+  else
+    rm -f "$publish_log"
+    exit "$status"
+  fi
+fi
+rm -f "$publish_log"
+'''
+
+[tasks.publish]
+description = "Publish a stable version of diffbook-app to npm"
+depends = ["build"]
+run = '''
+set -eu
+if [ "${PREMISE_TEMPLATE_TEST:-}" = "1" ]; then
+  bun publish --dry-run --tag latest --access public
+  exit 0
+fi
+version="${PREMISE_PUBLISH_VERSION:?PREMISE_PUBLISH_VERSION is required}"
+version="${version#v}"
+backup="$(mktemp)"
+cp package.json "$backup"
+trap 'cp "$backup" package.json; rm -f "$backup"' EXIT
+bun -e '
+  const fs = require("node:fs");
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  pkg.version = process.argv[1];
+  if (pkg.dependencies?.["diffbook-core"] === "workspace:*") {
+    pkg.dependencies["diffbook-core"] = process.argv[1];
+  }
+  fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+' "$version"
+publish_log="$(mktemp)"
+if bun publish --tag latest --access public >"$publish_log" 2>&1; then
+  status=0
+else
+  status=$?
+fi
+cat "$publish_log"
+if [ "$status" -ne 0 ]; then
+  if grep -Eqi 'previously published versions|cannot publish over' "$publish_log"; then
+    echo "skip: diffbook-app@$version was already published"
+  else
+    rm -f "$publish_log"
+    exit "$status"
+  fi
+fi
+rm -f "$publish_log"
+'''
