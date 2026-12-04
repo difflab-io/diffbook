@@ -12,14 +12,19 @@ description = "Typecheck e2e/book specs"
 depends = ["install"]
 run = "bunx tsc --noEmit"
 
+[tasks."install-browsers"]
+description = "Install Playwright Chromium browser"
+depends = ["install"]
+run = "bunx playwright install chromium"
+
 [tasks.test]
 description = "Run all Playwright BDD E2E specs"
-depends = ["//apps/diffbook:build", "//apps/book:build", "build"]
+depends = ["//apps/diffbook:build", "//apps/book:build", "build", "install-browsers"]
 run = "bun run test"
 
 [tasks.smoke]
 description = "Run fast @smoke Playwright BDD specs"
-depends = ["//apps/diffbook:build", "//apps/book:build", "build"]
+depends = ["//apps/diffbook:build", "//apps/book:build", "build", "install-browsers"]
 run = "bun run smoke"
 
 [tasks.lint]
