@@ -1,8 +1,26 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Dialog, DialogBackdrop, DialogContent, DialogDismiss, DialogTitle, Scroll } from '@cloudvoyant/helical-react';
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogContent,
+  DialogDismiss,
+  DialogTitle,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+} from '@cloudvoyant/helical-react';
 import { cn } from '@cloudvoyant/helical-ui';
 import { DiffbookMark } from '@diffbook/ui';
-import { X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 
 export interface NavNode {
   label: string;
@@ -36,22 +54,6 @@ export interface BookSidebarProps {
   mobile?: boolean;
   mobileOpen?: boolean;
   onMobileOpenChange?: (open: boolean) => void;
-}
-
-const BASE_INDENT_REM = 0.75;
-const NESTED_INDENT_REM = 0.75;
-
-function Caret({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 8 8"
-      fill="currentColor"
-      aria-hidden="true"
-      className={cn('size-2.5 transition-transform duration-200', open && 'rotate-90')}
-    >
-      <path d="M2.5 1 6 4 2.5 7Z" />
-    </svg>
-  );
 }
 
 function CollapsibleGroup({
@@ -91,51 +93,56 @@ function CollapsibleGroup({
   }
 
   const active = isActive(node.link);
+  const Item = depth === 0 ? SidebarMenuItem : SidebarMenuSubItem;
+  const caret = (
+    <ChevronRight
+      className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-90')}
+      aria-hidden="true"
+    />
+  );
 
   return (
-    <li className="group/row relative text-sm text-foreground">
-      <div
-        className={cn(
-          'flex min-w-0 items-start transition-colors hover:bg-accent/60 hover:text-accent-foreground',
-          active && 'bg-accent text-accent-foreground',
-        )}
-      >
-        {node.link ? (
-          <>
-            <Link
-              href={node.link}
-              className={cn('flex min-h-6 min-w-0 flex-1 items-start py-2', active && 'font-semibold')}
-              style={{ paddingLeft: `${BASE_INDENT_REM + depth * NESTED_INDENT_REM}rem` }}
-              aria-current={active ? 'page' : undefined}
-              onClick={closeDrawer}
-            >
-              <span className="min-w-0 leading-tight break-words">{node.label}</span>
-            </Link>
-            <button
-              type="button"
-              onClick={toggle}
-              className="mt-1.5 mr-1 flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors hover:text-foreground"
-              aria-expanded={open}
-              aria-label={`${open ? 'Collapse' : 'Expand'} ${node.label}`}
-            >
-              <Caret open={open} />
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
+    <Item>
+      {node.link ? (
+        <>
+          {depth === 0 ? (
+            <SidebarMenuButton asChild isActive={active} className="h-auto min-h-8 items-start py-1.5">
+              <Link href={node.link} aria-current={active ? 'page' : undefined} onClick={closeDrawer}>
+                <span className="min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
+              </Link>
+            </SidebarMenuButton>
+          ) : (
+            <SidebarMenuSubButton asChild isActive={active} className="h-auto min-h-7 items-start py-1.5 pr-7">
+              <Link href={node.link} aria-current={active ? 'page' : undefined} onClick={closeDrawer}>
+                <span className="min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
+              </Link>
+            </SidebarMenuSubButton>
+          )}
+          <SidebarMenuAction
             onClick={toggle}
-            className="flex min-h-6 w-full items-start py-2 pr-2 text-left"
-            style={{ paddingLeft: `${BASE_INDENT_REM + depth * NESTED_INDENT_REM}rem` }}
             aria-expanded={open}
+            aria-label={`${open ? 'Collapse' : 'Expand'} ${node.label}`}
           >
-            <span className="min-w-0 flex-1 leading-tight break-words">{node.label}</span>
-            <span className="ml-1 flex size-4 shrink-0 items-center justify-center text-muted-foreground/70">
-              <Caret open={open} />
-            </span>
+            {caret}
+          </SidebarMenuAction>
+        </>
+      ) : depth === 0 ? (
+        <SidebarMenuButton
+          onClick={toggle}
+          aria-expanded={open}
+          className="h-auto min-h-8 items-start justify-between py-1.5"
+        >
+          <span className="min-w-0 flex-1 leading-snug whitespace-normal break-words">{node.label}</span>
+          {caret}
+        </SidebarMenuButton>
+      ) : (
+        <SidebarMenuSubButton asChild className="h-auto min-h-7 w-full items-start justify-between py-1.5">
+          <button type="button" onClick={toggle} aria-expanded={open}>
+            <span className="min-w-0 flex-1 text-left leading-snug whitespace-normal break-words">{node.label}</span>
+            {caret}
           </button>
-        )}
-      </div>
+        </SidebarMenuSubButton>
+      )}
       {open && node.items && node.items.length > 0 && (
         <NavTree
           nodes={node.items}
@@ -146,7 +153,7 @@ function CollapsibleGroup({
           Link={Link}
         />
       )}
-    </li>
+    </Item>
   );
 }
 
@@ -165,8 +172,11 @@ function NavTree({
   closeDrawer: () => void;
   Link: SidebarLinkComponent;
 }) {
+  const List = depth === 0 ? SidebarMenu : SidebarMenuSub;
+  const Item = depth === 0 ? SidebarMenuItem : SidebarMenuSubItem;
+
   return (
-    <ul className="space-y-0.5">
+    <List>
       {nodes.map((node, index) => {
         if (node.items && node.items.length > 0) {
           return (
@@ -183,32 +193,28 @@ function NavTree({
         }
         const active = isActive(node.link);
         return (
-          <li key={`${node.label}-${node.link ?? index}`} className="text-sm text-foreground">
+          <Item key={`${node.label}-${node.link ?? index}`}>
             {node.link ? (
-              <Link
-                href={node.link}
-                className={cn(
-                  'flex min-h-6 min-w-0 items-start py-2 pr-3 transition-colors hover:bg-accent/60 hover:text-accent-foreground',
-                  active && 'bg-accent font-semibold text-accent-foreground',
-                )}
-                style={{ paddingLeft: `${BASE_INDENT_REM + depth * NESTED_INDENT_REM}rem` }}
-                aria-current={active ? 'page' : undefined}
-                onClick={closeDrawer}
-              >
-                <span className="min-w-0 leading-tight break-words">{node.label}</span>
-              </Link>
+              depth === 0 ? (
+                <SidebarMenuButton asChild isActive={active} className="h-auto min-h-8 items-start py-1.5">
+                  <Link href={node.link} aria-current={active ? 'page' : undefined} onClick={closeDrawer}>
+                    <span className="min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              ) : (
+                <SidebarMenuSubButton asChild isActive={active} className="h-auto min-h-7 items-start py-1.5">
+                  <Link href={node.link} aria-current={active ? 'page' : undefined} onClick={closeDrawer}>
+                    <span className="min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
+                  </Link>
+                </SidebarMenuSubButton>
+              )
             ) : (
-              <span
-                className="flex min-h-6 items-start py-2 pr-3 text-muted-foreground"
-                style={{ paddingLeft: `${BASE_INDENT_REM + depth * NESTED_INDENT_REM}rem` }}
-              >
-                {node.label}
-              </span>
+              <span className="flex min-h-7 items-start px-2 py-1.5 text-sm text-muted-foreground">{node.label}</span>
             )}
-          </li>
+          </Item>
         );
       })}
-    </ul>
+    </List>
   );
 }
 
@@ -230,21 +236,11 @@ export function BookSidebar({
   const isActive = (link: string | undefined) => Boolean(link && normalizePath(link) === normalizedCurrent);
   const closeDrawer = () => onMobileOpenChange?.(false);
 
-  const tree = (
-    <nav aria-label="Documentation navigation" className="py-4">
-      <NavTree nodes={nav} currentPath={currentPath} isActive={isActive} closeDrawer={closeDrawer} Link={Link} />
-    </nav>
-  );
-
-  if (mobile) {
-    return (
-      <Dialog open={mobileOpen} onOpenChange={(details) => onMobileOpenChange?.(details.open)}>
-        <DialogBackdrop />
-        <DialogContent
-          positionerClassName="items-stretch justify-start p-0"
-          className="h-full max-h-none w-72 max-w-[85vw] rounded-none border-y-0 border-l-0 p-0"
-        >
-          <div className="flex h-14 items-center justify-between border-b px-4">
+  const sidebar = (
+    <SidebarProvider open className="h-full min-h-0">
+      <Sidebar collapsible="none" className="w-full">
+        {mobile && (
+          <SidebarHeader className="flex h-14 flex-row items-center justify-between border-b px-4 py-0">
             <a href={homeLink} className="flex min-w-0 items-center gap-2 font-semibold" onClick={closeDrawer}>
               <DiffbookMark className="h-6 w-6 shrink-0 text-primary" />
               <DialogTitle className="truncate text-sm font-semibold">{title ?? 'Navigation'}</DialogTitle>
@@ -255,12 +251,38 @@ export function BookSidebar({
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </DialogDismiss>
-          </div>
-          <Scroll className="h-[calc(100svh-3.5rem)]">{tree}</Scroll>
+          </SidebarHeader>
+        )}
+        <SidebarContent>
+          <SidebarGroup>
+            <nav aria-label="Documentation navigation">
+              <NavTree
+                nodes={nav}
+                currentPath={currentPath}
+                isActive={isActive}
+                closeDrawer={closeDrawer}
+                Link={Link}
+              />
+            </nav>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  );
+
+  if (mobile) {
+    return (
+      <Dialog open={mobileOpen} onOpenChange={(details) => onMobileOpenChange?.(details.open)}>
+        <DialogBackdrop />
+        <DialogContent
+          positionerClassName="items-stretch justify-start p-0"
+          className="h-full max-h-none w-72 max-w-[85vw] rounded-none border-y-0 border-l-0 p-0"
+        >
+          {sidebar}
         </DialogContent>
       </Dialog>
     );
   }
 
-  return <Scroll className="h-full">{tree}</Scroll>;
+  return sidebar;
 }

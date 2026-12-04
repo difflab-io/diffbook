@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Scroll,
 } from '@cloudvoyant/helical-react';
 import {
   applyColorMode,
@@ -145,7 +146,7 @@ function ThemeGrid({ isDark }: { isDark: boolean }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="text-xs font-medium text-muted-foreground">Theme</div>
-      <div className="max-h-64 overflow-y-auto rounded-md border p-2">
+      <Scroll className="max-h-64 rounded-md border p-2">
         {/* Neutral --font-sans so swatches whose theme doesn't define one fall back
             here (not to the active theme's font), preventing font bleed. Each
             theme's own class overrides this for its swatch. */}
@@ -161,7 +162,7 @@ function ThemeGrid({ isDark }: { isDark: boolean }) {
             <ThemeSwatch key={t.name} theme={t} active={theme === t.name} isDark={isDark} onSelect={selectTheme} />
           ))}
         </div>
-      </div>
+      </Scroll>
     </div>
   );
 }

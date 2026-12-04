@@ -33,6 +33,7 @@ export async function renderMdx(source: string): Promise<{ html: string; toc: To
         {
           themes: { light: 'github-light', dark: 'github-dark' },
           defaultColor: false,
+          addLanguageClass: true,
           langAlias: { mdx: 'jsx' },
           defaultLanguage: 'plaintext',
           fallbackLanguage: 'plaintext',

@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router';
 import type { RegisteredBook } from 'diffbook-core';
 import { BookNavbar } from './book-navbar';
 import { SettingsDialog } from './settings-dialog';
-import { useScrolled } from '../lib/use-scrolled';
 
 /**
  * Home page in registry (`up`) mode: the reader's library — a bookshelf grid of
@@ -10,15 +9,9 @@ import { useScrolled } from '../lib/use-scrolled';
  * is the UI surface for it.
  */
 export function Library({ books }: { books: RegisteredBook[] }) {
-  const scrolled = useScrolled();
-
   return (
     <div className="flex min-h-screen flex-col">
-      <header
-        className={`db-topnav sticky top-0 z-40 border-b bg-background transition-colors${scrolled ? '' : ' border-transparent'}`}
-      >
-        <BookNavbar title="diffbook" nav={[]} showMenu={false} homeLink="/" appearanceControl={<SettingsDialog />} />
-      </header>
+      <BookNavbar title="diffbook" nav={[]} showMenu={false} homeLink="/" appearanceControl={<SettingsDialog />} />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
         <h1 className="mb-8 text-2xl font-bold tracking-tight">Your library</h1>

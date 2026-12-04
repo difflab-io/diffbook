@@ -3,7 +3,6 @@ import type { BookConfig, BookTreeNode } from 'diffbook-core';
 import type { ClientBookLinks } from '../lib/book-links';
 import { BookNavbar } from './book-navbar';
 import { SettingsDialog } from './settings-dialog';
-import { useScrolled } from '../lib/use-scrolled';
 
 interface BookHomeProps {
   config: BookConfig;
@@ -62,23 +61,18 @@ function Contents({
 export function BookHome({ config, tree, links, catalogHome }: BookHomeProps) {
   const home = config.home;
   const actions = (home?.actions ?? []).map((a) => ({ ...a, link: links.configured(a.link) }));
-  const scrolled = useScrolled();
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header
-        className={`db-topnav sticky top-0 z-40 border-b bg-background transition-colors${scrolled ? '' : ' border-transparent'}`}
-      >
-        <BookNavbar
-          title={config.title}
-          nav={(config.nav ?? []).map((item) => ({ ...item, link: links.configured(item.link) }))}
-          showMenu={false}
-          homeLink={catalogHome ?? links.home}
-          searchLink={links.search}
-          github={config.repo}
-          appearanceControl={<SettingsDialog />}
-        />
-      </header>
+      <BookNavbar
+        title={config.title}
+        nav={(config.nav ?? []).map((item) => ({ ...item, link: links.configured(item.link) }))}
+        showMenu={false}
+        homeLink={catalogHome ?? links.home}
+        searchLink={links.search}
+        github={config.repo}
+        appearanceControl={<SettingsDialog />}
+      />
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 pb-16">
         {home?.notice && (
           <Notice variant={home.notice.variant ?? 'info'} title={home.notice.title}>

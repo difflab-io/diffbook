@@ -53,7 +53,7 @@ async function launchApp(mode: 'registry' | 'project', args: string[], root?: st
     path.dirname(createRequire(path.join(appRoot, 'package.json')).resolve('vite/package.json')),
     'bin/vite.js',
   );
-  const child = spawn(process.execPath, [vite, 'dev', ...args], {
+  const child = spawn(process.execPath, [vite, 'dev', '--bypass-lock', ...args], {
     cwd: appRoot,
     env: { ...process.env, DIFFBOOK_SOURCE_MODE: mode, ...(root ? { DIFFBOOK_PROJECT_ROOT: root } : {}) },
     stdio: 'inherit',

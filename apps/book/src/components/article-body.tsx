@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { createElement, useEffect, useRef } from 'react';
+import type { Root } from 'react-dom/client';
 import { useRouter } from '@tanstack/react-router';
 
 /**
@@ -24,7 +25,10 @@ export function ArticleBody({ html }: { html: string }) {
     const root = ref.current;
     if (!root) return;
 
-    addCopyButtons(root);
+    let cancelled = false;
+    const isCancelled = () => cancelled;
+    const codeRoots: Root[] = [];
+    void hydrateCodeBlocks(root, isCancelled, codeRoots);
 
     const onClick = STATIC_EXPORT
       ? null
@@ -59,8 +63,6 @@ export function ArticleBody({ html }: { html: string }) {
         };
     if (onClick) root.addEventListener('click', onClick, true);
 
-    let cancelled = false;
-    const isCancelled = () => cancelled;
     const paint = () => {
       if (!cancelled) void renderMermaid(root, document.documentElement.classList.contains('dark'), isCancelled);
     };
@@ -74,6 +76,9 @@ export function ArticleBody({ html }: { html: string }) {
       cancelled = true;
       if (onClick) root.removeEventListener('click', onClick, true);
       observer.disconnect();
+      queueMicrotask(() => {
+        for (const r of codeRoots) r.unmount();
+      });
     };
   }, [html, router]);
 
@@ -82,31 +87,36 @@ export function ArticleBody({ html }: { html: string }) {
   );
 }
 
-/** Wrap each Shiki code block and add a copy-to-clipboard button (DOM only, no eval). */
-function addCopyButtons(root: HTMLElement): void {
-  root.querySelectorAll<HTMLPreElement>('pre.shiki').forEach((pre) => {
-    if (pre.parentElement?.classList.contains('code-wrap')) return; // already enhanced
-    const wrap = document.createElement('div');
-    wrap.className = 'code-wrap not-prose';
-    pre.replaceWith(wrap);
-    wrap.appendChild(pre);
+/** Hydrate each server-highlighted `pre.shiki` block into a Helical `<CodeBlock>`. */
+async function hydrateCodeBlocks(root: HTMLElement, isCancelled: () => boolean, roots: Root[]): Promise<void> {
+  const blocks = [...root.querySelectorAll<HTMLPreElement>('pre.shiki')].filter(
+    (pre) => !pre.closest('[data-code-block]'),
+  );
+  if (blocks.length === 0) return;
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'code-copy';
-    btn.textContent = 'Copy';
-    btn.setAttribute('aria-label', 'Copy code');
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(pre.textContent ?? '');
-        btn.textContent = 'Copied';
-        setTimeout(() => (btn.textContent = 'Copy'), 1500);
-      } catch {
-        /* clipboard unavailable — ignore */
-      }
-    });
-    wrap.appendChild(btn);
-  });
+  const [{ createRoot }, { CodeBlock }] = await Promise.all([
+    import('react-dom/client'),
+    import('@cloudvoyant/helical-react/code-block'),
+  ]);
+  if (isCancelled()) return;
+
+  for (const pre of blocks) {
+    if (!pre.isConnected || pre.closest('[data-code-block]')) continue;
+    const codeEl = pre.querySelector('code');
+    const langMatch = codeEl?.className.match(/language-(\S+)/);
+    const rawLang = langMatch?.[1] ?? 'text';
+    const language = rawLang === 'plaintext' ? 'text' : rawLang;
+    const code = pre.textContent ?? '';
+    const html = pre.outerHTML;
+
+    const host = document.createElement('div');
+    host.className = 'not-prose my-4';
+    pre.replaceWith(host);
+
+    const reactRoot = createRoot(host);
+    reactRoot.render(createElement(CodeBlock, { code, language, html }));
+    roots.push(reactRoot);
+  }
 }
 
 const MERMAID_VARS_DARK = {

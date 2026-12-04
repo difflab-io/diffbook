@@ -31,7 +31,7 @@
     border-color: var(--border);
   }
   /* Contain the viewport rubber-band so the sticky top nav doesn't drift on
-     overscroll at the very top of the page (matches shadcn's contained scroll). */
+     overscroll at the very top of the page. */
   html {
     overscroll-behavior: none;
   }
@@ -66,49 +66,6 @@
   font-style: var(--shiki-dark-font-style) !important;
   font-weight: var(--shiki-dark-font-weight) !important;
   text-decoration: var(--shiki-dark-text-decoration) !important;
-}
-
-/* ── Code blocks: Shiki highlight + copy button (`ArticleBody` wraps pre.shiki in .code-wrap) ── */
-.code-wrap {
-  position: relative;
-  margin: 1rem 0;
-}
-.code-wrap pre.shiki,
-.code-wrap pre.shiki code {
-  margin: 0;
-  font-family: var(--font-mono, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
-}
-.code-wrap pre.shiki {
-  border-radius: 0.5rem;
-  border: 1px solid var(--border);
-  padding: 1rem 1.25rem;
-  overflow-x: auto;
-  font-size: 0.85em;
-  line-height: 1.6;
-}
-.code-copy {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  border-radius: 0.375rem;
-  border: 1px solid var(--border);
-  background: var(--background);
-  color: var(--muted-foreground);
-  opacity: 0;
-  cursor: pointer;
-  transition:
-    opacity 0.15s,
-    color 0.15s;
-}
-.code-wrap:hover .code-copy,
-.code-copy:focus-visible {
-  opacity: 1;
-}
-.code-copy:hover {
-  color: var(--foreground);
 }
 
 /* ── Prose typography overrides (theme-aware via OKLCH tokens) ────────────── */
@@ -207,7 +164,7 @@
     padding-left: 0;
   }
 
-  .db-docs-shell:not(.db-sidebar-collapsed) .db-docs-navbar > div {
+  .db-docs-shell:not(.db-sidebar-collapsed) .db-docs-navbar {
     padding-left: calc(16rem + 1rem);
     transition: padding-left 200ms linear;
   }

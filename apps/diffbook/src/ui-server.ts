@@ -92,7 +92,7 @@ export async function startUi(port = 4321): Promise<UiState> {
   // reaches the same socket, and embeds like the YouTube IFrame API trust a
   // `localhost` origin where they reject a raw-IP http one. Vite's allowedHosts
   // (see vite.config.ts) permits the localhost Host header so it does not 500.
-  const child = spawn(process.execPath, [vite, 'dev', '--host', '127.0.0.1', '--port', String(port)], {
+  const child = spawn(process.execPath, [vite, 'dev', '--bypass-lock', '--host', '127.0.0.1', '--port', String(port)], {
     cwd: appRoot,
     env: { ...process.env, DIFFBOOK_SOURCE_MODE: 'registry', HOST: 'localhost' },
     detached: true,
