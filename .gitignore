@@ -52,7 +52,7 @@ package-lock.json
 yarn.lock
 # pnpm: keep the committed lockfile so CI installs are reproducible (frozen).
 # Without it, CI resolves ^-ranges fresh and can grab an un-propagated version.
-!pnpm-lock.yaml
+!bun.lock
 Gemfile.lock
 Pipfile.lock
 poetry.lock
