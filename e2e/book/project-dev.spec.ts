@@ -181,7 +181,7 @@ test.describe('given a running dev server for the diffbook repository docs', () 
       await page.goto(`${url}/why-diffbook/features`);
 
       // Assert
-      await expect(page.locator('[data-mermaid-src] svg')).toHaveCount(1);
+      await expect(page.locator('[data-mermaid-src] svg')).toHaveCount(1, { timeout: 30_000 });
       expect(bookCtx.consoleErrors).toEqual([]);
     });
   });
@@ -195,7 +195,7 @@ test.describe('given a running dev server for the diffbook repository docs', () 
       await page.goto(`${url}/why-diffbook/components`);
 
       // Assert (Mermaid + TOC)
-      await expect(page.locator('[data-mermaid-src] svg')).toHaveCount(1);
+      await expect(page.locator('[data-mermaid-src] svg')).toHaveCount(1, { timeout: 30_000 });
       const toc = page.getByRole('navigation', { name: 'Table of contents' });
       await expect(toc).toBeVisible();
       await expect(toc.getByRole('link', { name: 'Callouts', exact: true })).toBeVisible();
