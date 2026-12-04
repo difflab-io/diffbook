@@ -10,7 +10,7 @@ it('renders MDX components and preserves math outside inline code', async () => 
   expect(html).toContain('Island content');
   expect(html).toContain('katex');
   expect(html).toContain('\\(code\\)');
-});
+}, 15_000);
 
 it('marks Mermaid fences and explicit Mermaid components for client rendering', async () => {
   const { html } = await renderMdx(

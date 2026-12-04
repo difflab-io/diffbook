@@ -1,5 +1,6 @@
 [tools]
 bun = "1.4.2"
+node = "24"
 
 [tasks.install]
 description = "Install Bun dependencies"
@@ -44,7 +45,7 @@ depends = ["build"]
 run = '''
 set -eu
 if [ "${PREMISE_TEMPLATE_TEST:-}" = "1" ]; then
-  bun publish --dry-run --tag rc --access public
+  npm pack --dry-run
   exit 0
 fi
 version="${PREMISE_PUBLISH_VERSION:?PREMISE_PUBLISH_VERSION is required}"
@@ -61,22 +62,26 @@ bun -e '
   }
   fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
 ' "$version"
-publish_log="$(mktemp)"
-if bun publish --tag rc --access public >"$publish_log" 2>&1; then
-  status=0
+if npm view "diffbook@$version" version >/dev/null 2>&1; then
+  echo "skip: diffbook@$version already published"
 else
-  status=$?
-fi
-cat "$publish_log"
-if [ "$status" -ne 0 ]; then
-  if grep -Eqi 'previously published versions|cannot publish over' "$publish_log"; then
-    echo "skip: diffbook@$version was already published"
+  publish_log="$(mktemp)"
+  if npm publish --tag rc --access public >"$publish_log" 2>&1; then
+    status=0
   else
-    rm -f "$publish_log"
-    exit "$status"
+    status=$?
   fi
+  cat "$publish_log"
+  if [ "$status" -ne 0 ]; then
+    if grep -Eqi 'previously published versions|cannot publish over' "$publish_log"; then
+      echo "skip: diffbook@$version was already published"
+    else
+      rm -f "$publish_log"
+      exit "$status"
+    fi
+  fi
+  rm -f "$publish_log"
 fi
-rm -f "$publish_log"
 '''
 
 [tasks.publish]
@@ -85,7 +90,7 @@ depends = ["build"]
 run = '''
 set -eu
 if [ "${PREMISE_TEMPLATE_TEST:-}" = "1" ]; then
-  bun publish --dry-run --tag latest --access public
+  npm pack --dry-run
   exit 0
 fi
 version="${PREMISE_PUBLISH_VERSION:?PREMISE_PUBLISH_VERSION is required}"
@@ -102,20 +107,24 @@ bun -e '
   }
   fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
 ' "$version"
-publish_log="$(mktemp)"
-if bun publish --tag latest --access public >"$publish_log" 2>&1; then
-  status=0
+if npm view "diffbook@$version" version >/dev/null 2>&1; then
+  echo "skip: diffbook@$version already published"
 else
-  status=$?
-fi
-cat "$publish_log"
-if [ "$status" -ne 0 ]; then
-  if grep -Eqi 'previously published versions|cannot publish over' "$publish_log"; then
-    echo "skip: diffbook@$version was already published"
+  publish_log="$(mktemp)"
+  if npm publish --tag latest --access public >"$publish_log" 2>&1; then
+    status=0
   else
-    rm -f "$publish_log"
-    exit "$status"
+    status=$?
   fi
+  cat "$publish_log"
+  if [ "$status" -ne 0 ]; then
+    if grep -Eqi 'previously published versions|cannot publish over' "$publish_log"; then
+      echo "skip: diffbook@$version was already published"
+    else
+      rm -f "$publish_log"
+      exit "$status"
+    fi
+  fi
+  rm -f "$publish_log"
 fi
-rm -f "$publish_log"
 '''
