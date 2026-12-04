@@ -27,7 +27,6 @@
   "dependencies": {
     "@cloudvoyant/helical-react": "^0.25.1",
     "@cloudvoyant/helical-ui": "^0.25.1",
-    "@diffbook/ui": "workspace:*",
     "@logtape/logtape": "^2.2.4",
     "@mdx-js/mdx": "^3.1.1",
     "@shikijs/rehype": "^3.23.0",
@@ -52,6 +51,7 @@
     "tw-animate-css": "^1.3.6"
   },
   "devDependencies": {
+    "@diffbook/ui": "workspace:*",
     "@tailwindcss/typography": "^0.5.16",
     "@tanstack/devtools-vite": "latest",
     "@tanstack/router-cli": "^1.132.0",
@@ -68,7 +68,8 @@
     "vitest": "^4.1.5"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "version": "0.10.3"
 }
