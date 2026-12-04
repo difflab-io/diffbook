@@ -53,7 +53,7 @@ MDX pages unlock a library of purpose-built components — all available without
 
 Set your book's title, description, navigation links, and initial theme in `diffbook.yaml`. Readers can independently change the theme and color mode in their browser — no server changes required.
 
-Diffbook ships with over 60 built-in themes ranging from minimal neutrals to branded palettes. Custom themes are CSS files that override a set of design tokens.
+Diffbook ships with over 50 built-in [Helical UI](https://cloudvoyant.github.io/helical-ui/general/theming) themes ranging from minimal neutrals to branded palettes. Custom themes are CSS files that override Helical UI design tokens.
 
 → See [Customization](customization) for the full configuration reference and theme authoring guide.
 

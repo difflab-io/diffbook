@@ -76,4 +76,4 @@ Pages without `order` are sorted alphabetically after ordered pages. Directories
 
 ## Theming
 
-See the [Theming](../api/theming) reference for the full list of built-in themes, how to enable reader theme selection, and how to author custom themes.
+Diffbook uses [Helical UI](https://cloudvoyant.github.io/helical-ui/general/theming) for all theme presets and design tokens. See the [Theming](../api/theming) reference for the full list of built-in themes, reader appearance controls, and how to author custom themes.
