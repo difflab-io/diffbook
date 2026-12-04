@@ -138,3 +138,6 @@ test-results/
 
 # TanStack Router generated file
 apps/book/src/routeTree.gen.ts
+
+# E2E retained outputs
+e2e/outputs/

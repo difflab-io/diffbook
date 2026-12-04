@@ -1,137 +1,28 @@
 @import 'tailwindcss';
-@source '../../../packages/diffbook-ui/src';
+@source '../../../libs/ui/src';
 @plugin '@tailwindcss/typography';
 @import 'tw-animate-css';
 @import 'katex/dist/katex.min.css';
-/* Diffbook theme barrel — @import must precede other rules; specificity handles ordering. */
-@import './styles/themes/index.css';
+@import '@cloudvoyant/helical-ui/theme.css';
+@import '@cloudvoyant/helical-ui/themes.css';
+@import '@cloudvoyant/helical-ui/components.css';
 
-/* Class-driven dark mode: .dark on <html> activates the dark variant. */
-@custom-variant dark (&:is(.dark *));
-
-/* Bind OKLCH tokens to Tailwind v4 utilities (`inline` → var() references cascade on theme switch). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-info: var(--info);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  --color-warning: var(--warning, var(--warn));
+  --color-destructive-foreground: var(--destructive-foreground, var(--danger-foreground));
   /* Themes also swap fonts — map them so a theme's --font-* cascades to utilities. */
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-mono: var(--font-mono);
 }
 
-/* ── Default theme (shadcn Neutral OKLCH) ──────────────────────────────────
-   :where() gives zero specificity so explicit .theme-x classes (0,1,0) always win.
-   Without it a light theme ties :root and loses on source order. */
-:where(:root, .theme-default) {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  /* Status colors consumed by the Alert/Notice variants (border-x/30, bg-x/5, icon text-x). */
-  --info: oklch(0.546 0.245 262.881);
-  --success: oklch(0.627 0.194 149.214);
-  --warning: oklch(0.666 0.179 58.318);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --radius: 0.625rem;
+:root {
   /* Layout tokens consumed by the three-column shell */
   --nav-h: 3.5rem;
   --sidebar-w: 16rem;
   /* Right TOC gutter — matches the sidebar width for symmetric rails. */
   --toc-w: 16rem;
   --content-max: 48rem;
-  /* Chart palette */
-  --chart-1: oklch(0.62 0.19 260);
-  --chart-2: oklch(0.7 0.15 165);
-  --chart-3: oklch(0.72 0.15 75);
-  --chart-4: oklch(0.64 0.22 25);
-  --chart-5: oklch(0.62 0.18 305);
-}
-
-/* ── Default theme dark ─────────────────────────────────────────────────────
-   :where()-wrapped so .theme-x.dark (0,2,0) overrides this base. */
-:where(.dark, .theme-default.dark) {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --info: oklch(0.707 0.165 254.624);
-  --success: oklch(0.792 0.209 151.711);
-  --warning: oklch(0.828 0.189 84.429);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  /* Chart palette — dark variants lift lightness ~+0.06 */
-  --chart-1: oklch(0.68 0.19 260);
-  --chart-2: oklch(0.76 0.15 165);
-  --chart-3: oklch(0.78 0.15 75);
-  --chart-4: oklch(0.7 0.22 25);
-  --chart-5: oklch(0.68 0.18 305);
 }
 
 /* ── Base layer ─────────────────────────────────────────────────────────── */

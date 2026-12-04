@@ -1,8 +1,8 @@
-import { Navbar, Notice } from 'diffbook-ui';
+import { Button, Notice } from '@cloudvoyant/helical-react';
 import type { BookConfig, BookTreeNode } from 'diffbook-core';
 import type { ClientBookLinks } from '../lib/book-links';
+import { BookNavbar } from './book-navbar';
 import { SettingsDialog } from './settings-dialog';
-import { Button } from './ui/button';
 import { useScrolled } from '../lib/use-scrolled';
 
 interface BookHomeProps {
@@ -69,7 +69,7 @@ export function BookHome({ config, tree, links, catalogHome }: BookHomeProps) {
       <header
         className={`db-topnav sticky top-0 z-40 border-b bg-background transition-colors${scrolled ? '' : ' border-transparent'}`}
       >
-        <Navbar
+        <BookNavbar
           title={config.title}
           nav={(config.nav ?? []).map((item) => ({ ...item, link: links.configured(item.link) }))}
           showMenu={false}
@@ -116,7 +116,7 @@ export function BookHome({ config, tree, links, catalogHome }: BookHomeProps) {
                       <Button
                         key={action.link}
                         asChild
-                        variant={i === 0 ? 'default' : 'outline'}
+                        variant={i === 0 ? 'solid' : 'outline'}
                         size="lg"
                         className="rounded-lg px-5 no-underline"
                       >

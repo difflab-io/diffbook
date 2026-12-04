@@ -13,8 +13,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 const require = createRequire(import.meta.url)
 const appRoot = fileURLToPath(new URL('.', import.meta.url))
-const uiRoot = path.dirname(require.resolve('diffbook-ui/package.json'))
-const manimWebEntry = require.resolve('manim-web', { paths: [uiRoot] })
+const manimWebEntry = require.resolve('manim-web')
 const MANIM_SCENES_MODULE = 'virtual:diffbook/manim-scenes'
 const RESOLVED_MANIM_SCENES_MODULE = `\0${MANIM_SCENES_MODULE}`
 const SCENE_EXTENSIONS = new Set(['.js', '.mjs', '.ts'])
@@ -111,13 +110,7 @@ const config = defineConfig({
     tsconfigPaths: true,
   },
   optimizeDeps: {
-    // diffbook-ui and diffbook-core are workspace packages we actively edit and
-    // rebuild during dev. Left in Vite's dependency pre-bundling, their `dist`
-    // is frozen behind an immutable, `?v=<hash>`-cached prebundle that only
-    // refreshes when the hash changes — so a rebuild appears to have "no effect"
-    // until `.vite` is cleared. Excluding them serves their `dist` directly, so
-    // rebuilds are picked up (and HMR-reflected) without a cache dance.
-    exclude: ['diffbook-ui', 'diffbook-core'],
+    exclude: ['diffbook-core'],
   },
   server: {
     // Accept both hostnames so the app is reachable at http://localhost:<port>

@@ -1,0 +1,39 @@
+[tools]
+bun = "1.4.2"
+
+[tasks.install]
+description = "Install Bun dependencies"
+depends = ["//:install"]
+run = 'echo "Workspace dependencies installed"'
+
+[tasks.build]
+description = "Build diffbook-core"
+depends = ["install"]
+run = "bun run build"
+
+[tasks.test]
+description = "Run diffbook-core tests"
+depends = ["install"]
+run = "bun run test"
+
+[tasks.lint]
+description = "Lint and typecheck diffbook-core"
+depends = ["install"]
+run = "bun run lint"
+
+[tasks."lint:fix"]
+description = "Fix lint issues in diffbook-core"
+depends = ["install"]
+run = "bun run lint:fix"
+
+[tasks.format]
+description = "Format diffbook-core files"
+depends = ["install"]
+dir = "{{ config_root }}/../.."
+run = 'bunx prettier --write "libs/diffbook-core/{src,tests}/**/*.ts"'
+
+[tasks."format:check"]
+description = "Check formatting for diffbook-core"
+depends = ["install"]
+dir = "{{ config_root }}/../.."
+run = 'bunx prettier --check "libs/diffbook-core/{src,tests}/**/*.ts"'

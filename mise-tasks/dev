@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Develop the current Diffbook project at the root route"
-set -euo pipefail
-source "${MISE_PROJECT_ROOT:-$PWD}/mise-tasks/utils"
-cd "${MISE_PROJECT_ROOT:-$PWD}"
-
-mise run build
-node packages/diffbook/dist/bin.js dev "$@"

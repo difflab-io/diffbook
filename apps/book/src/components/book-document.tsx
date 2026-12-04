@@ -1,4 +1,4 @@
-import { PrevNext } from 'diffbook-ui';
+import { PrevNext } from '@cloudvoyant/helical-react';
 import type { BookConfig, BookTreeNode, TocItem } from 'diffbook-core';
 import type { ClientBookLinks } from '../lib/book-links';
 import { ArticleBody } from './article-body';

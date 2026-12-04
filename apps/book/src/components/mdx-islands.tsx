@@ -8,7 +8,7 @@ import { scenes } from 'virtual:diffbook/manim-scenes';
  * code blocks; this component lazy-loads the client island runtime and fires the
  * `diffbook:page-load` event that drives hydration.
  *
- * It is not Manim-specific — `diffbook-ui/client/islands` hydrates *every* island
+ * It is not Manim-specific — `mdx-islands-client` hydrates *every* island
  * type on the page. It also publishes the page's Manim scene map on `window`
  * first, so the `Manim` island (which resolves its `scene` prop at runtime) has
  * it available before hydration runs. Because it's keyed by page slug at the call
@@ -18,7 +18,7 @@ import { scenes } from 'virtual:diffbook/manim-scenes';
 export function MdxIslands() {
   useEffect(() => {
     window.__DIFFBOOK_MANIM_SCENES__ = scenes;
-    void import('diffbook-ui/client/islands').then(() => {
+    void import('../lib/mdx-islands-client').then(() => {
       document.dispatchEvent(new Event('diffbook:page-load'));
     });
   }, []);

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { Navbar } from 'diffbook-ui';
 import type { RegisteredBook } from 'diffbook-core';
+import { BookNavbar } from './book-navbar';
 import { SettingsDialog } from './settings-dialog';
 import { useScrolled } from '../lib/use-scrolled';
 
@@ -17,7 +17,7 @@ export function Library({ books }: { books: RegisteredBook[] }) {
       <header
         className={`db-topnav sticky top-0 z-40 border-b bg-background transition-colors${scrolled ? '' : ' border-transparent'}`}
       >
-        <Navbar title="diffbook" nav={[]} showMenu={false} homeLink="/" appearanceControl={<SettingsDialog />} />
+        <BookNavbar title="diffbook" nav={[]} showMenu={false} homeLink="/" appearanceControl={<SettingsDialog />} />
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">

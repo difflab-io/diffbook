@@ -1,0 +1,33 @@
+workspace:
+  name: diffbook
+  kind: monorepo
+  schema-version: '0.2'
+  package_managers:
+    - bun
+  providers:
+    ci: github
+    tools: mise
+    tasks: mise
+    infra: none
+    versioning: svu
+  projects:
+    - name: diffbook
+      template: cloudvoyant/premise-bun:premise-commander-cli
+      path: apps/diffbook
+      answers:
+        name: diffbook
+    - name: book
+      template: cloudvoyant/premise-bun:premise-tanstack-start-app
+      path: apps/book
+      answers:
+        name: book
+    - name: diffbook-core
+      template: cloudvoyant/premise-bun:premise-ts-lib
+      path: libs/diffbook-core
+      answers:
+        name: diffbook-core
+    - name: ui
+      template: cloudvoyant/premise-bun:premise-ts-lib
+      path: libs/ui
+      answers:
+        name: ui

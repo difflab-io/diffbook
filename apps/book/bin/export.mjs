@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +21,7 @@ const root = path.resolve(project);
 const output = path.resolve(out);
 const base = `${inputBase.startsWith('/') ? inputBase : `/${inputBase}`}`.replace(/\/?$/, '/');
 const appRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-const vite = path.join(appRoot, 'node_modules', 'vite', 'bin', 'vite.js');
+const vite = path.join(path.dirname(createRequire(path.join(appRoot, 'package.json')).resolve('vite/package.json')), 'bin', 'vite.js');
 const server = path.join(appRoot, 'bin', 'wiki-server.mjs');
 
 function run(command, commandArgs, options = {}) {

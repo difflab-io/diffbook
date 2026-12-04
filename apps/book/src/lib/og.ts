@@ -1,4 +1,4 @@
-import type { OgCardData } from 'diffbook-ui';
+import type { OgCardData } from '@diffbook/ui';
 
 /**
  * Server-side Open Graph scraper for the `<Bookmark>` component. `renderMdx`
