@@ -6,6 +6,11 @@ description = "Install Bun dependencies"
 depends = ["//:install"]
 run = 'echo "Workspace dependencies installed"'
 
+[tasks.dev]
+description = "Run diffbook-app Vite dev server"
+depends = ["install", "//libs/diffbook-core:build"]
+run = "bun run dev"
+
 [tasks.build]
 description = "Build diffbook-app"
 depends = ["install", "//libs/diffbook-core:build", "//libs/ui:build"]

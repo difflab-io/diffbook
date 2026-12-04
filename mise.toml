@@ -37,6 +37,16 @@ description = "Check formatting across all workspace projects"
 depends = ["//...:format:check"]
 run = 'echo "Formatting check passed."'
 
+[tasks.dev]
+description = "Start local dev server for this repository's docs site"
+depends = ["//apps/diffbook:build"]
+run = 'node apps/diffbook/dist/bin.js dev "$@"'
+
+[tasks.docs]
+description = "Serve this repository's documentation site locally"
+depends = ["//apps/diffbook:build"]
+run = 'node apps/diffbook/dist/bin.js dev "$@"'
+
 [tasks."build:pages"]
 description = "Build the repository documentation site for GitHub Pages"
 depends = ["//...:build"]
