@@ -1,7 +1,16 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Settings2, Sun, Moon, Monitor, type LucideIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Settings2, Sun, Moon, Monitor, X, type LucideIcon } from 'lucide-react';
+import {
+  Button,
+  Dialog,
+  DialogBackdrop,
+  DialogContent,
+  DialogDismiss,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Scroll,
+} from '@cloudvoyant/helical-react';
 import {
   applyColorMode,
   getInitialColorMode,
@@ -10,7 +19,7 @@ import {
   getInitialTheme,
   type ColorMode,
 } from '@/lib/theme';
-import { THEMES } from '@/lib/themes';
+import { THEMES } from '@cloudvoyant/helical-ui';
 import { cn } from '@/lib/utils';
 
 const MODES: { value: ColorMode; label: string; Icon: LucideIcon }[] = [
@@ -137,7 +146,7 @@ function ThemeGrid({ isDark }: { isDark: boolean }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="text-xs font-medium text-muted-foreground">Theme</div>
-      <div className="max-h-64 overflow-y-auto rounded-md border p-2">
+      <Scroll className="max-h-64 rounded-md border p-2">
         {/* Neutral --font-sans so swatches whose theme doesn't define one fall back
             here (not to the active theme's font), preventing font bleed. Each
             theme's own class overrides this for its swatch. */}
@@ -153,7 +162,7 @@ function ThemeGrid({ isDark }: { isDark: boolean }) {
             <ThemeSwatch key={t.name} theme={t} active={theme === t.name} isDark={isDark} onSelect={selectTheme} />
           ))}
         </div>
-      </div>
+      </Scroll>
     </div>
   );
 }
@@ -171,17 +180,20 @@ export function SettingsDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Open settings">
+        <Button variant="text" color="secondary" size="icon" className="h-9 w-9" aria-label="Open settings">
           <Settings2 className="h-[18px] w-[18px]" aria-hidden />
         </Button>
       </DialogTrigger>
-
+      <DialogBackdrop />
       <DialogContent className="max-w-md" aria-describedby={undefined}>
-        <DialogHeader>
+        <DialogHeader className="flex-row items-center justify-between">
           <DialogTitle className="flex items-center gap-2">
             <Settings2 className="size-4" aria-hidden />
             Settings
           </DialogTitle>
+          <DialogDismiss aria-label="Close settings">
+            <X className="size-4" aria-hidden />
+          </DialogDismiss>
         </DialogHeader>
 
         <ColorModeToggle onResolvedDarkChange={setIsDark} />

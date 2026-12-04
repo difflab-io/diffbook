@@ -5,21 +5,25 @@ order: 13
 
 # Theming
 
+Diffbook's styling and theme presets are powered by [Helical UI](https://cloudvoyant.github.io/helical-ui/) (`@cloudvoyant/helical-ui`). Every built-in theme is a CSS-variable preset with light and dark modes, and all UI styling flows through Helical UI design tokens. See the [Helical UI Theming guide](https://cloudvoyant.github.io/helical-ui/general/theming) for the full upstream token specification.
+
 ## Setting the initial theme
 
-Set `theme` in `diffbook.yaml` to the name of any built-in theme:
+Set `theme` in `diffbook.yaml` to the name of any built-in Helical UI theme:
 
 ```yaml
 theme: catppuccin
 ```
 
-The named theme is applied on first load. If a reader has previously chosen a theme in their browser, their preference takes precedence.
+The named theme is applied on first load by adding `theme-<name>` to `<html>`. If a reader has previously chosen a theme in their browser, their preference takes precedence.
 
 ## Reader theme selection
 
-Reader theme selection is always enabled. The appearance control in the navigation bar lets readers pick any built-in theme and switch between light, dark, and system color modes. Preferences are stored in `localStorage` and persist across sessions.
+Reader theme selection is always enabled. The appearance control in the navigation bar lets readers pick any built-in theme and switch between `light`, `dark`, and `system` color modes (which honors `prefers-color-scheme` by default). Preferences are stored in `localStorage` (`diffbook:theme` and `diffbook:color-mode`) and persist across sessions.
 
 ## Built-in themes
+
+Diffbook ships all 53 presets from `@cloudvoyant/helical-ui/themes.css`:
 
 | Name | Label |
 |------|-------|
@@ -43,6 +47,7 @@ Reader theme selection is always enabled. The appearance control in the navigati
 | `elegant-luxury` | Elegant Luxury |
 | `graphite` | Graphite |
 | `green` | Green |
+| `helical-ui` | Helical UI |
 | `kodama-grove` | Kodama Grove |
 | `lambda` | Lambda |
 | `mdbook` | mdBook |
@@ -78,12 +83,16 @@ Reader theme selection is always enabled. The appearance control in the navigati
 
 ## Writing a custom theme
 
-Themes are CSS files that set design tokens as CSS custom properties. A theme defines two rule sets: one for light mode and one for `.dark`.
+Custom themes follow [Helical UI's CSS-variable format](https://cloudvoyant.github.io/helical-ui/general/theming): a `.theme-<name>` block for light mode and a `.theme-<name>.dark` block for dark mode. Any token you omit automatically falls back to Helical UI's base `:root` and `.dark` values from `@cloudvoyant/helical-ui/theme.css`.
 
 ```css
 .theme-my-brand {
   --background: #ffffff;
   --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
   --primary: #0055cc;
   --primary-foreground: #ffffff;
   --secondary: #f0f4ff;
@@ -107,6 +116,10 @@ Themes are CSS files that set design tokens as CSS custom properties. A theme de
 .theme-my-brand.dark {
   --background: #0d0d0d;
   --foreground: #f0f0f0;
+  --card: #141414;
+  --card-foreground: #f0f0f0;
+  --popover: #141414;
+  --popover-foreground: #f0f0f0;
   --primary: #4d9fff;
   --primary-foreground: #000000;
   --muted: #1a1a1a;
@@ -118,25 +131,29 @@ Themes are CSS files that set design tokens as CSS custom properties. A theme de
 
 ### Token reference
 
+These are the core [Helical UI theme tokens](https://cloudvoyant.github.io/helical-ui/general/theming) consumed across Diffbook's shell, prose, and MDX components:
+
 | Token | Role |
 |-------|------|
 | `--background` | Page background |
 | `--foreground` | Primary text color |
-| `--primary` | Brand color — buttons, links, active indicators |
-| `--primary-foreground` | Text on primary surfaces |
-| `--secondary` | Secondary surfaces |
-| `--secondary-foreground` | Text on secondary surfaces |
-| `--muted` | Subdued backgrounds (code blocks, notices) |
-| `--muted-foreground` | Subdued text (captions, metadata) |
-| `--accent` | Hover and selection highlights |
-| `--accent-foreground` | Text on accent surfaces |
+| `--card`, `--card-foreground` | Card and panel surfaces |
+| `--popover`, `--popover-foreground` | Popovers, dialogs, and menus |
+| `--primary`, `--primary-foreground` | Brand color — buttons, links, active indicators |
+| `--secondary`, `--secondary-foreground` | Secondary surfaces |
+| `--muted`, `--muted-foreground` | Subdued backgrounds and secondary text |
+| `--accent`, `--accent-foreground` | Hover and selection highlights |
+| `--destructive` | Destructive actions |
+| `--info`, `--info-foreground` | Helical UI info status (`Notice`, `Badge`, `Button`) |
+| `--success`, `--success-foreground` | Helical UI success status |
+| `--warn`, `--warn-foreground` | Helical UI warning status |
+| `--danger`, `--danger-foreground` | Helical UI error/danger status |
 | `--border` | Borders and dividers |
 | `--input` | Input field borders |
 | `--ring` | Focus ring color |
-| `--sidebar` | Sidebar background |
-| `--sidebar-foreground` | Sidebar text |
-| `--sidebar-accent` | Sidebar hover/active background |
-| `--sidebar-accent-foreground` | Sidebar hover/active text |
+| `--sidebar`, `--sidebar-foreground` | Sidebar surface and text |
+| `--sidebar-accent`, `--sidebar-accent-foreground` | Sidebar hover/active state |
+| `--sidebar-border` | Sidebar dividers and nested tree guides |
 | `--radius` | Base border radius |
 | `--font-sans` | Sans-serif font stack |
 | `--font-serif` | Serif font stack |

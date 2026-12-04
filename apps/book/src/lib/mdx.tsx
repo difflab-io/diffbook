@@ -1,7 +1,7 @@
 import { compile, run } from '@mdx-js/mdx';
 import { rehypeCollectToc, rehypeMarkMermaid, rehypeSlug, type TocItem } from 'diffbook-core';
 import rehypeShiki from '@shikijs/rehype';
-import { mdxComponents } from 'diffbook-ui';
+import { mdxComponents } from './mdx-components';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -33,6 +33,7 @@ export async function renderMdx(source: string): Promise<{ html: string; toc: To
         {
           themes: { light: 'github-light', dark: 'github-dark' },
           defaultColor: false,
+          addLanguageClass: true,
           langAlias: { mdx: 'jsx' },
           defaultLanguage: 'plaintext',
           fallbackLanguage: 'plaintext',

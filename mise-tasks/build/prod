@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Build all workspace packages for production"
-set -euo pipefail
-
-source "${MISE_PROJECT_ROOT:-$PWD}/mise-tasks/utils"
-
-cd "${MISE_PROJECT_ROOT:-$PWD}"
-mise run build
-log_info "Built Diffbook workspace packages"

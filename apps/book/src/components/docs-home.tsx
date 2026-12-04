@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Navbar, OnThisPage, Sidebar, type NavNode, type SidebarLinkComponent } from 'diffbook-ui';
+import { TableOfContents } from '@diffbook/ui';
 import type { BookConfig, BookTreeNode, TocItem } from 'diffbook-core';
 import type { ClientBookLinks } from '../lib/book-links';
+import { BookNavbar } from './book-navbar';
+import { BookSidebar, type NavNode, type SidebarLinkComponent } from './book-sidebar';
 import { SettingsDialog } from './settings-dialog';
-import { useScrolled } from '../lib/use-scrolled';
 
 interface DocsHomeProps {
   config: BookConfig;
@@ -54,8 +55,8 @@ function currentBreadcrumb(nodes: BookTreeNode[], links: ClientBookLinks, curren
 export function DocsHome({ config, tree, links, currentPath, headings = [], children, catalogHome }: DocsHomeProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [sidebarReady, setSidebarReady] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const crumbs = currentBreadcrumb(tree, links, currentPath);
-  const scrolled = useScrolled();
 
   // The static export has no server, so client-side loaders (server functions) 404 on
   // navigation. There, links must hard-navigate to the prerendered page (plain <a>);
@@ -98,8 +99,6 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [currentPath, links.search]);
 
-  const borderClass = scrolled ? '' : ' border-transparent';
-
   return (
     <div
       data-sidebar-ready={sidebarReady}
@@ -110,59 +109,57 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
         aria-hidden={sidebarCollapsed}
         className="db-docs-sidebar fixed inset-y-0 left-0 z-50 hidden w-64 border-r bg-sidebar transition-transform duration-200 ease-linear lg:block"
       >
-        <Sidebar
+        <BookSidebar
           nav={navigation(tree, links, config.mode === 'book')}
           currentPath={currentPath}
           homeLink={links.home}
           linkComponent={STATIC_EXPORT ? undefined : renderSidebarLink}
-          nested
         />
       </aside>
       <div className="db-docs-body flex min-h-screen flex-col">
-        <header
-          className={`db-docs-navbar db-topnav sticky top-0 z-40 border-b bg-background transition-colors${borderClass}`}
-        >
-          <Navbar
-            title={config.title}
-            nav={(config.nav ?? []).map((item) => ({ ...item, link: links.configured(item.link) }))}
-            showMenu
-            sidebarCollapsed={sidebarCollapsed}
-            homeLink={catalogHome ?? links.home}
-            searchLink={links.search}
-            github={config.repo}
-            appearanceControl={<SettingsDialog />}
-            breadcrumbs={
-              currentPath === links.search || crumbs.length > 0 ? (
-                <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                  {currentPath === links.search ? (
-                    <>
-                      <span aria-hidden="true">/</span>
-                      <span className="truncate font-medium text-foreground">Search</span>
-                    </>
-                  ) : (
-                    crumbs.map((crumb, i) => {
-                      const isLast = i === crumbs.length - 1;
-                      return (
-                        <span key={crumb.title + i} className="flex min-w-0 items-center gap-2">
-                          <span aria-hidden="true">/</span>
-                          {!isLast && crumb.href ? (
-                            <a href={crumb.href} className="truncate transition-colors hover:text-foreground">
-                              {crumb.title}
-                            </a>
-                          ) : (
-                            <span className={`truncate${isLast ? ' font-medium text-foreground' : ''}`}>
-                              {crumb.title}
-                            </span>
-                          )}
-                        </span>
-                      );
-                    })
-                  )}
-                </nav>
-              ) : undefined
-            }
-          />
-        </header>
+        <BookNavbar
+          className="db-docs-navbar"
+          title={config.title}
+          nav={(config.nav ?? []).map((item) => ({ ...item, link: links.configured(item.link) }))}
+          showMenu
+          sidebarCollapsed={sidebarCollapsed}
+          mobileMenuOpen={mobileMenuOpen}
+          onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
+          homeLink={catalogHome ?? links.home}
+          searchLink={links.search}
+          github={config.repo}
+          appearanceControl={<SettingsDialog />}
+          breadcrumbs={
+            currentPath === links.search || crumbs.length > 0 ? (
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                {currentPath === links.search ? (
+                  <>
+                    <span aria-hidden="true">/</span>
+                    <span className="truncate font-medium text-foreground">Search</span>
+                  </>
+                ) : (
+                  crumbs.map((crumb, i) => {
+                    const isLast = i === crumbs.length - 1;
+                    return (
+                      <span key={crumb.title + i} className="flex min-w-0 items-center gap-2">
+                        <span aria-hidden="true">/</span>
+                        {!isLast && crumb.href ? (
+                          <a href={crumb.href} className="truncate transition-colors hover:text-foreground">
+                            {crumb.title}
+                          </a>
+                        ) : (
+                          <span className={`truncate${isLast ? ' font-medium text-foreground' : ''}`}>
+                            {crumb.title}
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })
+                )}
+              </nav>
+            ) : undefined
+          }
+        />
         <div className="db-docs-page w-full flex-1 px-6 py-10 sm:px-10 min-[84rem]:grid min-[84rem]:grid-cols-[1fr_minmax(0,48rem)_1fr] min-[84rem]:items-start min-[84rem]:gap-x-10 min-[84rem]:px-8">
           {/* Left gutter — the fixed sidebar overlays this on desktop. */}
           <div aria-hidden="true" className="hidden min-[84rem]:block" />
@@ -181,21 +178,27 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
               full-height grid area, which is what lets it follow the scroll. */}
           {headings.length > 0 ? (
             <aside className="db-docs-toc sticky top-[calc(var(--nav-h)+2.5rem)] hidden max-h-[calc(100svh-var(--nav-h)-4rem)] w-64 self-start overflow-y-auto min-[84rem]:block">
-              <OnThisPage headings={headings} />
+              <TableOfContents
+                title="On this page"
+                items={headings.map((h) => ({ value: h.slug, label: h.text, depth: h.depth }))}
+              />
             </aside>
           ) : (
             <div aria-hidden="true" className="hidden min-[84rem]:block" />
           )}
         </div>
       </div>
-      {/* Mobile drawer host (< lg); zero-height in flow — the Sheet portals out. */}
+      {/* Mobile drawer host (< lg); zero-height in flow — the Dialog portals out. */}
       <div className="contents lg:hidden">
-        <Sidebar
+        <BookSidebar
           nav={navigation(tree, links, config.mode === 'book')}
           currentPath={currentPath}
           title={config.title}
           homeLink={links.home}
           linkComponent={STATIC_EXPORT ? undefined : renderSidebarLink}
+          mobile
+          mobileOpen={mobileMenuOpen}
+          onMobileOpenChange={setMobileMenuOpen}
         />
       </div>
     </div>

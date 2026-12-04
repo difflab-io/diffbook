@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Compile TypeScript to dist/"
-#MISE depends=["install"]
-set -euo pipefail
-
-source "$(dirname "$0")/../utils"
-
-cd "${MISE_PROJECT_ROOT:-$PWD}"
-pnpm run build

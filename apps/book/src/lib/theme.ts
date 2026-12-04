@@ -1,7 +1,7 @@
 // Theme and color-mode helpers for Diffbook.
 // localStorage keys intentionally use the diffbook: namespace.
 // All document/localStorage access is guarded for SSR safety.
-import { THEME_NAMES } from './themes';
+import { THEME_NAMES } from '@cloudvoyant/helical-ui';
 
 export const COLOR_MODE_KEY = 'diffbook:color-mode' as const;
 export const THEME_KEY = 'diffbook:theme' as const;

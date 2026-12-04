@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button, Input } from '@cloudvoyant/helical-react';
 import { Search, X } from 'lucide-react';
 import type { SearchResult } from '../server/search';
 
@@ -31,9 +32,9 @@ export function BookSearch({ action, query, results, unavailable, pending }: Boo
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
-          <input
+          <Input
             autoFocus
-            className="h-10 w-full rounded-md border bg-background py-2 pr-9 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 w-full pr-9 pl-9"
             id="book-search"
             name="q"
             onChange={(event) => setValue(event.target.value)}
@@ -42,22 +43,22 @@ export function BookSearch({ action, query, results, unavailable, pending }: Boo
             value={value}
           />
           {value && (
-            <button
+            <Button
               aria-label="Clear search"
-              className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="absolute top-1/2 right-2 size-6 -translate-y-1/2"
+              color="secondary"
               onClick={clear}
+              size="icon"
               type="button"
+              variant="text"
             >
               <X className="size-4" aria-hidden="true" />
-            </button>
+            </Button>
           )}
         </div>
-        <button
-          className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          type="submit"
-        >
+        <Button className="h-10 px-4" type="submit" variant="solid">
           Search
-        </button>
+        </Button>
       </form>
 
       {pending && <p className="mt-6 text-sm text-muted-foreground">Searching…</p>}

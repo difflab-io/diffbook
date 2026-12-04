@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Run browser end-to-end tests through compiled Diffbook CLI commands"
-set -euo pipefail
-
-source "$(dirname "$0")/utils"
-cd "${MISE_PROJECT_ROOT:-$PWD}"
-
-mise run build
-pnpm --filter diffbook-app exec playwright test
