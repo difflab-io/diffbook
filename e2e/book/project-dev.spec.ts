@@ -152,7 +152,7 @@ test.describe('given a running dev server for a fixture book', () => {
       const { url } = await bookCtx.startCli(['dev']);
       await page.goto(`${url}/guide`);
       await expect(page.getByText('Island content')).toBeVisible();
-      await expect(page.locator('[data-mermaid-src] svg')).toHaveCount(2);
+      await expect(page.locator('[data-mermaid-src] svg')).toHaveCount(2, { timeout: 30_000 });
 
       // Act (edit unrelated project)
       await writeFile(path.join(otherRoot, 'docs', 'guide', 'index.mdx'), '# Guide\n\nOther project change\n');

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
+import { Page, PageContent, PageGutter, Scroll } from '@cloudvoyant/helical-react';
 import { TableOfContents } from '@diffbook/ui';
 import type { BookConfig, BookTreeNode, TocItem } from 'diffbook-core';
 import type { ClientBookLinks } from '../lib/book-links';
@@ -160,33 +161,42 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
             ) : undefined
           }
         />
-        <div className="db-docs-page w-full flex-1 px-6 py-10 sm:px-10 min-[84rem]:grid min-[84rem]:grid-cols-[1fr_minmax(0,48rem)_1fr] min-[84rem]:items-start min-[84rem]:gap-x-10 min-[84rem]:px-8">
-          {/* Left gutter — the fixed sidebar overlays this on desktop. */}
-          <div aria-hidden="true" className="hidden min-[84rem]:block" />
-          <main className="db-docs-main mx-auto w-full min-w-0 max-w-3xl min-[84rem]:mx-0 min-[84rem]:max-w-none">
-            <article className="prose dark:prose-invert">
-              {children ?? (
-                <>
-                  <h1>{config.title}</h1>
-                  <p>Choose a page from the documentation navigation.</p>
-                </>
-              )}
-            </article>
-          </main>
-          {/* Right gutter cell always renders (keeps gutters symmetric). The TOC
-              aside is a DIRECT grid item: sticky + self-start constrain it to the
-              full-height grid area, which is what lets it follow the scroll. */}
-          {headings.length > 0 ? (
-            <aside className="db-docs-toc sticky top-[calc(var(--nav-h)+2.5rem)] hidden max-h-[calc(100svh-var(--nav-h)-4rem)] w-64 self-start overflow-y-auto min-[84rem]:block">
-              <TableOfContents
-                title="On this page"
-                items={headings.map((h) => ({ value: h.slug, label: h.text, depth: h.depth }))}
-              />
-            </aside>
-          ) : (
-            <div aria-hidden="true" className="hidden min-[84rem]:block" />
-          )}
-        </div>
+        <Page className="db-docs-page min-h-[calc(100svh-var(--nav-h))] flex-1 grid-rows-[minmax(calc(100svh-var(--nav-h)),1fr)_auto]">
+          {/* Left gutter — exact 16rem width matching the fixed sidebar overlay on desktop. */}
+          <PageGutter
+            side="left"
+            aria-hidden="true"
+            className="top-[var(--nav-h)] hidden h-[calc(100svh-var(--nav-h))] min-[84rem]:block min-[84rem]:w-64 min-[84rem]:p-0"
+          />
+          <PageContent className="px-6 py-10 sm:px-10 min-[84rem]:px-8">
+            <div className="db-docs-main mx-auto w-full min-w-0 max-w-3xl">
+              <article className="prose dark:prose-invert">
+                {children ?? (
+                  <>
+                    <h1>{config.title}</h1>
+                    <p>Choose a page from the documentation navigation.</p>
+                  </>
+                )}
+              </article>
+            </div>
+          </PageContent>
+          {/* Right gutter — symmetric 16rem width matching the left sidebar rail. */}
+          <PageGutter
+            side="right"
+            className="top-[var(--nav-h)] hidden h-[calc(100svh-var(--nav-h))] min-[84rem]:block min-[84rem]:w-64 min-[84rem]:p-0"
+          >
+            {headings.length > 0 && (
+              <Scroll className="db-docs-toc h-full w-full">
+                <div className="px-4 py-10">
+                  <TableOfContents
+                    title="On this page"
+                    items={headings.map((h) => ({ value: h.slug, label: h.text, depth: h.depth }))}
+                  />
+                </div>
+              </Scroll>
+            )}
+          </PageGutter>
+        </Page>
       </div>
       {/* Mobile drawer host (< lg); zero-height in flow — the Dialog portals out. */}
       <div className="contents lg:hidden">
