@@ -44,7 +44,7 @@ npx skills add difflab-io/diffbook --skill diffbook --global
 
 ### Publish to GitHub Pages
 
-Add `.github/workflows/docs.yml` to publish your `diffbook.yaml` and `docs/` folder to GitHub Pages on every push to `main`:
+By default, Diffbook publishes the contents of your `docs/` directory (no `diffbook.yaml` required; set `docs` in `diffbook.yaml` to change the folder). Add `.github/workflows/docs.yml` to publish to GitHub Pages on every push to `main`:
 
 ```yaml
 name: Deploy Docs
@@ -64,7 +64,7 @@ In your repository settings under **Pages**, set the source to **GitHub Actions*
 
 ## Book configuration
 
-Every project defines `diffbook.yaml` at its root:
+`diffbook.yaml` at your project root is optional. By default, Diffbook reads `docs/` with `mode: docs` and `theme: helical-ui`. Add `diffbook.yaml` to override any setting:
 
 ```yaml
 title: My Team Handbook
