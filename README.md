@@ -57,7 +57,14 @@ permissions:
   id-token: write
 jobs:
   docs:
-    uses: difflab-io/diffbook/.github/workflows/deploy-pages.yml@main
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.diffbook.outputs.page-url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: diffbook
+        uses: difflab-io/diffbook@main
 ```
 
 In your repository settings under **Pages**, set the source to **GitHub Actions**.

@@ -1,12 +1,12 @@
-name: Build Diffbook Site
-description: Export a Diffbook documentation site and optionally upload it as a GitHub Pages artifact.
+name: Deploy Diffbook to GitHub Pages
+description: Export a Diffbook documentation site and deploy it to GitHub Pages.
 branding:
   icon: book-open
   color: blue
 
 inputs:
   project:
-    description: Path to the Diffbook project directory containing diffbook.yaml
+    description: Path to the Diffbook project directory containing diffbook.yaml or docs/
     required: false
     default: '.'
   base:
@@ -29,11 +29,18 @@ inputs:
     description: Upload the exported directory as a GitHub Pages artifact
     required: false
     default: 'true'
+  deploy:
+    description: Deploy the uploaded artifact to GitHub Pages (requires environment github-pages)
+    required: false
+    default: 'true'
 
 outputs:
   out:
     description: Path to the exported static site directory
     value: ${{ inputs.out }}
+  page-url:
+    description: Deployed GitHub Pages URL (when deploy is true)
+    value: ${{ steps.deployment.outputs.page_url }}
 
 runs:
   using: composite
@@ -56,7 +63,12 @@ runs:
         npx --yes "diffbook@${INPUT_VERSION}" export --project "${INPUT_PROJECT}" --out "${INPUT_OUT}" --base "${BASE}"
 
     - name: Upload Pages artifact
-      if: inputs.upload-artifact == 'true'
+      if: inputs.upload-artifact == 'true' || inputs.deploy == 'true'
       uses: actions/upload-pages-artifact@v3
       with:
         path: ${{ inputs.out }}
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      if: inputs.deploy == 'true'
+      uses: actions/deploy-pages@v4
