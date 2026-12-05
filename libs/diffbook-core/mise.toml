@@ -63,7 +63,7 @@ if npm view "diffbook-core@$version" version >/dev/null 2>&1; then
   echo "skip: diffbook-core@$version already published"
 else
   publish_log="$(mktemp)"
-  if npm publish --tag rc --access public >"$publish_log" 2>&1; then
+  if npm publish --tag rc --provenance >"$publish_log" 2>&1; then
     status=0
   else
     status=$?
@@ -105,7 +105,7 @@ if npm view "diffbook-core@$version" version >/dev/null 2>&1; then
   echo "skip: diffbook-core@$version already published"
 else
   publish_log="$(mktemp)"
-  if npm publish --tag latest --access public >"$publish_log" 2>&1; then
+  if npm publish --tag latest --provenance >"$publish_log" 2>&1; then
     status=0
   else
     status=$?

@@ -1,6 +1,12 @@
 {
   "name": "diffbook-app",
+  "private": false,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloudvoyant/diffbook.git",
+    "directory": "apps/book"
+  },
   "imports": {
     "#/*": "./src/*"
   },
@@ -10,7 +16,7 @@
     "bin"
   ],
   "bin": {
-    "diffbook-app": "./bin/wiki-server.mjs"
+    "diffbook-app": "bin/wiki-server.mjs"
   },
   "scripts": {
     "dev": "vite dev --port 3000",
