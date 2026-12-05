@@ -24,7 +24,7 @@ export const THEME_INIT_SCRIPT = `try {
     var mode = localStorage.getItem("diffbook:color-mode") || "system";
     if (mode === "system") applyMode();
   });
-  var theme = localStorage.getItem("diffbook:theme");
+  var theme = localStorage.getItem("diffbook:theme") || "helical-ui";
   if (theme) {
     var toRemove = [];
     root.classList.forEach(function(cls) {

@@ -57,17 +57,17 @@ export function applyColorMode(mode: ColorMode): void {
 
 /**
  * Read the persisted theme from localStorage.
- * Falls back to 'default'.
+ * Falls back to 'helical-ui'.
  */
 export function getInitialTheme(): ThemeName {
-  if (typeof window === 'undefined') return 'default';
+  if (typeof window === 'undefined') return 'helical-ui';
   try {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved && THEME_NAMES.includes(saved)) return saved;
   } catch {
     /* storage unavailable */
   }
-  return 'default';
+  return 'helical-ui';
 }
 
 /**

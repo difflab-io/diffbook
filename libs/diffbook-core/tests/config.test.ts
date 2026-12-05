@@ -11,7 +11,7 @@ it('applies docs defaults and accepts explicit book-mode overrides', async () =>
     title: path.basename(root),
     docs: './docs',
     mode: 'docs',
-    theme: 'default',
+    theme: 'helical-ui',
   });
 
   await mkdir(path.join(root, 'guide'));

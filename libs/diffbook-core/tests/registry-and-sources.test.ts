@@ -53,7 +53,7 @@ describe('local book sources', () => {
     const config = await loadBookConfig(root);
     const source = new LocalBookSource(root);
 
-    expect(config).toMatchObject({ title: 'Example Book', docs: 'docs', mode: 'docs', theme: 'default' });
+    expect(config).toMatchObject({ title: 'Example Book', docs: 'docs', mode: 'docs', theme: 'helical-ui' });
     expect(await source.tree()).toEqual([
       { title: 'Guide', slug: 'guide', children: [{ title: 'Set up', slug: 'guide/setup' }] },
     ]);
