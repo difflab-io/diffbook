@@ -3,8 +3,8 @@ import { once } from 'node:events';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { diffbookHome, loadBookConfig, readRegistry, uniqueSlug, upsertBook } from 'diffbook-core';
+import { resolveAppRoot } from './app-root.js';
 import { runExport, type ExportOptions } from './exporter.js';
 import { runPreview } from './preview.js';
 import { isAlive, logPath, openBrowser, readState, startUi, stopUi, waitForServer } from './ui-server.js';
@@ -48,7 +48,7 @@ export async function registerLocal(root: string) {
 }
 
 async function launchApp(mode: 'registry' | 'project', args: string[], root?: string): Promise<void> {
-  const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../apps/book');
+  const appRoot = resolveAppRoot();
   const vite = path.join(
     path.dirname(createRequire(path.join(appRoot, 'package.json')).resolve('vite/package.json')),
     'bin/vite.js',

@@ -31,6 +31,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/',
+      '**/vendor/',
       '**/node_modules/',
       '**/.tanstack/',
       '**/.output/',

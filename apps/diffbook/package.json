@@ -3,7 +3,7 @@
   "version": "0.10.3",
   "private": false,
   "description": "diffbook command-line interface",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/difflab-io/diffbook.git",
@@ -28,6 +28,7 @@
     "lint:fix": "eslint src tests --no-error-on-unmatched-pattern --fix"
   },
   "dependencies": {
+    "diffbook-app": "workspace:*",
     "diffbook-core": "workspace:*",
     "@logtape/logtape": "^2.2.4",
     "@logtape/file": "^2.2.4",

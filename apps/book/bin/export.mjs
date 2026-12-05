@@ -70,6 +70,7 @@ for (const slug of flatten(await source.tree())) {
 const port = await freePort();
 const env = {
   ...process.env,
+  NODE_ENV: 'production',
   DIFFBOOK_SOURCE_MODE: 'static',
   DIFFBOOK_PROJECT_ROOT: root,
   DIFFBOOK_BASE: base,

@@ -1,7 +1,6 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolveAppBin } from './app-root.js';
 
 export interface ExportOptions {
   project?: string | boolean;
@@ -15,13 +14,7 @@ export function normalizeBase(base: string): string {
 }
 
 function appExporter(): string {
-  const candidates = [
-    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../apps/book/bin/export.mjs'),
-    path.resolve(process.cwd(), 'apps/book/bin/export.mjs'),
-  ];
-  const exporter = candidates.find((candidate): candidate is string => existsSync(candidate));
-  if (!exporter) throw new Error('Diffbook static exporter is unavailable');
-  return exporter;
+  return resolveAppBin('export.mjs');
 }
 
 export async function runExport(options: ExportOptions): Promise<void> {
