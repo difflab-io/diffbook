@@ -1,62 +1,93 @@
-# diffbook
+# Diffbook
 
-Diffbook serves registered documentation books from local Markdown and MDX sources. A small descriptor registry at `~/.diffbook/registry.json` remembers known books; it never copies their documents.
+Diffbook serves documentation books from local Markdown and MDX files. A descriptor registry at `~/.diffbook/registry.json` remembers known books without copying their files. Read the live documentation at [difflab-io.github.io/diffbook](https://difflab-io.github.io/diffbook/).
 
-## Quick Start
+## Install
 
-```bash
-mise install
-mise run install
-mise run build
-
-# Develop this checked-out book at http://localhost:3000/
-mise run dev
-```
-
-`diffbook dev` serves only the current project: its home is `/` and its documents are `/$`. It enables live reload only for this project's configured `docs` directory.
-
-To browse registered books, run the persistent catalog application instead:
+Install the command-line tool globally with npm:
 
 ```bash
-mise run run -- up
-mise run run -- books
+npm install -g diffbook
 ```
 
-The catalog is `/`; each registered book has a home at `/:bookSlug` and documents at `/:bookSlug/$`.
+Install the Diffbook agent skill globally with [`npx skills`](https://skills.sh/):
+
+```bash
+npx skills add difflab-io/diffbook --skill diffbook --global
+```
 
 ## Commands
 
 - `diffbook init [--title <title>]` creates `diffbook.yaml` and `docs/index.md` in the current project.
-- `diffbook up`, `down`, `status`, and `open` manage the persistent registry catalog.
-- `diffbook dev` serves the current project with scoped HMR at root routes.
-- `diffbook preview` exports the current project to a disposable directory and serves that static output at root routes.
-- `diffbook export --project [dir] --out <dir> --base <path>` publishes one explicit project as a static site.
-- `diffbook books` lists descriptors in the registry.
-- `diffbook add <path>` registers a local book; `diffbook add <url> --git` records Git metadata only.
+- `diffbook dev` serves only the current project at `/` with live reload for its configured `docs` directory.
+- `diffbook preview` exports the current project to a temporary directory and serves that static build at `/`.
+- `diffbook export --project [dir] --out <dir> --base <path>` builds a static site for one explicit project.
+- `diffbook up`, `down`, `status`, and `open` manage the persistent multi-book catalog at `/` and `/:bookSlug`.
+- `diffbook books` lists books in `~/.diffbook/registry.json`.
+- `diffbook add <path>` registers a local book. `diffbook add <url> --git` records Git metadata only.
 
-## Book Configuration
+## Book configuration
 
-Every book owns `diffbook.yaml`:
+Every book defines `diffbook.yaml` at its root:
 
 ```yaml
 title: My Team Handbook
 description: Procedures and product documentation
 docs: docs
 mode: docs
-theme: default
+theme: helical-ui
 repo: https://github.com/example/handbook
 ```
 
-`mode: docs` renders the documentation home; `mode: book` renders the book-style landing page. The active mode's home is `/:bookSlug` in catalog mode and `/` in project, preview, and static-export modes.
+`mode: docs` renders the documentation home page. `mode: book` renders the book landing page. The active mode's home is `/` in project, preview, and static-export modes, and `/:bookSlug` in catalog mode.
 
-## Static Publishing
+## Repository layout
+
+```text
+diffbook/
+├── apps/
+│   ├── book/            TanStack Start documentation and book reader (`diffbook-app`)
+│   └── diffbook/        Commander CLI runtime (`diffbook`)
+├── libs/
+│   ├── diffbook-core/   Book config, registry, search, and rendering (`diffbook-core`)
+│   └── ui/              Private UI components built on `@cloudvoyant/helical-ui` (`@diffbook/ui`)
+├── e2e/
+│   └── book/            Playwright browser end-to-end suite
+├── docs/                Diffbook documentation book published to GitHub Pages
+└── skills/              Agent skills for authoring and managing Diffbook sites
+```
+
+## Development
+
+Install [Mise](https://mise.jdx.dev), then run workspace tasks from the repository root:
+
+```bash
+mise install
+mise run install
+mise run build
+mise run lint
+mise run test
+mise run e2e:smoke
+mise run e2e
+```
+
+Develop this repository's documentation site locally at `http://localhost:3000/`:
+
+```bash
+mise run dev
+```
+
+Build the static GitHub Pages output in `dist-site`:
 
 ```bash
 mise run build:pages
-# Equivalent explicit command after `mise run build`:
-# diffbook export --project . --out dist-site --base /diffbook/
 ```
 
-The Pages build reads this repository's checked-out `diffbook.yaml` and `docs/` only. It does not access the deployer's or a visitor's `~/.diffbook/registry.json`, and a static deployment is not a mutable multi-user catalog.
+The Pages build reads only this repository's `diffbook.yaml` and `docs/` directory. It does not read `~/.diffbook/registry.json`.
 
-See [the documentation book](docs/index.md), [configuration](docs/api/configuration.md), and [the architecture](docs/architecture.md).
+## Documentation
+
+- [Live documentation site](https://difflab-io.github.io/diffbook/)
+- [Documentation book source](docs/index.md)
+- [Configuration reference](docs/api/configuration.md)
+- [Software architecture](docs/architecture/index.md)
