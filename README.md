@@ -19,11 +19,11 @@ npx diffbook init --title "My Docs"
 npx diffbook dev
 ```
 
-Preview a production static build locally, or export it to a folder:
+Preview a production static build locally, or export it to `dist-site/` (override with `--out`, `--base`, or `--project`):
 
 ```bash
 npx diffbook preview
-npx diffbook export --project . --out dist-site --base /my-repo/
+npx diffbook export
 ```
 
 ### Install globally

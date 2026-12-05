@@ -31,9 +31,9 @@ export function createProgram(): Command {
   program.command('preview').option('-p, --port <port>', 'port', '4321').action(withErrors(previewBook));
   program
     .command('export')
-    .option('--project [dir]', 'project directory (default: cwd when flag is present)')
-    .requiredOption('-o, --out <dir>', 'output directory')
-    .requiredOption('-b, --base <path>', 'base path')
+    .option('--project [dir]', 'project directory', '.')
+    .option('-o, --out <dir>', 'output directory', 'dist-site')
+    .option('-b, --base <path>', 'base path', '/')
     .action(withErrors(exportBook));
   program.command('books').action(withErrors(listBooks));
   program
