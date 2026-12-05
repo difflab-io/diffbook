@@ -3,10 +3,10 @@ description: beautiful books and docs with md/mdx files
 docs: docs
 mode: book
 theme: default
-repo: https://github.com/cloudvoyant/diffbook
+repo: https://github.com/difflab-io/diffbook
 copyright:
-  text: "Copyright © 2025 Cloudvoyant"
-  url: https://github.com/cloudvoyant
+  text: "Copyright © 2025 Difflab"
+  url: https://github.com/difflab-io
 home:
   tagline: beautiful books and docs with md/mdx files
   actions:

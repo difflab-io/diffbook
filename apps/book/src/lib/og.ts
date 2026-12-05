@@ -134,7 +134,7 @@ async function fetchOgCard(url: string): Promise<OgCardData | null> {
     const response = await fetch(url, {
       headers: {
         // Some sites (incl. GitHub) return richer OG tags to a browser-like UA.
-        'user-agent': 'Mozilla/5.0 (compatible; diffbook-bookmark/1.0; +https://github.com/cloudvoyant/diffbook)',
+        'user-agent': 'Mozilla/5.0 (compatible; diffbook-bookmark/1.0; +https://github.com/difflab-io/diffbook)',
         accept: 'text/html,application/xhtml+xml',
       },
       signal: AbortSignal.timeout(OG_TIMEOUT_MS),

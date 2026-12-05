@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cloudvoyant/diffbook.git",
+    "url": "git+https://github.com/difflab-io/diffbook.git",
     "directory": "libs/diffbook-core"
   },
   "type": "module",

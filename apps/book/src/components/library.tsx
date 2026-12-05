@@ -41,7 +41,7 @@ export function Library({ books }: { books: RegisteredBook[] }) {
       </main>
 
       <footer className="mt-auto px-4 pb-6 pt-12 text-center text-xs text-muted-foreground">
-        <p>Copyright © 2025 Cloudvoyant</p>
+        <p>Copyright © 2025 Difflab</p>
       </footer>
     </div>
   );
