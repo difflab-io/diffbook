@@ -1,5 +1,11 @@
 # Diffbook
 
+[![npm version](https://img.shields.io/npm/v/diffbook)](https://www.npmjs.com/package/diffbook)
+[![GitHub release](https://img.shields.io/github/v/release/difflab-io/diffbook)](https://github.com/difflab-io/diffbook/releases)
+[![CI](https://github.com/difflab-io/diffbook/actions/workflows/on-merge.yml/badge.svg)](https://github.com/difflab-io/diffbook/actions/workflows/on-merge.yml)
+[![Docs](https://img.shields.io/badge/docs-difflab--io.github.io-blue)](https://difflab-io.github.io/diffbook/)
+[![License: MIT](https://img.shields.io/github/license/difflab-io/diffbook)](https://github.com/difflab-io/diffbook)
+
 Diffbook serves documentation books from local Markdown and MDX files. A descriptor registry at `~/.diffbook/registry.json` remembers known books without copying their files. Read the live documentation at [difflab-io.github.io/diffbook](https://difflab-io.github.io/diffbook/).
 
 ## Install
