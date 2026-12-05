@@ -10,7 +10,9 @@ Diffbook turns Markdown and MDX files into documentation sites and books. Read t
 
 ## Getting started
 
-Initialize a book and start the local development server with `npx`:
+### Run with npx
+
+Initialize a book and start the local development server:
 
 ```bash
 npx diffbook init --title "My Docs"
@@ -24,11 +26,15 @@ npx diffbook preview
 npx diffbook export --project . --out dist-site --base /my-repo/
 ```
 
-To use the `diffbook` command directly without `npx`, install it globally:
+### Install globally
+
+To run `diffbook` without `npx`, install the package globally:
 
 ```bash
 npm install -g diffbook
 ```
+
+### Install the agent skill
 
 Install the Diffbook agent skill globally with [`npx skills`](https://skills.sh/):
 
@@ -71,51 +77,10 @@ repo: https://github.com/example/handbook
 
 `mode: docs` renders the documentation home page. `mode: book` renders the book landing page.
 
-## Repository layout
-
-```text
-diffbook/
-├── apps/
-│   ├── book/            TanStack Start documentation and book reader (`diffbook-app`)
-│   └── diffbook/        Commander CLI runtime (`diffbook`)
-├── libs/
-│   ├── diffbook-core/   Book config, search, and Markdown/MDX rendering (`diffbook-core`)
-│   └── ui/              Private UI components built on `@cloudvoyant/helical-ui` (`@diffbook/ui`)
-├── e2e/
-│   └── book/            Playwright browser end-to-end suite
-├── docs/                Diffbook documentation book published to GitHub Pages
-└── skills/              Agent skills for authoring and managing Diffbook sites
-```
-
-## Development
-
-Install [Mise](https://mise.jdx.dev), then run workspace tasks from the repository root:
-
-```bash
-mise install
-mise run install
-mise run build
-mise run lint
-mise run test
-mise run e2e:smoke
-mise run e2e
-```
-
-Develop this repository's documentation site locally at `http://localhost:3000/`:
-
-```bash
-mise run dev
-```
-
-Build the static GitHub Pages output in `dist-site`:
-
-```bash
-mise run build:pages
-```
-
 ## Documentation
 
 - [Live documentation site](https://difflab-io.github.io/diffbook/)
-- [Documentation book source](docs/index.md)
+- [Getting started](docs/getting-started.md)
 - [Configuration reference](docs/api/configuration.md)
+- [Development guide](docs/development-guide.md)
 - [Software architecture](docs/architecture/index.md)
