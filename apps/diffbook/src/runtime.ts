@@ -66,7 +66,7 @@ export async function initBook(options: InitOptions): Promise<void> {
   const root = process.cwd();
   const title = options.title ?? path.basename(root);
   await mkdir(path.join(root, 'docs'), { recursive: true });
-  await writeFile(path.join(root, 'diffbook.yaml'), `title: ${title}\ndocs: docs\nmode: docs\ntheme: default\n`, {
+  await writeFile(path.join(root, 'diffbook.yaml'), `title: ${title}\ndocs: docs\nmode: docs\ntheme: helical-ui\n`, {
     flag: 'wx',
   });
   await writeFile(path.join(root, 'docs', 'index.md'), `# ${title}\n`, { flag: 'wx' });

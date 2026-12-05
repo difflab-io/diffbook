@@ -99,9 +99,9 @@ export function BookNavbar({
 
           <a href={homeLink} className="flex min-w-0 items-center gap-2 font-semibold">
             {logo ? (
-              <img src={logo} alt={title} className="h-7 w-auto shrink-0" />
+              <img src={logo} alt={title} className="h-5 w-auto shrink-0" />
             ) : (
-              <DiffbookMark className="h-7 w-7 shrink-0 text-primary" />
+              <DiffbookMark className="h-5 w-5 shrink-0 text-primary" />
             )}
             <span className="truncate">{title}</span>
             {badge && (

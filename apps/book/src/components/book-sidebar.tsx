@@ -237,7 +237,7 @@ export function BookSidebar({
         {mobile && (
           <SidebarHeader className="flex h-14 flex-row items-center justify-between border-b px-4 py-0">
             <a href={homeLink} className="flex min-w-0 items-center gap-2 font-semibold" onClick={closeDrawer}>
-              <DiffbookMark className="h-6 w-6 shrink-0 text-primary" />
+              <DiffbookMark className="h-5 w-5 shrink-0 text-primary" />
               <DialogTitle className="truncate text-sm font-semibold">{title ?? 'Navigation'}</DialogTitle>
             </a>
             <DialogDismiss

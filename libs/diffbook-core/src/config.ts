@@ -35,6 +35,6 @@ export async function loadBookConfig(root: string): Promise<BookConfig> {
     title: typeof input.title === 'string' ? input.title : path.basename(resolvedRoot),
     docs,
     mode,
-    theme: typeof input.theme === 'string' ? input.theme : 'default',
+    theme: typeof input.theme === 'string' ? input.theme : 'helical-ui',
   };
 }
