@@ -1,11 +1,17 @@
 {
   "name": "diffbook",
   "version": "0.10.3",
+  "private": false,
   "description": "diffbook command-line interface",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloudvoyant/diffbook.git",
+    "directory": "apps/diffbook"
+  },
   "type": "module",
   "bin": {
-    "diffbook": "./dist/bin.js"
+    "diffbook": "dist/bin.js"
   },
   "files": [
     "dist",

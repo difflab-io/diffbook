@@ -1,8 +1,14 @@
 {
   "name": "diffbook-core",
   "version": "0.10.3",
+  "private": false,
   "description": "Core configuration, registry, and book content management for Diffbook",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloudvoyant/diffbook.git",
+    "directory": "libs/diffbook-core"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
