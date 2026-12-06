@@ -1,15 +1,15 @@
 name: Deploy Pages
 
 on:
+  workflow_run:
+    workflows: ['On Merge']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - 'docs/**'
-      - 'apps/**'
-      - 'libs/**'
       - 'diffbook.yaml'
-      - 'mise.toml'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -22,22 +22,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Build & upload site
-        uses: ./.github/actions/build-site
-
   deploy:
-    needs: build
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.diffbook.outputs.page-url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Build and deploy Diffbook site
+        id: diffbook
+        uses: ./
