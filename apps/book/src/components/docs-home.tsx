@@ -121,6 +121,7 @@ export function DocsHome({ config, tree, links, currentPath, headings = [], chil
         <BookNavbar
           className="db-docs-navbar"
           title={config.title}
+          logo={config.logo}
           nav={(config.nav ?? []).map((item) => ({ ...item, link: links.configured(item.link) }))}
           showMenu
           sidebarCollapsed={sidebarCollapsed}
