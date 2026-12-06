@@ -7,26 +7,6 @@ const ISLAND_LOADERS: Record<string, () => Promise<{ default: ComponentType<any>
     const { Chart } = await import('@cloudvoyant/helical-react/chart');
     return { default: Chart };
   },
-  Manim: async () => {
-    const { Manim } = await import('@cloudvoyant/helical-react/manim');
-    function DiffbookManim(props: { scene: string; width?: number; height?: number; caption?: string }) {
-      return createElement(Manim, {
-        width: props.width,
-        height: props.height,
-        caption: props.caption,
-        build: async (_manim, scene) => {
-          const registry = window.__DIFFBOOK_MANIM_SCENES__;
-          const loader = registry?.[props.scene];
-          if (!loader) {
-            throw new Error(`Animation "${props.scene}" not found in scene registry.`);
-          }
-          const mod = (await loader()) as { default: (scene: unknown) => Promise<void> | void };
-          await mod.default(scene);
-        },
-      });
-    }
-    return { default: DiffbookManim };
-  },
   Quiz: async () => {
     const { Quiz } = await import('@cloudvoyant/helical-react');
     return { default: Quiz };

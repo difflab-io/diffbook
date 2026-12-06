@@ -54,7 +54,6 @@
     "h3-v2": "npm:h3@2.0.1-rc.20",
     "katex": "^0.16.11",
     "lucide-react": "^0.577.0",
-    "manim-web": "^0.3.24",
     "mermaid": "^11.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
