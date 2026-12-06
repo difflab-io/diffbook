@@ -66,6 +66,7 @@ export function BookHome({ config, tree, links, catalogHome }: BookHomeProps) {
     <div className="flex min-h-screen flex-col">
       <BookNavbar
         title={config.title}
+        logo={config.logo}
         nav={(config.nav ?? []).map((item) => ({ ...item, link: links.configured(item.link) }))}
         showMenu={false}
         homeLink={catalogHome ?? links.home}

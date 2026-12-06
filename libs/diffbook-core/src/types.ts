@@ -19,6 +19,8 @@ export interface DiffbookRegistry {
 export interface BookConfig {
   title: string;
   description?: string;
+  logo?: string;
+  favicon?: string;
   docs: string;
   mode: BookMode;
   theme: string;

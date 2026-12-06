@@ -25,6 +25,8 @@ home:
 | --- | --- | --- |
 | `title` | project directory name | Display name for the book. |
 | `description` | none | Book summary. |
+| `logo` | none | Navbar logo image URL or repo-relative asset path. |
+| `favicon` | none | Browser favicon URL or repo-relative asset path. |
 | `docs` | `./docs` | Relative content directory; it must remain inside the book root. |
 | `mode` | `docs` | Homepage composition: `docs` or `book`. |
 | `theme` | `default` | Initial theme. |

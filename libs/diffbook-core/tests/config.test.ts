@@ -23,3 +23,21 @@ it('applies docs defaults and accepts explicit book-mode overrides', async () =>
     theme: 'graphite',
   });
 });
+
+it('inlines local logo, favicon, and home.cover assets and rejects traversal', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'diffbook-assets-'));
+  await mkdir(path.join(root, 'docs', 'assets'), { recursive: true });
+  await writeFile(path.join(root, 'docs', 'assets', 'logo.svg'), '<svg></svg>');
+  await writeFile(
+    path.join(root, 'diffbook.yaml'),
+    'title: Branded\nlogo: docs/assets/logo.svg\nfavicon: https://example.com/icon.svg\nhome:\n  cover: docs/assets/logo.svg\n',
+  );
+
+  const cfg = await loadBookConfig(root);
+  expect(cfg.logo).toBe(`data:image/svg+xml;base64,${Buffer.from('<svg></svg>').toString('base64')}`);
+  expect(cfg.favicon).toBe('https://example.com/icon.svg');
+  expect(cfg.home?.cover).toBe(cfg.logo);
+
+  await writeFile(path.join(root, 'diffbook.yaml'), 'title: Bad\nlogo: ../secret.svg\n');
+  await expect(loadBookConfig(root)).rejects.toThrow('logo must stay within the book root');
+});

@@ -15,6 +15,18 @@ export const Route = createFileRoute('/$')({
     if (!rendered) throw notFound();
     return { book, tree, rendered };
   },
+  head: ({ loaderData }) => {
+    const config = loaderData?.book.config;
+    const pageTitle = loaderData?.rendered?.page.title;
+    if (!config) return {};
+    return {
+      meta: [
+        { title: pageTitle ? `${pageTitle} | ${config.title}` : config.title },
+        ...(config.description ? [{ name: 'description', content: config.description }] : []),
+      ],
+      links: config.favicon ? [{ rel: 'icon', href: config.favicon }] : [],
+    };
+  },
   component: ProjectBookPage,
 });
 

@@ -19,6 +19,17 @@ export const Route = createFileRoute('/')({
     ]);
     return { book, tree, rendered };
   },
+  head: ({ loaderData }) => {
+    const config = loaderData && 'book' in loaderData ? loaderData.book?.config : undefined;
+    if (!config) return {};
+    return {
+      meta: [
+        { title: config.title },
+        ...(config.description ? [{ name: 'description', content: config.description }] : []),
+      ],
+      links: config.favicon ? [{ rel: 'icon', href: config.favicon }] : [],
+    };
+  },
   component: HomeComponent,
 });
 
