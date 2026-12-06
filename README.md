@@ -6,25 +6,11 @@
 [![Docs](https://img.shields.io/badge/docs-difflab--io.github.io-blue)](https://difflab-io.github.io/diffbook/)
 [![License: Apache-2.0](https://img.shields.io/github/license/difflab-io/diffbook)](LICENSE)
 
-Diffbook turns Markdown and MDX files into documentation sites and books. Read the live documentation at [difflab-io.github.io/diffbook](https://difflab-io.github.io/diffbook/).
+Diffbook turns your in-repo docs into mdBook style static docs. Diffbook supports markdown and MDX, rich-text components, search and extensive theming, and more.
+
+Learn more at our docs/demo: [difflab-io.github.io/diffbook](https://difflab-io.github.io/diffbook/).
 
 ## Getting started
-
-### Run with npx
-
-Initialize a book and start the local development server:
-
-```bash
-npx diffbook init --title "My Docs"
-npx diffbook dev
-```
-
-Preview a production static build locally, or export it to `dist-site/` (override with `--out`, `--base`, or `--project`):
-
-```bash
-npx diffbook preview
-npx diffbook export
-```
 
 ### Install globally
 
@@ -34,12 +20,23 @@ To run `diffbook` without `npx`, install the package globally:
 npm install -g diffbook
 ```
 
-### Install the agent skill
+### Or run with npx
 
-Install the Diffbook agent skill globally with [`npx skills`](https://skills.sh/):
+Initialize a book and start the local development server:
 
 ```bash
-npx skills add difflab-io/diffbook --skill diffbook --global
+npx diffbook init --title "My Docs"
+npx diffbook dev
+```
+
+By default diffbook treats your repo's docs dir as your documentation. But this can be overridden in your `diffbook.yaml` config.
+
+### Install the agent skill
+
+If you want your agent to handle installation, publishing, customization, etc. for you, install the Diffbook agent skill globally with [`npx skills`](https://skills.sh/):
+
+```bash
+npx skills add difflab-io/diffbook
 ```
 
 ### Publish to GitHub Pages
@@ -68,6 +65,17 @@ jobs:
 ```
 
 In your repository settings under **Pages**, set the source to **GitHub Actions**.
+
+## Publish Elsewhere
+
+Preview a production static build locally, or export it to `dist-site/` (override with `--out`, `--base`, or `--project`):
+
+```bash
+npx diffbook preview
+npx diffbook export
+```
+
+Diffbook sites are static html/js bundles. So you can publish them anywhere/everywhere.
 
 ## Book configuration
 
