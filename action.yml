@@ -40,7 +40,7 @@ outputs:
     value: ${{ inputs.out }}
   page-url:
     description: Deployed GitHub Pages URL (when deploy is true)
-    value: ${{ steps.deployment.outputs.page_url }}
+    value: ${{ steps.deployment-1.outputs.page_url || steps.deployment-2.outputs.page_url || steps.deployment-3.outputs.page_url }}
 
 runs:
   using: composite
@@ -68,7 +68,34 @@ runs:
       with:
         path: ${{ inputs.out }}
 
-    - name: Deploy to GitHub Pages
-      id: deployment
+    - name: Wait for Pages artifact propagation
       if: inputs.deploy == 'true'
+      shell: bash
+      run: sleep 5
+
+    - name: Deploy to GitHub Pages (attempt 1)
+      id: deployment-1
+      if: inputs.deploy == 'true'
+      continue-on-error: true
+      uses: actions/deploy-pages@v4
+
+    - name: Wait before retrying Pages deployment (attempt 2)
+      if: inputs.deploy == 'true' && steps.deployment-1.outcome == 'failure'
+      shell: bash
+      run: sleep 10
+
+    - name: Deploy to GitHub Pages (attempt 2)
+      id: deployment-2
+      if: inputs.deploy == 'true' && steps.deployment-1.outcome == 'failure'
+      continue-on-error: true
+      uses: actions/deploy-pages@v4
+
+    - name: Wait before retrying Pages deployment (attempt 3)
+      if: inputs.deploy == 'true' && steps.deployment-1.outcome == 'failure' && steps.deployment-2.outcome == 'failure'
+      shell: bash
+      run: sleep 20
+
+    - name: Deploy to GitHub Pages (attempt 3)
+      id: deployment-3
+      if: inputs.deploy == 'true' && steps.deployment-1.outcome == 'failure' && steps.deployment-2.outcome == 'failure'
       uses: actions/deploy-pages@v4
