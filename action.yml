@@ -1,0 +1,74 @@
+name: Deploy Diffbook to GitHub Pages
+description: Export a Diffbook documentation site and deploy it to GitHub Pages.
+branding:
+  icon: book-open
+  color: blue
+
+inputs:
+  project:
+    description: Path to the Diffbook project directory containing diffbook.yaml or docs/
+    required: false
+    default: '.'
+  base:
+    description: Base URL path (defaults to /<repo-name>/)
+    required: false
+    default: ''
+  out:
+    description: Output directory for the exported static site
+    required: false
+    default: 'dist-site'
+  version:
+    description: Diffbook npm package version or dist-tag to run
+    required: false
+    default: 'latest'
+  node-version:
+    description: Node.js version to install
+    required: false
+    default: '24'
+  upload-artifact:
+    description: Upload the exported directory as a GitHub Pages artifact
+    required: false
+    default: 'true'
+  deploy:
+    description: Deploy the uploaded artifact to GitHub Pages (requires environment github-pages)
+    required: false
+    default: 'true'
+
+outputs:
+  out:
+    description: Path to the exported static site directory
+    value: ${{ inputs.out }}
+  page-url:
+    description: Deployed GitHub Pages URL (when deploy is true)
+    value: ${{ steps.deployment.outputs.page_url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Export Diffbook static site
+      shell: bash
+      env:
+        INPUT_PROJECT: ${{ inputs.project }}
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_OUT: ${{ inputs.out }}
+        INPUT_VERSION: ${{ inputs.version }}
+        REPO_NAME: ${{ github.event.repository.name }}
+      run: |
+        BASE="${INPUT_BASE:-/${REPO_NAME}/}"
+        npx --yes "diffbook@${INPUT_VERSION}" export --project "${INPUT_PROJECT}" --out "${INPUT_OUT}" --base "${BASE}"
+
+    - name: Upload Pages artifact
+      if: inputs.upload-artifact == 'true' || inputs.deploy == 'true'
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ${{ inputs.out }}
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      if: inputs.deploy == 'true'
+      uses: actions/deploy-pages@v4

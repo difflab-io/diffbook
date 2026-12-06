@@ -1,10 +1,9 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { diffbookHome, loadBookConfig } from 'diffbook-core';
+import { resolveAppBin } from './app-root.js';
 import { runExport } from './exporter.js';
 import { openBrowser, waitForServer } from './ui-server.js';
 
@@ -27,13 +26,7 @@ export async function findFreePort(start: number, host = '127.0.0.1'): Promise<n
 }
 
 function staticServer(): string {
-  const candidates = [
-    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../apps/book/bin/serve-static.mjs'),
-    path.resolve(process.cwd(), 'apps/book/bin/serve-static.mjs'),
-  ];
-  const server = candidates.find(existsSync);
-  if (!server) throw new Error('Diffbook static server is unavailable');
-  return server;
+  return resolveAppBin('serve-static.mjs');
 }
 
 export async function runPreview(options: PreviewOptions): Promise<void> {

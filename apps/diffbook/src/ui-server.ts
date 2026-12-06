@@ -5,8 +5,8 @@ import http from 'node:http';
 import { createRequire } from 'node:module';
 import { platform } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { diffbookHome } from 'diffbook-core';
+import { resolveAppRoot } from './app-root.js';
 
 export interface UiState {
   pid: number;
@@ -78,7 +78,7 @@ export function waitForServer(url: string, timeoutMs = 30_000): Promise<boolean>
 }
 
 export async function startUi(port = 4321): Promise<UiState> {
-  const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../apps/book');
+  const appRoot = resolveAppRoot();
   const vite = path.join(
     path.dirname(createRequire(path.join(appRoot, 'package.json')).resolve('vite/package.json')),
     'bin/vite.js',

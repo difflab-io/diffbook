@@ -10,6 +10,8 @@ workspace:
     tasks: mise
     infra: none
     versioning: svu
+  release:
+    floating_major_tags: true
   projects:
     - name: diffbook
       template: cloudvoyant/premise-bun:premise-commander-cli

@@ -38,8 +38,7 @@ export function BookDocument({ config, tree, pages, links, page, html, toc, cata
       {/* key by slug so this remounts on client-side navigation between
           documents (same route → React would otherwise reuse the instance and
           its empty-deps effect would never re-run, leaving the new page's
-          islands stuck on their loading skeleton). Remounting re-sets the Manim
-          scenes global before re-dispatching the hydration event. */}
+          islands stuck on their loading skeleton). */}
       <MdxIslands key={page.slug} />
     </DocsHome>
   );

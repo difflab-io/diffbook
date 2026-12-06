@@ -1,0 +1,79 @@
+name: Deploy Diffbook to GitHub Pages
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Path to the Diffbook project directory containing diffbook.yaml
+        required: false
+        type: string
+        default: '.'
+      base:
+        description: Base URL path (defaults to /<repo-name>/)
+        required: false
+        type: string
+        default: ''
+      out:
+        description: Output directory for the exported static site
+        required: false
+        type: string
+        default: 'dist-site'
+      version:
+        description: Diffbook npm package version or dist-tag to run
+        required: false
+        type: string
+        default: 'latest'
+      node-version:
+        description: Node.js version to install
+        required: false
+        type: string
+        default: '24'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Export Diffbook static site
+        shell: bash
+        env:
+          INPUT_PROJECT: ${{ inputs.project }}
+          INPUT_BASE: ${{ inputs.base }}
+          INPUT_OUT: ${{ inputs.out }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          BASE="${INPUT_BASE:-/${REPO_NAME}/}"
+          npx --yes "diffbook@${INPUT_VERSION}" export --project "${INPUT_PROJECT}" --out "${INPUT_OUT}" --base "${BASE}"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ inputs.out }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

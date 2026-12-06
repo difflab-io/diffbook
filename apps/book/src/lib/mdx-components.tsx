@@ -47,26 +47,6 @@ function Chart(props: Record<string, unknown>) {
   );
 }
 
-function Manim(props: { scene: string; width?: number; height?: number; caption?: string }) {
-  const width = props.width ?? 800;
-  const height = props.height ?? 450;
-  return (
-    <Island name="Manim" props={props}>
-      <figure className="my-4">
-        <div
-          className="flex w-full items-center justify-center rounded-lg border bg-muted/40 text-sm text-muted-foreground"
-          style={{ aspectRatio: `${width} / ${height}` }}
-        >
-          Loading animation…
-        </div>
-        {props.caption ? (
-          <figcaption className="mt-2 text-center text-sm text-muted-foreground">{props.caption}</figcaption>
-        ) : null}
-      </figure>
-    </Island>
-  );
-}
-
 function YoutubeVideo(props: {
   id?: string;
   url?: string;
@@ -148,7 +128,6 @@ export const mdxComponents = {
   CodeBlockCopy,
   Figure,
   LanguageTabsCodeBlock,
-  Manim,
   Mermaid,
   MultiFileCodeBlock,
   MultipleChoiceQuestion,

@@ -37,7 +37,6 @@ MDX pages unlock a library of purpose-built components — all available without
 | `Bookmark` | Content | Rich link-preview cards |
 | `Mermaid` | Diagrams | Diagram component (alternative to fenced block) |
 | `YoutubeVideo` | Media | Lazy-loaded embeds with chapter markers |
-| `Manim` | Media | Interactive mathematical animations |
 | `Chart` | Data | Line, area, bar, and pie visualizations |
 | `Quiz` | Assessment | Multi-question self-graded quiz |
 | `SingleChoiceQuestion` | Assessment | Single-select question |

@@ -60,6 +60,9 @@ bun -e '
   if (pkg.dependencies?.["diffbook-core"] === "workspace:*") {
     pkg.dependencies["diffbook-core"] = process.argv[1];
   }
+  if (pkg.dependencies?.["diffbook-app"] === "workspace:*") {
+    pkg.dependencies["diffbook-app"] = process.argv[1];
+  }
   fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
 ' "$version"
 if npm view "diffbook@$version" version >/dev/null 2>&1; then
@@ -104,6 +107,9 @@ bun -e '
   pkg.version = process.argv[1];
   if (pkg.dependencies?.["diffbook-core"] === "workspace:*") {
     pkg.dependencies["diffbook-core"] = process.argv[1];
+  }
+  if (pkg.dependencies?.["diffbook-app"] === "workspace:*") {
+    pkg.dependencies["diffbook-app"] = process.argv[1];
   }
   fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
 ' "$version"

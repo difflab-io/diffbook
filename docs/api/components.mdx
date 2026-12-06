@@ -323,46 +323,6 @@ Math delimiters inside fenced code blocks are left as literal text.
 | `unit` | `string` | Unit label (numeric type) |
 | `explanation` | `string` | Shown after answering |
 
-## Animations
-
-### Manim
-
-**MDX only**
-
-Place scene files in `.diffbook/assets/`, `<docs>/.assets/`, or `<docs>/_animations/`. The filename (without extension) becomes the `scene` prop value. Each file must export a default function that receives a Manim `Scene` and returns it.
-
-**Scene file** — `.diffbook/assets/square-to-circle.ts`:
-
-```ts
-import { Circle, Create, ReplacementTransform, Square, type Scene } from 'manim-web';
-
-export default async function squareToCircle(scene: Scene): Promise<void> {
-  const square = new Square({ sideLength: 2, color: '#58c4dc' });
-  await scene.play(new Create(square));
-
-  const circle = new Circle({ radius: 1.2, color: '#f97316' });
-  await scene.play(new ReplacementTransform(square, circle));
-}
-```
-
-**MDX usage:**
-
-```mdx
-<Manim
-  scene="square-to-circle"
-  width={640}
-  height={360}
-  caption="A square morphs into a circle."
-/>
-```
-
-| Prop | Type | Description |
-|------|------|-------------|
-| `scene` | `string` | Scene filename without extension |
-| `width` | `number` | Player width in pixels |
-| `height` | `number` | Player height in pixels |
-| `caption` | `string` | Optional caption |
-
 ---
 
 All props must be JSON-serializable. Components work in project, catalog, preview, and static export modes.

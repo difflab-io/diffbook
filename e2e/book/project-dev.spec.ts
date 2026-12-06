@@ -215,19 +215,8 @@ test.describe('given a running dev server for the diffbook repository docs', () 
         expect(await noticeBorder(label)).not.toBe(infoBorder);
       }
 
-      // Assert (Interactive islands: YouTube timestamps + Manim canvas)
+      // Assert (Interactive islands: YouTube timestamps)
       await expect(page.getByText('Timestamps')).toBeVisible();
-      await expect
-        .poll(() =>
-          page.evaluate(() =>
-            Object.keys(
-              (window as unknown as { __DIFFBOOK_MANIM_SCENES__?: Record<string, unknown> })
-                .__DIFFBOOK_MANIM_SCENES__ ?? {},
-            ),
-          ),
-        )
-        .toContain('square-to-circle');
-      await expect(page.locator('[data-diffbook-island="Manim"] canvas')).toHaveCount(1, { timeout: 30_000 });
       expect(bookCtx.consoleErrors).toEqual([]);
       await bookCtx.captureScreenshot('components-demo', true);
     });
