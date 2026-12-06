@@ -19,8 +19,6 @@ jobs:
   release:
     name: Validate and publish
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.plan.outputs.version }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -87,5 +85,3 @@ jobs:
       - name: Build and deploy Diffbook site
         id: diffbook
         uses: ./
-        with:
-          version: ${{ needs.release.outputs.version || 'latest' }}
