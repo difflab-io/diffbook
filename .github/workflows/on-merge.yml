@@ -8,6 +8,7 @@ name: On Merge
 
 permissions:
   contents: write
+  pages: write
   id-token: write
 
 concurrency:
@@ -35,3 +36,18 @@ jobs:
           flow: on-merge
           release: auto
           install-premise: build
+
+  deploy-pages:
+    name: Deploy Pages
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.diffbook.outputs.page-url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build and deploy Diffbook site
+        id: diffbook
+        uses: ./
