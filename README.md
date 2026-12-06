@@ -64,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: diffbook
-        uses: difflab-io/diffbook@main
+        uses: difflab-io/diffbook@v0
 ```
 
 In your repository settings under **Pages**, set the source to **GitHub Actions**.
