@@ -23,6 +23,18 @@ export const Route = createFileRoute('/$bookSlug/')({
     if (book.unavailable) return { kind: 'home' as const, book, tree: [] };
     return { kind: 'home' as const, book, tree: await getTree({ data: { bookSlug: params.bookSlug } }) };
   },
+  head: ({ loaderData }) => {
+    const config = loaderData?.book.config;
+    if (!config) return {};
+    const pageTitle = loaderData.kind === 'document' ? loaderData.rendered.page.title : undefined;
+    return {
+      meta: [
+        { title: pageTitle ? `${pageTitle} | ${config.title}` : config.title },
+        ...(config.description ? [{ name: 'description', content: config.description }] : []),
+      ],
+      links: config.favicon ? [{ rel: 'icon', href: config.favicon }] : [],
+    };
+  },
   component: RegisteredBookHome,
 });
 
