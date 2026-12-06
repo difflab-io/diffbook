@@ -119,28 +119,103 @@ async function hydrateCodeBlocks(root: HTMLElement, isCancelled: () => boolean, 
   }
 }
 
-const MERMAID_VARS_DARK = {
-  primaryColor: '#2d2d2d',
+const MERMAID_FALLBACK_DARK = {
+  primaryColor: '#1e2438',
   primaryTextColor: '#f5f5f5',
-  primaryBorderColor: '#555555',
-  lineColor: '#aaaaaa',
-  secondaryColor: '#1a1a1a',
-  tertiaryColor: '#3a3a3a',
-  background: '#1e1e1e',
-  mainBkg: '#2d2d2d',
-  nodeBorder: '#555555',
+  primaryBorderColor: '#6366f1',
+  lineColor: '#94a3b8',
+  secondaryColor: '#161b2e',
+  tertiaryColor: '#252c44',
+  background: '#0f1322',
+  mainBkg: '#1e2438',
+  nodeBorder: '#6366f1',
+  clusterBkg: '#161b2e',
+  clusterBorder: '#334155',
+  edgeLabelBackground: '#0f1322',
+  textColor: '#f5f5f5',
 };
-const MERMAID_VARS_LIGHT = {
-  primaryColor: '#f4f4f4',
-  primaryTextColor: '#111111',
-  primaryBorderColor: '#cccccc',
-  lineColor: '#777777',
-  secondaryColor: '#eeeeee',
+const MERMAID_FALLBACK_LIGHT = {
+  primaryColor: '#f4f5f9',
+  primaryTextColor: '#111827',
+  primaryBorderColor: '#4f46e5',
+  lineColor: '#64748b',
+  secondaryColor: '#eef0f6',
   tertiaryColor: '#ffffff',
   background: '#ffffff',
-  mainBkg: '#f4f4f4',
-  nodeBorder: '#cccccc',
+  mainBkg: '#f4f5f9',
+  nodeBorder: '#4f46e5',
+  clusterBkg: '#f8fafc',
+  clusterBorder: '#cbd5e1',
+  edgeLabelBackground: '#ffffff',
+  textColor: '#111827',
 };
+
+/** Resolve an active CSS color token (including oklch) into a #rrggbb hex string
+ *  that Mermaid's theme engine can parse and shade without falling back to brown/gray. */
+function resolveCssTokenHex(varName: string, fallback: string): string {
+  try {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    if (!raw) return fallback;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return fallback;
+    ctx.fillStyle = raw;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    if (a === 0) return fallback;
+    return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+  } catch {
+    return fallback;
+  }
+}
+
+function resolveMermaidThemeVariables(dark: boolean): Record<string, string> {
+  const fb = dark ? MERMAID_FALLBACK_DARK : MERMAID_FALLBACK_LIGHT;
+  const background = resolveCssTokenHex('--background', fb.background);
+  const card = resolveCssTokenHex('--card', fb.mainBkg);
+  const secondary = resolveCssTokenHex('--secondary', fb.secondaryColor);
+  const muted = resolveCssTokenHex('--muted', fb.clusterBkg);
+  const foreground = resolveCssTokenHex('--foreground', fb.primaryTextColor);
+  const mutedForeground = resolveCssTokenHex('--muted-foreground', fb.lineColor);
+  const primary = resolveCssTokenHex('--primary', fb.primaryBorderColor);
+  const border = resolveCssTokenHex('--border', fb.clusterBorder);
+
+  return {
+    darkMode: String(dark),
+    background,
+    mainBkg: card,
+    primaryColor: card,
+    primaryTextColor: foreground,
+    primaryBorderColor: primary,
+    nodeBorder: primary,
+    lineColor: mutedForeground,
+    secondaryColor: secondary,
+    secondaryTextColor: foreground,
+    secondaryBorderColor: border,
+    tertiaryColor: muted,
+    tertiaryTextColor: foreground,
+    tertiaryBorderColor: border,
+    clusterBkg: muted,
+    clusterBorder: border,
+    edgeLabelBackground: background,
+    textColor: foreground,
+    titleColor: foreground,
+    actorBkg: card,
+    actorBorder: primary,
+    actorTextColor: foreground,
+    actorLineColor: border,
+    signalColor: mutedForeground,
+    signalTextColor: foreground,
+    labelBoxBkgColor: card,
+    labelBoxBorderColor: border,
+    labelTextColor: foreground,
+    noteBkgColor: secondary,
+    noteBorderColor: border,
+    noteTextColor: foreground,
+  };
+}
 
 let mermaidSeq = 0;
 
@@ -185,8 +260,8 @@ async function renderMermaid(root: HTMLElement, dark: boolean, isCancelled: () =
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'loose',
-    theme: dark ? 'dark' : 'default',
-    themeVariables: dark ? MERMAID_VARS_DARK : MERMAID_VARS_LIGHT,
+    theme: 'base',
+    themeVariables: resolveMermaidThemeVariables(dark),
   });
 
   for (const t of targets) {
