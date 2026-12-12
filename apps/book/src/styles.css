@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 @source '../../../libs/ui/src';
+@source '../vendor/ui';
+@source '../node_modules/@cloudvoyant/helical-svelte/dist/**/*.svelte';
+@source '../node_modules/@cloudvoyant/helical-ui/dist/index.js';
+@source '../../../node_modules/@cloudvoyant/helical-svelte/dist/**/*.svelte';
+@source '../../../node_modules/@cloudvoyant/helical-ui/dist/index.js';
 @plugin '@tailwindcss/typography';
 @import 'tw-animate-css';
 @import 'katex/dist/katex.min.css';

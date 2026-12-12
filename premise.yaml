@@ -19,7 +19,7 @@ workspace:
       answers:
         name: diffbook
     - name: book
-      template: cloudvoyant/premise-bun:premise-tanstack-start-app
+      template: cloudvoyant/premise-bun:premise-sveltekit-app
       path: apps/book
       answers:
         name: book

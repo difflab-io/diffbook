@@ -36,13 +36,13 @@ run = "bun run lint:fix"
 description = "Format diffbook-app files"
 depends = ["install"]
 dir = "{{ config_root }}/../.."
-run = 'bunx prettier --write "apps/book/{src,tests}/**/*.{ts,tsx}"'
+run = 'bunx prettier --plugin=prettier-plugin-svelte --write "apps/book/{src,tests}/**/*.{ts,svelte}"'
 
 [tasks."format:check"]
 description = "Check formatting for diffbook-app"
 depends = ["install"]
 dir = "{{ config_root }}/../.."
-run = 'bunx prettier --check "apps/book/{src,tests}/**/*.{ts,tsx}"'
+run = 'bunx prettier --plugin=prettier-plugin-svelte --check "apps/book/{src,tests}/**/*.{ts,svelte}"'
 
 [tasks."publish:rc"]
 description = "Publish a release candidate of diffbook-app to npm"
