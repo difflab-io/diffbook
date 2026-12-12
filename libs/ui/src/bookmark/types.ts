@@ -10,5 +10,5 @@ export interface OgCardData {
 export interface BookmarkProps {
   url: string;
   card?: OgCardData;
-  className?: string;
+  class?: string;
 }

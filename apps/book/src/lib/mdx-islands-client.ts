@@ -1,106 +1,78 @@
-import { createElement, type ComponentType } from 'react';
+import type { Component } from 'svelte';
 import { hydrateIslands, type IslandRegistry } from './island';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const ISLAND_LOADERS: Record<string, () => Promise<{ default: ComponentType<any> }>> = {
+const ISLAND_LOADERS: Record<string, () => Promise<{ default: Component<any> }>> = {
   Chart: async () => {
-    const { Chart } = await import('@cloudvoyant/helical-react/chart');
+    const { Chart } = await import('@cloudvoyant/helical-svelte/chart');
     return { default: Chart };
   },
   Quiz: async () => {
-    const { Quiz } = await import('@cloudvoyant/helical-react');
+    const { Quiz } = await import('@cloudvoyant/helical-svelte');
     return { default: Quiz };
   },
   SingleChoiceQuestion: async () => {
-    const { SingleChoiceQuestion } = await import('@cloudvoyant/helical-react');
+    const { SingleChoiceQuestion } = await import('@cloudvoyant/helical-svelte');
     return { default: SingleChoiceQuestion };
   },
   MultipleChoiceQuestion: async () => {
-    const { MultipleChoiceQuestion } = await import('@cloudvoyant/helical-react');
+    const { MultipleChoiceQuestion } = await import('@cloudvoyant/helical-svelte');
     return { default: MultipleChoiceQuestion };
   },
   NumericQuestion: async () => {
-    const { NumericQuestion } = await import('@cloudvoyant/helical-react');
+    const { NumericQuestion } = await import('@cloudvoyant/helical-svelte');
     return { default: NumericQuestion };
   },
-  YoutubeVideo: async () => {
-    const { YouTube, YoutubeTimestamps } = await import('@cloudvoyant/helical-react');
-    function DiffbookYouTube(props: {
-      id?: string;
-      url?: string;
-      title?: string;
-      description?: string;
-      chapters?: { t: number; label: string }[];
-      poster?: string;
-    }) {
-      const rawUrl = props.url ?? props.id ?? '';
-      const url = rawUrl.startsWith('http') ? rawUrl : `https://www.youtube.com/watch?v=${rawUrl}`;
-      const timestamps =
-        props.chapters && props.chapters.length > 0
-          ? createElement(YoutubeTimestamps, { chapters: props.chapters })
-          : null;
-      return createElement(
-        YouTube,
-        { url, title: props.title, description: props.description, poster: props.poster },
-        timestamps,
-      );
-    }
-    return { default: DiffbookYouTube };
-  },
-  YouTube: async () => ISLAND_LOADERS.YoutubeVideo(),
-  CodeBlockCopy: async () => {
-    const { CodeBlock } = await import('@cloudvoyant/helical-react/code-block');
-    function DiffbookCodeBlockCopy(props: { code: string; language?: string; filename?: string; title?: string }) {
-      return createElement(CodeBlock, {
-        code: props.code,
-        language: props.language,
-        filename: props.filename ?? props.title,
-      });
-    }
-    return { default: DiffbookCodeBlockCopy };
-  },
+  YoutubeVideo: () => import('../components/islands/DiffbookYouTube.svelte'),
+  YouTube: () => import('../components/islands/DiffbookYouTube.svelte'),
+  CodeBlockCopy: () => import('../components/islands/DiffbookCodeBlockCopy.svelte'),
   MultiFileCodeBlock: async () => {
-    const { MultiFileCodeBlock } = await import('@cloudvoyant/helical-react/code-block');
+    const { MultiFileCodeBlock } = await import('@cloudvoyant/helical-svelte/code-block');
     return { default: MultiFileCodeBlock };
   },
   LanguageTabsCodeBlock: async () => {
-    const { LanguageTabsCodeBlock } = await import('@cloudvoyant/helical-react/code-block');
+    const { LanguageTabsCodeBlock } = await import('@cloudvoyant/helical-svelte/code-block');
     return { default: LanguageTabsCodeBlock };
   },
 };
 
-async function boot(): Promise<void> {
-  const els = document.querySelectorAll<HTMLElement>('[data-diffbook-island]');
-  if (els.length === 0) return;
+const loaded: IslandRegistry = {};
+let pending: Promise<void> | null = null;
 
-  const needed = new Set<string>();
-  for (const el of els) {
+async function hydratePresent(): Promise<void> {
+  const names = new Set<string>();
+  document.querySelectorAll<HTMLElement>('[data-diffbook-island]').forEach((el) => {
     const name = el.getAttribute('data-diffbook-island');
-    if (name) needed.add(name);
-  }
+    if (name && name in ISLAND_LOADERS && !(name in loaded)) {
+      names.add(name);
+    }
+  });
 
-  const registry: IslandRegistry = {};
-  const promises: Promise<void>[] = [];
-
-  for (const name of needed) {
-    const loader = ISLAND_LOADERS[name];
-    if (!loader) continue;
-    promises.push(
-      loader().then((mod) => {
-        registry[name] = mod.default;
+  if (names.size > 0) {
+    await Promise.all(
+      [...names].map(async (name) => {
+        try {
+          const mod = await ISLAND_LOADERS[name]!();
+          loaded[name] = mod.default;
+        } catch (err) {
+          console.error(`[diffbook] failed to load island "${name}":`, err);
+        }
       }),
     );
   }
 
-  await Promise.all(promises);
-  hydrateIslands(registry);
+  hydrateIslands(loaded);
+}
+
+function schedule(): void {
+  pending = (pending ?? Promise.resolve()).then(hydratePresent);
 }
 
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => void boot());
+    document.addEventListener('DOMContentLoaded', schedule, { once: true });
   } else {
-    void boot();
+    schedule();
   }
-  document.addEventListener('diffbook:page-load', () => void boot());
+  document.addEventListener('diffbook:page-load', schedule);
 }
