@@ -3,6 +3,50 @@ interface Mask {
   value: string;
 }
 
+function isLineStart(source: string, position: number): boolean {
+  let cursor = position - 1;
+  while (cursor >= 0 && (source[cursor] === ' ' || source[cursor] === '\t')) cursor--;
+  return cursor < 0 || source[cursor] === '\n';
+}
+
+function countRepeat(source: string, start: number, character: string): number {
+  let count = 0;
+  while (source[start + count] === character) count++;
+  return count;
+}
+
+function skipToLineEnd(source: string, index: number): number {
+  while (index < source.length && source[index] !== '\n') index++;
+  return index;
+}
+
+function findFencedBlockEnd(source: string, start: number, character: string): number | null {
+  if ((character !== '`' && character !== '~') || !isLineStart(source, start)) return null;
+  const count = countRepeat(source, start, character);
+  if (count < 3) return null;
+
+  let index = skipToLineEnd(source, start + count);
+  while (index < source.length) {
+    if (source[index] !== '\n') {
+      index++;
+      continue;
+    }
+    index++;
+    let cursor = index;
+    while (source[cursor] === ' ' || source[cursor] === '\t') cursor++;
+    const closing = countRepeat(source, cursor, character);
+    if (closing >= count) return skipToLineEnd(source, cursor + closing);
+  }
+  return index;
+}
+
+function findInlineCodeEnd(source: string, start: number): number | null {
+  if (source[start] !== '`') return null;
+  const count = countRepeat(source, start, '`');
+  const close = source.indexOf('`'.repeat(count), start + count);
+  return close !== -1 && source[close + count] !== '`' ? close + count : null;
+}
+
 function maskCode(source: string): { masked: string; masks: Mask[] } {
   const masks: Mask[] = [];
   let output = '';
@@ -12,51 +56,15 @@ function maskCode(source: string): { masked: string; masks: Mask[] } {
     masks.push({ token, value });
     return token;
   };
-  const lineStart = (position: number): boolean => {
-    let cursor = position - 1;
-    while (cursor >= 0 && (source[cursor] === ' ' || source[cursor] === '\t')) cursor--;
-    return cursor < 0 || source[cursor] === '\n';
-  };
 
   while (index < source.length) {
-    const character = source[index];
-    if ((character === '`' || character === '~') && lineStart(index)) {
-      let count = 0;
-      while (source[index + count] === character) count++;
-      if (count >= 3) {
-        const start = index;
-        index += count;
-        while (index < source.length && source[index] !== '\n') index++;
-        while (index < source.length) {
-          if (source[index] === '\n') {
-            index++;
-            let cursor = index;
-            while (source[cursor] === ' ' || source[cursor] === '\t') cursor++;
-            let closing = 0;
-            while (source[cursor + closing] === character) closing++;
-            if (closing >= count) {
-              index = cursor + closing;
-              while (index < source.length && source[index] !== '\n') index++;
-              break;
-            }
-          } else index++;
-        }
-        output += mask(source.slice(start, index));
-        continue;
-      }
+    const end = findFencedBlockEnd(source, index, source[index]) ?? findInlineCodeEnd(source, index);
+    if (end !== null) {
+      output += mask(source.slice(index, end));
+      index = end;
+      continue;
     }
-    if (character === '`') {
-      let count = 0;
-      while (source[index + count] === '`') count++;
-      const ticks = '`'.repeat(count);
-      const close = source.indexOf(ticks, index + count);
-      if (close !== -1 && source[close + count] !== '`') {
-        output += mask(source.slice(index, close + count));
-        index = close + count;
-        continue;
-      }
-    }
-    output += character;
+    output += source[index];
     index++;
   }
   return { masked: output, masks };

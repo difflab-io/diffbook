@@ -58,6 +58,45 @@ function Contents({
   );
 }
 
+function BookCover({ cover, title }: { cover?: string; title: string }) {
+  return (
+    <div className="mx-auto mb-8 flex shrink-0 justify-center self-start md:sticky md:top-[97px] md:mx-0 md:mb-0 md:block">
+      {cover ? (
+        <img src={cover} alt="" className="aspect-[2/3] w-full max-w-[15rem] object-cover shadow-xl" />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="flex aspect-[2/3] w-60 flex-col items-center justify-center bg-gradient-to-b from-secondary to-accent p-6 text-center shadow-xl"
+        >
+          <span className="text-xl font-bold leading-snug tracking-tight text-secondary-foreground">{title}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BookFooter({ copyright }: { copyright: BookConfig['copyright'] }) {
+  if (!copyright?.text) return null;
+  return (
+    <footer className="mt-auto px-4 pb-6 pt-12 text-center text-xs text-muted-foreground">
+      <p>
+        {copyright.url ? (
+          <a
+            href={copyright.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            {copyright.text}
+          </a>
+        ) : (
+          copyright.text
+        )}
+      </p>
+    </footer>
+  );
+}
+
 export function BookHome({ config, tree, links, catalogHome }: BookHomeProps) {
   const home = config.home;
   const actions = (home?.actions ?? []).map((a) => ({ ...a, link: links.configured(a.link) }));
@@ -83,20 +122,7 @@ export function BookHome({ config, tree, links, catalogHome }: BookHomeProps) {
         <div className="not-prose px-4 pt-10 pb-12 sm:pb-16 md:pt-10">
           <div className="mx-auto max-w-4xl md:flex md:items-start md:gap-12 md:text-left">
             {/* Cover — sticky on md+; top = navbar (57px) + section top padding (40px) */}
-            <div className="mx-auto mb-8 flex shrink-0 justify-center self-start md:sticky md:top-[97px] md:mx-0 md:mb-0 md:block">
-              {home?.cover ? (
-                <img src={home.cover} alt="" className="aspect-[2/3] w-full max-w-[15rem] object-cover shadow-xl" />
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="flex aspect-[2/3] w-60 flex-col items-center justify-center bg-gradient-to-b from-secondary to-accent p-6 text-center shadow-xl"
-                >
-                  <span className="text-xl font-bold leading-snug tracking-tight text-secondary-foreground">
-                    {config.title}
-                  </span>
-                </div>
-              )}
-            </div>
+            <BookCover cover={home?.cover} title={config.title} />
 
             {/* Right column: title / tagline / actions / TOC */}
             <div className="flex min-w-0 flex-1 flex-col gap-10">
@@ -131,24 +157,7 @@ export function BookHome({ config, tree, links, catalogHome }: BookHomeProps) {
           </div>
         </div>
       </main>
-      {config.copyright?.text && (
-        <footer className="mt-auto px-4 pb-6 pt-12 text-center text-xs text-muted-foreground">
-          <p>
-            {config.copyright.url ? (
-              <a
-                href={config.copyright.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              >
-                {config.copyright.text}
-              </a>
-            ) : (
-              config.copyright.text
-            )}
-          </p>
-        </footer>
-      )}
+      <BookFooter copyright={config.copyright} />
     </div>
   );
 }
