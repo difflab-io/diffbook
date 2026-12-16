@@ -30,37 +30,7 @@ export function ArticleBody({ html }: { html: string }) {
     const codeRoots: Root[] = [];
     void hydrateCodeBlocks(root, isCancelled, codeRoots);
 
-    const onClick = STATIC_EXPORT
-      ? null
-      : (event: MouseEvent) => {
-          if (event.defaultPrevented || event.button !== 0) return;
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          const target = event.target as HTMLElement | null;
-          const anchor = target?.closest('a');
-          if (!anchor) return;
-          if (anchor.target || anchor.hasAttribute('download') || anchor.getAttribute('rel') === 'external') return;
-          const href = anchor.getAttribute('href');
-          if (!href || !href.startsWith('/') || href.startsWith('//')) return;
-          const [linkPath, linkHash] = href.split('#');
-          // Strip the basepath to compare against base-agnostic hrefs. From BASE_URL, not
-          // router.basepath (unset during SSR/hydration).
-          const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-          const rawPath = window.location.pathname;
-          const currentPath = base && rawPath.startsWith(base) ? rawPath.slice(base.length) || '/' : rawPath;
-          if (linkHash !== undefined && linkPath.split('?')[0] === currentPath) {
-            // Same-page #fragment: scroll in place, keeping the basepath in the URL bar.
-            event.preventDefault();
-            const el = linkHash ? document.getElementById(decodeURIComponent(linkHash)) : null;
-            if (el) el.scrollIntoView();
-            else window.scrollTo({ top: 0 });
-            history.replaceState(null, '', `${base}${href}`);
-            return;
-          }
-          event.preventDefault();
-          // navigate() re-adds the basepath; strip it so a base-ful href doesn't double.
-          const to = base && (href === base || href.startsWith(`${base}/`)) ? href.slice(base.length) || '/' : href;
-          void router.navigate({ to });
-        };
+    const onClick = STATIC_EXPORT ? null : (event: MouseEvent) => handleArticleLinkClick(event, router);
     if (onClick) root.addEventListener('click', onClick, true);
 
     const paint = () => {
@@ -85,6 +55,45 @@ export function ArticleBody({ html }: { html: string }) {
   return (
     <article ref={ref} className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: html }} />
   );
+}
+
+function extractInternalHref(event: MouseEvent): string | null {
+  if (event.defaultPrevented || event.button !== 0) return null;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
+  const anchor = (event.target as HTMLElement | null)?.closest('a');
+  if (!anchor || anchor.target || anchor.hasAttribute('download') || anchor.getAttribute('rel') === 'external') {
+    return null;
+  }
+  const href = anchor.getAttribute('href');
+  if (!href || !href.startsWith('/') || href.startsWith('//')) return null;
+  return href;
+}
+
+function stripBasePath(pathname: string, base: string, requireBoundary: boolean): string {
+  if (!base) return pathname;
+  const matches = requireBoundary ? pathname === base || pathname.startsWith(`${base}/`) : pathname.startsWith(base);
+  return matches ? pathname.slice(base.length) || '/' : pathname;
+}
+
+function handleArticleLinkClick(event: MouseEvent, router: ReturnType<typeof useRouter>): void {
+  const href = extractInternalHref(event);
+  if (!href) return;
+  const [linkPath, linkHash] = href.split('#');
+  // Strip the basepath to compare against base-agnostic hrefs. From BASE_URL, not
+  // router.basepath (unset during SSR/hydration).
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const currentPath = stripBasePath(window.location.pathname, base, false);
+  event.preventDefault();
+  if (linkHash !== undefined && linkPath.split('?')[0] === currentPath) {
+    // Same-page #fragment: scroll in place, keeping the basepath in the URL bar.
+    const el = linkHash ? document.getElementById(decodeURIComponent(linkHash)) : null;
+    if (el) el.scrollIntoView();
+    else window.scrollTo({ top: 0 });
+    history.replaceState(null, '', `${base}${href}`);
+    return;
+  }
+  // navigate() re-adds the basepath; strip it so a base-ful href doesn't double.
+  void router.navigate({ to: stripBasePath(href, base, true) });
 }
 
 /** Hydrate each server-highlighted `pre.shiki` block into a Helical `<CodeBlock>`. */

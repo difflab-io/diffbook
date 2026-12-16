@@ -51,13 +51,18 @@ test.describe('given a static export built with --base /published/', () => {
   });
 
   test.describe('when configured with custom local logo, favicon, and book cover', () => {
-    test('then navbar logo, favicon, cover, and page titles render on home and doc pages', async ({ page, bookCtx }) => {
+    test('then navbar logo, favicon, cover, and page titles render on home and doc pages', async ({
+      page,
+      bookCtx,
+    }) => {
       // Arrange
       await bookCtx.createBook('primary', 'Branded Docs', 'book');
       const assetsDir = path.join(bookCtx.root, 'docs', 'assets');
       await mkdir(assetsDir, { recursive: true });
-      const logoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#6366f1"/></svg>';
-      const coverSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="#0f172a"/></svg>';
+      const logoSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#6366f1"/></svg>';
+      const coverSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="#0f172a"/></svg>';
       await writeFile(path.join(assetsDir, 'logo.svg'), logoSvg);
       await writeFile(path.join(assetsDir, 'cover.svg'), coverSvg);
       await writeFile(

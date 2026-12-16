@@ -34,19 +34,35 @@ async function resolveAssetUri(resolvedRoot: string, field: string, value: unkno
   return `data:${mime};base64,${bytes.toString('base64')}`;
 }
 
-export async function loadBookConfig(root: string): Promise<BookConfig> {
-  const resolvedRoot = path.resolve(root);
-  let input: Partial<BookConfig> = {};
-
+async function readRawBookConfig(resolvedRoot: string): Promise<Partial<BookConfig>> {
   try {
     const parsed = YAML.parse(await readFile(path.join(resolvedRoot, 'diffbook.yaml'), 'utf8'));
     if (parsed !== null && (typeof parsed !== 'object' || Array.isArray(parsed))) {
       throw new Error('diffbook.yaml must contain an object');
     }
-    input = (parsed ?? {}) as Partial<BookConfig>;
+    return (parsed ?? {}) as Partial<BookConfig>;
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    return {};
   }
+}
+
+function optionalFields(
+  logo?: string,
+  favicon?: string,
+  home?: BookConfig['home'],
+  cover?: string,
+): Partial<BookConfig> {
+  return {
+    ...(logo !== undefined ? { logo } : {}),
+    ...(favicon !== undefined ? { favicon } : {}),
+    ...(home ? { home: { ...home, ...(cover !== undefined ? { cover } : {}) } } : {}),
+  };
+}
+
+export async function loadBookConfig(root: string): Promise<BookConfig> {
+  const resolvedRoot = path.resolve(root);
+  const input = await readRawBookConfig(resolvedRoot);
 
   const docs = input.docs ?? './docs';
   if (typeof docs !== 'string') throw new Error('diffbook.yaml docs must be a string');
@@ -67,8 +83,6 @@ export async function loadBookConfig(root: string): Promise<BookConfig> {
     docs,
     mode,
     theme: typeof input.theme === 'string' ? input.theme : 'helical-ui',
-    ...(logo !== undefined ? { logo } : {}),
-    ...(favicon !== undefined ? { favicon } : {}),
-    ...(input.home ? { home: { ...input.home, ...(cover !== undefined ? { cover } : {}) } } : {}),
+    ...optionalFields(logo, favicon, input.home, cover),
   };
 }

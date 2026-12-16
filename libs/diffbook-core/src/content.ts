@@ -71,53 +71,62 @@ export async function readBookPage(root: string, docs: string, slug: string): Pr
   return file ? readPageFile(file, slug.replace(/^\/+|\/+$/g, '')) : null;
 }
 
+const INDEX_FILENAMES = new Set(['index.md', 'index.mdx', 'readme.md', 'readme.mdx']);
+
+function addOrderedNode(nodes: OrderedTreeNode[], node: OrderedTreeNode): void {
+  const existingIndex = node.slug === undefined ? -1 : nodes.findIndex((existing) => existing.slug === node.slug);
+  if (existingIndex === -1) {
+    nodes.push(node);
+    return;
+  }
+  const existing = nodes[existingIndex];
+  if (existing.directory === node.directory) return;
+  const directoryNode = existing.directory ? existing : node;
+  const pageNode = existing.directory ? node : existing;
+  nodes[existingIndex] = {
+    ...directoryNode,
+    title: pageNode.title,
+    ...(pageNode.order === undefined ? {} : { order: pageNode.order }),
+  };
+}
+
+async function readSubdirectoryNode(absolute: string, relative: string, name: string): Promise<OrderedTreeNode | null> {
+  const children = await readDirectory(absolute, relative);
+  const index = await findPage(absolute, '');
+  const slug = relative.split(path.sep).join('/');
+  const indexed = index ? await readPageFile(index, slug) : undefined;
+  if ((!indexed && children.length === 0) || indexed?.audience === 'private') return null;
+  return {
+    title: indexed?.title ?? displayName(name),
+    slug,
+    directory: true,
+    ...(children.length ? { children } : {}),
+    ...(indexed?.order === undefined ? {} : { order: indexed.order }),
+  };
+}
+
+async function readFileNode(absolute: string, relative: string, name: string): Promise<OrderedTreeNode | null> {
+  if (!/\.mdx?$/i.test(name) || INDEX_FILENAMES.has(name.toLowerCase())) return null;
+  const slug = relative.slice(0, -path.extname(relative).length).split(path.sep).join('/');
+  const page = await readPageFile(absolute, slug);
+  if (page.audience === 'private') return null;
+  return { title: page.title, slug, ...(page.order === undefined ? {} : { order: page.order }) };
+}
+
 async function readDirectory(directory: string, relativeDirectory: string): Promise<OrderedTreeNode[]> {
   const entries = await readdir(directory, { withFileTypes: true });
   const nodes: OrderedTreeNode[] = [];
-  const indexNames = new Set(['index.md', 'index.mdx', 'readme.md', 'readme.mdx']);
-
-  function addNode(node: OrderedTreeNode): void {
-    const existingIndex = node.slug === undefined ? -1 : nodes.findIndex((existing) => existing.slug === node.slug);
-    if (existingIndex !== -1) {
-      const existing = nodes[existingIndex];
-      if (existing.directory !== node.directory) {
-        const directory = existing.directory ? existing : node;
-        const page = existing.directory ? node : existing;
-        nodes[existingIndex] = {
-          ...directory,
-          title: page.title,
-          ...(page.order === undefined ? {} : { order: page.order }),
-        };
-      }
-      return;
-    }
-    nodes.push(node);
-  }
 
   for (const entry of entries) {
     if (entry.name.startsWith('.')) continue;
     const relative = path.join(relativeDirectory, entry.name);
     const absolute = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      const children = await readDirectory(absolute, relative);
-      const index = await findPage(absolute, '');
-      const indexed = index ? await readPageFile(index, relative.split(path.sep).join('/')) : undefined;
-      if (!indexed && children.length === 0) continue;
-      if (indexed?.audience === 'private') continue;
-      addNode({
-        title: indexed?.title ?? displayName(entry.name),
-        slug: relative.split(path.sep).join('/'),
-        directory: true,
-        ...(children.length ? { children } : {}),
-        ...(indexed?.order === undefined ? {} : { order: indexed.order }),
-      });
-      continue;
-    }
-    if (!entry.isFile() || !/\.mdx?$/i.test(entry.name) || indexNames.has(entry.name.toLowerCase())) continue;
-    const slug = relative.slice(0, -path.extname(relative).length).split(path.sep).join('/');
-    const page = await readPageFile(absolute, slug);
-    if (page.audience === 'private') continue;
-    addNode({ title: page.title, slug, ...(page.order === undefined ? {} : { order: page.order }) });
+    const node = entry.isDirectory()
+      ? await readSubdirectoryNode(absolute, relative, entry.name)
+      : entry.isFile()
+        ? await readFileNode(absolute, relative, entry.name)
+        : null;
+    if (node) addOrderedNode(nodes, node);
   }
 
   return nodes.sort(

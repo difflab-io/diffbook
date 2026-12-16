@@ -28,6 +28,22 @@ declare global {
  * host after the initial (allowed) URL passes this check. This gates only the
  * initial URL; a full fix would re-validate each redirect hop.
  */
+function isBlockedIpv4(host: string): boolean {
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!v4) return false;
+  const [a, b] = [Number(v4[1]), Number(v4[2])];
+  if (a === 127 || a === 10) return true; // 127.0.0.0/8 loopback, 10.0.0.0/8 private
+  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12 private
+  if (a === 192 && b === 168) return true; // 192.168.0.0/16 private
+  return a === 169 && b === 254; // 169.254.0.0/16 link-local (incl. metadata 169.254.169.254)
+}
+
+function isBlockedIpv6(host: string): boolean {
+  if (!host.includes(':')) return false;
+  if (host === '::1') return true;
+  return /^f[cd][0-9a-f]{0,2}:/.test(host) || /^fe[89ab][0-9a-f]?:/.test(host); // fc00::/7, fe80::/10
+}
+
 function isSafeOgUrl(rawUrl: string): boolean {
   let parsed: URL;
   try {
@@ -40,28 +56,7 @@ function isSafeOgUrl(rawUrl: string): boolean {
   const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (host === 'localhost' || host.endsWith('.localhost')) return false;
   if (host === '::1' || host === '0.0.0.0') return false;
-
-  // IPv4 literal: block loopback / private / link-local ranges.
-  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    if (a === 127) return false; // 127.0.0.0/8 loopback
-    if (a === 10) return false; // 10.0.0.0/8 private
-    if (a === 172 && b >= 16 && b <= 31) return false; // 172.16.0.0/12 private
-    if (a === 192 && b === 168) return false; // 192.168.0.0/16 private
-    if (a === 169 && b === 254) return false; // 169.254.0.0/16 link-local (incl. metadata 169.254.169.254)
-    return true;
-  }
-
-  // IPv6 literal: block loopback (::1), unique-local (fc00::/7), link-local (fe80::/10).
-  if (host.includes(':')) {
-    if (host === '::1') return false;
-    if (/^f[cd][0-9a-f]{0,2}:/.test(host)) return false; // fc00::/7
-    if (/^fe[89ab][0-9a-f]?:/.test(host)) return false; // fe80::/10
-    return true;
-  }
-
-  return true;
+  return !isBlockedIpv4(host) && !isBlockedIpv6(host);
 }
 
 /** Pull the first matching <meta property|name="..."> content, order-agnostic. */
