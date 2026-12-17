@@ -12,7 +12,7 @@ const config = {
   preprocess: vitePreprocess(),
   kit: {
     appDir: 'assets',
-    adapter: adapterNode({ out: 'dist' }),
+    adapter: adapterNode({ out: process.env.DIFFBOOK_BUILD_OUT || 'dist' }),
     paths: {
       base: normalizeBase(process.env.DIFFBOOK_BASE),
     },

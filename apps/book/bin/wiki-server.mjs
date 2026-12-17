@@ -23,7 +23,10 @@ if (!Number.isInteger(port) || port <= 0) {
 const hostname = process.env.HOST || '127.0.0.1';
 
 const pkgRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-const { handler } = await import(path.join(pkgRoot, 'dist', 'handler.js'));
+const buildDir = process.env.DIFFBOOK_BUILD_OUT
+  ? path.resolve(pkgRoot, process.env.DIFFBOOK_BUILD_OUT)
+  : path.join(pkgRoot, 'dist');
+const { handler } = await import(path.join(buildDir, 'handler.js'));
 
 const server = http.createServer(handler);
 server.listen(port, hostname, () => {

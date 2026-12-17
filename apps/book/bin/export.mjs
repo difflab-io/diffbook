@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import net from 'node:net';
@@ -73,6 +73,11 @@ const pages = [];
 for (const slug of flatten(await source.tree())) {
   if (await source.page(slug)) pages.push(slug);
 }
+const baseSubdir = base.replace(/^\/+|\/+$/g, '');
+const buildOutRel = baseSubdir
+  ? path.join('.svelte-kit', 'export-dist', baseSubdir.replace(/[^a-zA-Z0-9._-]+/g, '_'))
+  : 'dist';
+const buildDir = path.join(appRoot, buildOutRel);
 const port = await freePort();
 const env = {
   ...process.env,
@@ -80,16 +85,28 @@ const env = {
   DIFFBOOK_SOURCE_MODE: 'static',
   DIFFBOOK_PROJECT_ROOT: root,
   DIFFBOOK_BASE: base,
+  DIFFBOOK_BUILD_OUT: buildOutRel,
   PUBLIC_DIFFBOOK_STATIC: '1',
   HOST: '127.0.0.1',
 };
 
-await run(process.execPath, [syncUi], { cwd: appRoot, env, stdio: 'inherit' });
-await run(process.execPath, [vite, 'build'], { cwd: appRoot, env, stdio: 'inherit' });
+function needsBuild() {
+  if (process.env.DIFFBOOK_FORCE_BUILD === '1') return true;
+  const targetHandler = path.join(buildDir, 'handler.js');
+  if (!existsSync(targetHandler)) return true;
+  if (!baseSubdir) return false;
+  const defaultHandler = path.join(appRoot, 'dist', 'handler.js');
+  if (!existsSync(defaultHandler)) return false;
+  return statSync(targetHandler).mtimeMs < statSync(defaultHandler).mtimeMs;
+}
+
+if (needsBuild()) {
+  await run(process.execPath, [syncUi], { cwd: appRoot, env, stdio: 'inherit' });
+  await run(process.execPath, [vite, 'build'], { cwd: appRoot, env, stdio: 'inherit' });
+}
 await mkdir(output, { recursive: true });
-const baseSubdir = base.replace(/^\/+|\/+$/g, '');
-const nestedClientDir = baseSubdir ? path.join(appRoot, 'dist', 'client', baseSubdir) : '';
-const clientDir = nestedClientDir && existsSync(nestedClientDir) ? nestedClientDir : path.join(appRoot, 'dist', 'client');
+const nestedClientDir = baseSubdir ? path.join(buildDir, 'client', baseSubdir) : '';
+const clientDir = nestedClientDir && existsSync(nestedClientDir) ? nestedClientDir : path.join(buildDir, 'client');
 await cp(clientDir, output, { recursive: true, force: true });
 
 // Per-book BM25 index, ranked client-side by the static /search page with the
