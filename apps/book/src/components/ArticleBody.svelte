@@ -198,6 +198,49 @@
     }
   }
 
+  function isModifiedClick(event: MouseEvent): boolean {
+    return (
+      event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+    );
+  }
+
+  function findInternalHref(target: EventTarget | null): string | null {
+    const anchor = (target as HTMLElement | null)?.closest('a');
+    if (!anchor || anchor.target || anchor.hasAttribute('download') || anchor.getAttribute('rel') === 'external') {
+      return null;
+    }
+    const href = anchor.getAttribute('href');
+    return href && href.startsWith('/') && !href.startsWith('//') ? href : null;
+  }
+
+  function stripBasePath(pathname: string, normalizedBase: string): string {
+    if (!normalizedBase) return pathname;
+    if (pathname === normalizedBase || pathname.startsWith(`${normalizedBase}/`)) {
+      return pathname.slice(normalizedBase.length) || '/';
+    }
+    return pathname;
+  }
+
+  function handleInternalLinkClick(event: MouseEvent, normalizedBase: string): void {
+    if (isModifiedClick(event)) return;
+    const href = findInternalHref(event.target);
+    if (!href) return;
+
+    const [linkPath, linkHash] = href.split('#');
+    const currentPath = stripBasePath(window.location.pathname, normalizedBase);
+    const normalizedLinkPath = stripBasePath(linkPath, normalizedBase);
+
+    event.preventDefault();
+    if (linkHash !== undefined && normalizedLinkPath.split('?')[0] === currentPath) {
+      const el = linkHash ? document.getElementById(decodeURIComponent(linkHash)) : null;
+      if (el) el.scrollIntoView();
+      else window.scrollTo({ top: 0 });
+      history.replaceState(null, '', `${normalizedBase}${normalizedLinkPath}#${linkHash}`);
+      return;
+    }
+    void goto(href);
+  }
+
   $effect(() => {
     const container = root;
     const currentHtml = html;
@@ -211,38 +254,7 @@
 
     const staticExport = isStaticExport();
     const normalizedBase = base.replace(/\/$/, '');
-    const onClick = staticExport
-      ? null
-      : (event: MouseEvent) => {
-          if (event.defaultPrevented || event.button !== 0) return;
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          const target = event.target as HTMLElement | null;
-          const anchor = target?.closest('a');
-          if (!anchor) return;
-          if (anchor.target || anchor.hasAttribute('download') || anchor.getAttribute('rel') === 'external') return;
-          const href = anchor.getAttribute('href');
-          if (!href || !href.startsWith('/') || href.startsWith('//')) return;
-          const [linkPath, linkHash] = href.split('#');
-          const rawPath = window.location.pathname;
-          const currentPath =
-            normalizedBase && rawPath.startsWith(normalizedBase)
-              ? rawPath.slice(normalizedBase.length) || '/'
-              : rawPath;
-          const normalizedLinkPath =
-            normalizedBase && (linkPath === normalizedBase || linkPath.startsWith(`${normalizedBase}/`))
-              ? linkPath.slice(normalizedBase.length) || '/'
-              : linkPath;
-          if (linkHash !== undefined && normalizedLinkPath.split('?')[0] === currentPath) {
-            event.preventDefault();
-            const el = linkHash ? document.getElementById(decodeURIComponent(linkHash)) : null;
-            if (el) el.scrollIntoView();
-            else window.scrollTo({ top: 0 });
-            history.replaceState(null, '', `${normalizedBase}${normalizedLinkPath}#${linkHash}`);
-            return;
-          }
-          event.preventDefault();
-          void goto(href);
-        };
+    const onClick = staticExport ? null : (event: MouseEvent) => handleInternalLinkClick(event, normalizedBase);
     if (onClick) container.addEventListener('click', onClick, true);
 
     const paint = () => {
