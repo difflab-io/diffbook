@@ -1,5 +1,5 @@
 import type { BookConfig, BookPage, BookSource, BookTreeNode } from 'diffbook-core';
-import type { BookLinks } from '../server/source-mode';
+import type { BookLinks } from './server/source-mode';
 
 export interface BookView {
   config: BookConfig;

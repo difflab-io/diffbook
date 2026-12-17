@@ -1,55 +1,39 @@
-import { existsSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath, URL } from 'node:url'
-import { defineConfig, type PluginOption } from 'vite'
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, URL } from 'node:url';
+import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
 
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+const appRoot = fileURLToPath(new URL('.', import.meta.url));
+const monorepoUiEntry = path.resolve(appRoot, '../../libs/ui/src/index.ts');
+const vendoredUiEntry = path.resolve(appRoot, 'vendor/ui/index.ts');
+const diffbookUiEntry = existsSync(monorepoUiEntry) ? monorepoUiEntry : vendoredUiEntry;
 
-import viteReact from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-
-const appRoot = fileURLToPath(new URL('.', import.meta.url))
-const monorepoUiEntry = path.resolve(appRoot, '../../libs/ui/src/index.ts')
-const vendoredUiEntry = path.resolve(appRoot, 'vendor/ui/index.ts')
-const diffbookUiEntry = existsSync(monorepoUiEntry) ? monorepoUiEntry : vendoredUiEntry
-
-const config = defineConfig(async () => {
-  const devtoolsPlugins: PluginOption[] = []
-  if (process.env.NODE_ENV !== 'production') {
-    try {
-      const { devtools } = await import('@tanstack/devtools-vite')
-      devtoolsPlugins.push(devtools())
-    } catch {
-      // Optional dev-only dependency not installed in standalone package mode.
-    }
-  }
-
-  return {
-    base: process.env.DIFFBOOK_BASE || '/',
-    resolve: {
-      alias: {
-        '@': fileURLToPath(new URL('./src', import.meta.url)),
-        '#': fileURLToPath(new URL('./src', import.meta.url)),
-        '@diffbook/ui': diffbookUiEntry,
-      },
-      tsconfigPaths: true,
+export default defineConfig({
+  plugins: [tailwindcss(), sveltekit()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '#': fileURLToPath(new URL('./src', import.meta.url)),
+      '@diffbook/ui': diffbookUiEntry,
     },
-    optimizeDeps: {
-      exclude: ['diffbook-core'],
+  },
+  optimizeDeps: {
+    exclude: ['diffbook-core'],
+  },
+  build: {
+    rolldownOptions: {
+      external: ['manim-web'],
     },
-    server: {
-      // Accept both hostnames so the app is reachable at http://localhost:<port>
-      // as well as http://127.0.0.1:<port>. Serving via `localhost` matters for
-      // embeds like the YouTube IFrame API, whose origin check rejects raw-IP
-      // http origins but trusts `localhost`. Without this, a `localhost` Host
-      // header is rejected by Vite's DNS-rebinding guard and 500s.
-      allowedHosts: ['localhost', '127.0.0.1'],
-      ...(process.env.DIFFBOOK_PROJECT_ROOT
-        ? { fs: { allow: [appRoot, path.resolve(process.env.DIFFBOOK_PROJECT_ROOT)] } }
-        : {}),
-    },
-    plugins: [...devtoolsPlugins, tailwindcss(), tanstackStart(), viteReact()],
-  }
-})
-
-export default config
+  },
+  ssr: {
+    noExternal: ['@diffbook/ui'],
+  },
+  server: {
+    allowedHosts: ['localhost', '127.0.0.1'],
+    ...(process.env.DIFFBOOK_PROJECT_ROOT
+      ? { fs: { allow: [appRoot, path.resolve(process.env.DIFFBOOK_PROJECT_ROOT)] } }
+      : {}),
+  },
+});

@@ -1,4 +1,5 @@
-import type { SourceMode } from '../server/source-mode';
+import { base } from '$app/paths';
+import type { SourceMode } from './server/source-mode';
 
 export interface ClientBookLinks {
   home: string;
@@ -7,12 +8,9 @@ export interface ClientBookLinks {
   configured(link: string): string;
 }
 
-// The Vite base (e.g. `/published/` in a static export) is baked into the bundle;
-// plain <a href> navigations must include it or they escape the mounted base.
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-
 export function createBookLinks(mode: SourceMode, bookSlug: string): ClientBookLinks {
-  const prefix = `${BASE}${mode === 'registry' && bookSlug ? `/${bookSlug}` : ''}`;
+  const normalizedBase = base.replace(/\/$/, '');
+  const prefix = `${normalizedBase}${mode === 'registry' && bookSlug ? `/${bookSlug}` : ''}`;
   const document = (slug: string): string => {
     const normalized = slug.replace(/^\/+|\/+$/g, '');
     return normalized ? `${prefix}/${normalized}` : prefix || '/';
