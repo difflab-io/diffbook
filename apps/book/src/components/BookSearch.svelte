@@ -29,7 +29,7 @@
 </script>
 
 <section class="mx-auto max-w-3xl">
-  <form bind:this={formEl} {action} class="flex gap-2">
+  <form bind:this={formEl} {action} data-sveltekit-reload={reloadLinks ? '' : undefined} class="flex gap-2">
     <label class="sr-only" for="book-search">Search this book</label>
     <div class="relative min-w-0 flex-1">
       <Search
