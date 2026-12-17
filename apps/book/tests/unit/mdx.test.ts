@@ -45,3 +45,16 @@ it('anchors headings and collects them into a table of contents', async () => {
     { slug: 'nested-detail', text: 'Nested Detail', depth: 3 },
   ]);
 });
+
+it('forwards xKey to nameKey for pie Chart islands when nameKey is omitted', async () => {
+  // Arrange
+  const source =
+    '<Chart type="pie" xKey="kind" data={[{ kind: "Guides", count: 12 }, { kind: "Reference", count: 8 }]} series={[{ key: "count", label: "Pages" }]} />';
+
+  // Act
+  const { html } = await renderMdx(source);
+
+  // Assert
+  expect(html).toContain('data-diffbook-island="Chart"');
+  expect(html).toContain('&quot;nameKey&quot;:&quot;kind&quot;');
+});

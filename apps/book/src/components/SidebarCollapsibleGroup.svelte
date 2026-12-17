@@ -17,7 +17,7 @@
   let { node, depth, currentPath, isActive, closeDrawer, reloadLinks = false }: Props = $props();
 
   const ROW_BASE_CLASS =
-    'h-auto min-h-8 w-full items-start rounded-none py-1.5 pr-3 pl-[calc(0.75rem+var(--depth,0)*1rem)] focus-visible:ring-1 focus-visible:ring-inset';
+    'h-auto min-h-8 w-full items-start rounded-none py-1.5 pr-3 pl-[calc(0.75rem+var(--depth,0)*1rem)] text-[13px] focus-visible:ring-1 focus-visible:ring-inset [&>span:last-child]:line-clamp-2! [&>span:last-child]:whitespace-normal!';
 
   const storageKey = $derived(`db-sidebar:${node.label}:${node.link ?? ''}`);
   let open = $derived(depth === 0);
@@ -57,7 +57,7 @@
           data-sveltekit-preload-data={reloadLinks ? 'off' : undefined}
           onclick={closeDrawer}
         >
-          <span class="min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
+          <span class="line-clamp-2 min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
         </a>
       {/snippet}
     </SidebarMenuButton>
@@ -79,7 +79,7 @@
       class={cn(ROW_BASE_CLASS, 'justify-between')}
       style={depthStyle}
     >
-      <span class="min-w-0 flex-1 leading-snug whitespace-normal break-words">{node.label}</span>
+      <span class="line-clamp-2 min-w-0 flex-1 leading-snug whitespace-normal break-words">{node.label}</span>
       <ChevronRight
         class={cn('size-3.5 shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-90')}
         aria-hidden="true"

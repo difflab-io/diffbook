@@ -198,7 +198,8 @@ Math delimiters inside fenced code blocks are left as literal text.
 |------|------|-------------|
 | `type` | `"line" \| "area" \| "bar" \| "pie"` | Chart type |
 | `data` | `object[]` | Data array |
-| `xKey` | `string` | Key used for the x-axis |
+| `xKey` | `string` | Key used for the x-axis (also used as slice label key for pie charts when `nameKey` is omitted) |
+| `nameKey` | `string` | Optional slice label key for `type="pie"` (defaults to `xKey` or `"name"`) |
 | `series` | `{ key: string; label: string }[]` | Y-axis series |
 | `height` | `number` | Chart height in pixels |
 

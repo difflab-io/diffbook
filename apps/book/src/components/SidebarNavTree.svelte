@@ -15,7 +15,7 @@
   let { nodes, depth = 0, currentPath, isActive, closeDrawer, reloadLinks = false }: Props = $props();
 
   const ROW_BASE_CLASS =
-    'h-auto min-h-8 w-full items-start rounded-none py-1.5 pr-3 pl-[calc(0.75rem+var(--depth,0)*1rem)] focus-visible:ring-1 focus-visible:ring-inset';
+    'h-auto min-h-8 w-full items-start rounded-none py-1.5 pr-3 pl-[calc(0.75rem+var(--depth,0)*1rem)] text-[13px] focus-visible:ring-1 focus-visible:ring-inset [&>span:last-child]:line-clamp-2! [&>span:last-child]:whitespace-normal!';
   const depthStyle = $derived(`--depth: ${depth};`);
 </script>
 
@@ -37,16 +37,16 @@
                 data-sveltekit-preload-data={reloadLinks ? 'off' : undefined}
                 onclick={closeDrawer}
               >
-                <span class="min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
+                <span class="line-clamp-2 min-w-0 leading-snug whitespace-normal break-words">{node.label}</span>
               </a>
             {/snippet}
           </SidebarMenuButton>
         {:else}
           <span
-            class="flex min-h-8 items-start py-1.5 pr-3 pl-[calc(0.75rem+var(--depth,0)*1rem)] text-sm text-muted-foreground"
+            class="flex min-h-8 items-start py-1.5 pr-3 pl-[calc(0.75rem+var(--depth,0)*1rem)] text-[13px] leading-snug text-muted-foreground"
             style={depthStyle}
           >
-            {node.label}
+            <span class="line-clamp-2 min-w-0 whitespace-normal break-words">{node.label}</span>
           </span>
         {/if}
       </SidebarMenuItem>

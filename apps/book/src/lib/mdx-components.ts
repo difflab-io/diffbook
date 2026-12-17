@@ -84,9 +84,13 @@ function QA(props: { question: string; children?: JsxChild }): RawHtml {
 }
 
 function Chart(props: Record<string, unknown>): RawHtml {
+  const normalizedProps =
+    props.type === 'pie' && props.nameKey === undefined && typeof props.xKey === 'string'
+      ? { ...props, nameKey: props.xKey }
+      : props;
   return islandPlaceholder(
     'Chart',
-    props,
+    normalizedProps,
     '<div class="my-4 flex h-64 items-center justify-center rounded-lg border bg-muted/40 text-sm text-muted-foreground">Loading chart…</div>',
   );
 }
